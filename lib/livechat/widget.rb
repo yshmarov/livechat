@@ -70,7 +70,13 @@ module Livechat
       # template. A page this app does not render — a static marketing site
       # proxying the mount path through to Rails — gets the widget from one
       # plain <script src>, and never reproduces the config block itself.
-      def embed_javascript(locale:, authenticated:, settings: nil)
+      #
+      # guest_thread says whether this browser holds a guest's visitor cookie,
+      # which only sending a message sets. Without one there is no thread to ask
+      # about, and the widget skips its first request. Only embed.js passes it:
+      # it is never cached, so the hint is never stale. A page this app renders
+      # may be, so livechat_tag leaves it unknown and the widget asks.
+      def embed_javascript(locale:, authenticated:, settings: nil, guest_thread: nil)
         <<~JS
           /* livechat embed */
           (function () {
@@ -80,7 +86,7 @@ module Livechat
             var config = document.createElement("script");
             config.type = "application/json";
             config.setAttribute("data-livechat-config", "");
-            config.textContent = JSON.stringify(#{config_json(locale:, authenticated:, settings:)});
+            config.textContent = JSON.stringify(#{config_json(locale:, authenticated:, settings:, guest_thread:)});
             document.head.appendChild(config);
 
             var widget = document.createElement("script");
@@ -91,7 +97,7 @@ module Livechat
         JS
       end
 
-      def config_json(locale:, authenticated:, settings: nil)
+      def config_json(locale:, authenticated:, settings: nil, guest_thread: nil)
         config = Livechat.config
         settings ||= Livechat.settings_for(nil)
         payload = {
@@ -99,6 +105,7 @@ module Livechat
           locale: locale.to_s,
           rtl: rtl?(locale),
           authenticated: authenticated ? true : false,
+          guestThread: guest_thread,
           launcher: settings[:show_launcher] ? true : false,
           appName: Livechat.app_name,
           avatarUrl: settings[:avatar_url],

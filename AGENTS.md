@@ -135,7 +135,13 @@ Add `?locale=de` for a translated page. Two requirements, and both are load-bear
 1. **Same origin.** The widget sends `credentials: "same-origin"`, so a cross-origin `<script src>` loads and then silently fails to carry the visitor cookie. Proxy `/livechat/*` from the static site to Rails; do not point the tag at another host.
 2. **`config.allowed_embed_origins = ["https://example.com"]`.** A static page cannot mint a CSRF token, so a request from a listed origin is exempted. Safe because `Origin` is browser-set and unforgeable by page script, it covers only the visitor endpoints, and a request with no `Origin` is never treated as embedded.
 
-Give that surface its own wording with a callable — `config.greeting = ->(request) { ... }` keyed on `request.origin`.
+3. **A proxy that keeps the thread.** It forwards every method with bodies and query strings, passes cookies both ways (strip a `Domain` naming the Rails host), passes redirects through, and stamps a header of its own (`X-Livechat-Surface: website`). Keep the site's trailing-slash, locale and content-negotiation rewrites off `/livechat/*`. The README has a Cloudflare Pages Function that does all of it.
+
+**Telling the surfaces apart.** Write one predicate, `header == "website" || request.origin == "https://example.com"`, and key `enabled`, `show_launcher`, `greeting`, `accent_color` and `chat_path` on it. Both checks are needed: `embed.js` is a `<script src>` request with no `Origin`, and the reply email's rebuilt request for `chat_path` has the page's `Origin` but no custom headers. Keying on `request.origin` alone silently leaves `embed.js` on the app's settings.
+
+**Rate limiting behind the proxy.** The limiter keys on `request.remote_ip`. If the proxy's `X-Forwarded-For` is rewritten by a proxy in front of Rails (kamal-proxy without `forward_headers`), every embedded visitor shares the proxy's address. Tell the user; trusting forwarded headers is their security trade-off, not yours to flip.
+
+**Local development.** `hugo server` and `astro dev` cannot proxy, so `embed.js` is a 404 there. Run a small proxy (or the edge function under Node, which needs `duplex: "half"` to stream bodies) in front of the dev server, and allowlist its `localhost` origin in development.
 
 ### Do not
 
@@ -193,6 +199,10 @@ Turbo Drive and strict nonce-based CSP work out of the box. 26 locales ship with
 | `undefined local variable current_user` in the initializer | A gate lambda treated its argument as a controller. It is a `request` |
 | Widget loads on a static site but every message 422s | The embedding origin is not in `allowed_embed_origins`. A static page has no CSRF token |
 | Widget on a static site never finds its thread | It is pointed at another origin. The widget sends `credentials: "same-origin"` — proxy the mount path instead of linking across hosts |
+| A guest's thread is gone after their first message on a static site | The proxy drops `Set-Cookie`, or keeps a `Domain` naming the Rails host |
+| The static site shows the app's greeting, colour or no bubble | The surface check keys on `request.origin` alone. `embed.js` has none; have the proxy stamp a header and check it too |
+| No bubble on the static site in development | The site's dev server cannot proxy, so `embed.js` is a 404. Put a proxy in front of it |
+| Visitors on the static site are rate-limited together | Rails sees the proxy's address. See rate limiting behind the proxy above |
 
 ---
 

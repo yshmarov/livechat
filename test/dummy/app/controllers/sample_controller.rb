@@ -19,6 +19,20 @@ class SampleController < ActionController::Base
     ERB
   end
 
+  # A page this app does not render: what a static marketing site serves. No
+  # helper, no config block, no CSRF meta tag; only the embed script.
+  def embedded
+    render html: <<~HTML.html_safe
+      <!DOCTYPE html>
+      <html>
+        <body>
+          <h1>Marketing page</h1>
+          <script src="/livechat/embed.js" defer></script>
+        </body>
+      </html>
+    HTML
+  end
+
   # A host page of its own with the chat in it (livechat_chat), under a tall
   # page so a test can tell the page still scrolls.
   def support

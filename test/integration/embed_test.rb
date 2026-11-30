@@ -141,4 +141,20 @@ class EmbedTest < ActionDispatch::IntegrationTest
   setup do
     Livechat.config.allowed_embed_origins = [EMBED_ORIGIN]
   end
+
+  test 'embed.js tells the widget whether this browser ever wrote' do
+    get '/livechat/embed.js'
+    assert_includes response.body, '"guestThread":false'
+
+    post '/livechat/widget/messages', params: { body: 'hello' }, as: :json
+    get '/livechat/embed.js'
+    assert_includes response.body, '"guestThread":true'
+  end
+
+  # A page the host renders may be cached, so its config could outlive the
+  # cookie. Only the never-cached embed script states the hint.
+  test 'the layout helper leaves the hint unknown, so the widget asks' do
+    get '/sample'
+    assert_includes response.body, '"guestThread":null'
+  end
 end

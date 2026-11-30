@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.6.0 - 2026-11-30
+
+- A visitor who never wrote no longer costs a request beyond `embed.js`.
+  `embed.js` now tells the widget whether the browser holds the guest cookie,
+  which only sending a message sets, and without it the widget skips its
+  first conversation check and the one on returning to the tab. On a
+  marketing site that halves the requests to Rails per page view.
+- Pages that render `livechat_tag` keep asking: the host may cache its HTML,
+  and a cached "never wrote" would hide a returning guest's unread badge.
+  Only the never-cached `embed.js` states the hint.
+- Polling a thread no longer queries attachments once per message: the
+  visitor endpoint and the inbox preload them.
+- The README's guide to embedding on a site this app doesn't render covers
+  what the proxy must do (with a Cloudflare Pages Function), telling the
+  surfaces apart, what each page view costs, and local development.
+- Costs: `embed.js` must stay uncached, as it always was, because the widget
+  now trusts its hint. A tab loaded before the visitor's first message in
+  another tab stays quiet until it reloads or its panel opens. The config
+  JSON gains a `guestThread` key.
+
 ## 1.5.0 - 2026-11-30
 
 - `config.chat_path` takes a callable receiving the request, like `greeting`

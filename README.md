@@ -268,22 +268,79 @@ where people ask presales questions. The widget can go there too, with one tag:
 pulls in the widget, so the static page never reproduces engine markup that a
 future release might change. Add `?locale=de` for a translated site.
 
-Two things have to be true.
+### The proxy
 
-**The mount path must be same-origin with that site.** The widget sends
-`credentials: "same-origin"`, so a cross-origin script tag would load and then
-quietly fail to carry the visitor's cookie. Proxy `/livechat/*` from the static
-site through to Rails — one rule on a CDN, one `location` block in nginx — and
-the browser sees a single origin.
+The widget sends `credentials: "same-origin"`, so it has to reach Rails on the
+page's own origin. A cross-origin script tag would load and then quietly fail to
+carry the visitor's cookie. Proxy `/livechat/*` from the site to Rails. Whatever
+does it, a CDN rule, an edge function or nginx, has to:
 
-**The embedding origin must be allowlisted**, because a static page cannot mint
-a CSRF token:
+- **Forward everything under the mount path**: every method, request bodies
+  (messages and file uploads are POSTs) and query strings. Keep the site's own
+  rewriting off it. Trailing-slash redirects, locale prefixes and content
+  negotiation all break the widget's endpoints.
+- **Pass cookies both ways.** The guest cookie is a guest's only key to their
+  thread. If Rails sets cookies with a `Domain` naming its own host (a session
+  store with `domain: :all`, say), strip it, or the browser drops the cookie on
+  the marketing origin.
+- **Pass redirects through** rather than following them.
+- **Mark what it forwards** with a header of its own, such as
+  `X-Livechat-Surface: website`. A `<script src>` request like `embed.js`
+  carries no `Origin`, so without a header Rails cannot tell the marketing site
+  from the app when it builds the widget's config. See
+  [Telling the surfaces apart](#telling-the-surfaces-apart).
+- **Forward the visitor's address**, or every visitor arrives as the proxy and
+  shares one rate-limit bucket. Setting `X-Forwarded-For` is not enough if a
+  proxy in front of Rails rewrites it from the TCP peer, as kamal-proxy does
+  unless `forward_headers` is on. Turning that on lets anyone who reaches Rails
+  directly choose their own address, so weigh it for your setup.
+
+A Cloudflare Pages Function at `functions/livechat/[[path]].js` does all of it:
+
+```js
+export async function onRequest({ request }) {
+  const url = new URL(request.url)
+  const headers = new Headers(request.headers)
+  headers.delete("host")
+  headers.set("X-Livechat-Surface", "website")
+  const ip = request.headers.get("cf-connecting-ip")
+  if (ip) headers.set("X-Forwarded-For", ip)
+
+  const upstream = await fetch(`https://app.example.com${url.pathname}${url.search}`, {
+    method: request.method,
+    headers,
+    body: ["GET", "HEAD"].includes(request.method) ? undefined : request.body,
+    redirect: "manual"
+  })
+
+  const response = new Response(upstream.body, upstream)
+  response.headers.delete("set-cookie")
+  for (const cookie of upstream.headers.getSetCookie()) {
+    response.headers.append("set-cookie", cookie.replace(/;\s*domain=[^;]*/gi, ""))
+  }
+  return response
+}
+```
+
+### Allowlisting the origin
+
+A static page cannot mint a CSRF token, so the embedding origin has to be
+allowlisted:
 
 ```ruby
 config.allowed_embed_origins = ["https://example.com"]
 ```
 
-`Livechat.public_paths` lists the endpoints that need no Rails session — the
+A request from a listed origin skips forgery protection. What makes that safe is
+that `Origin` is set by the browser and cannot be forged by page script, so
+listing an origin grants nothing to any other site; the exemption covers only
+the widget's visitor endpoints and never the inbox; and a request with no
+`Origin` header at all is never treated as embedded, so a non-browser client
+gains nothing.
+
+### Cookies
+
+`Livechat.public_paths` lists the endpoints that need no Rails session: the
 widget script, the embed bootstrap, the visitor API and attachments. If your app
 touches the session on every request (a CSP nonce generator usually does), skip
 them there, or every visitor who merely loads a page leaves with a cookie:
@@ -295,45 +352,78 @@ config.content_security_policy_nonce_generator = lambda do |request|
 end
 ```
 
-A request from a listed origin skips forgery protection. What makes that safe is
-that `Origin` is set by the browser and cannot be forged by page script, so
-listing an origin grants nothing to any other site; the exemption covers only
-the widget's visitor endpoints and never the inbox; and a request with no
-`Origin` header at all is never treated as embedded, so a non-browser client
-gains nothing.
+Done that way, a visitor gets exactly one cookie, `livechat_vid`, and only when
+they send a message. That is the line for your privacy notice. The chat page
+(`<mount_path>/chat`) is an HTML page with a CSRF token, so it does use the
+session.
 
-Marketing visitors usually want a different greeting from signed-in users, and
-the same app serves both:
+### Telling the surfaces apart
+
+The same app now serves two audiences: buyers on the marketing site, users in
+the app. Write the test once and key every setting that differs on it:
 
 ```ruby
-config.greeting = lambda do |request|
-  if request.origin == "https://example.com"
-    "Questions before you buy? Ask away."
-  else
-    "Hi! How can we help?"
-  end
+# config/initializers/livechat.rb
+marketing = lambda do |request|
+  request.get_header("HTTP_X_LIVECHAT_SURFACE") == "website" ||
+    request.origin == "https://example.com"
+end
+
+Livechat.configure do |config|
+  config.allowed_embed_origins = ["https://example.com"]
+  config.enabled = ->(request) { marketing.call(request) || request.env["warden"]&.user.present? }
+  config.show_launcher = ->(request) { marketing.call(request) }
+  config.greeting = ->(request) { "Questions before you buy? Ask away." if marketing.call(request) }
+  config.chat_path = ->(request) { marketing.call(request) ? false : "/support" }
 end
 ```
+
+It needs both checks. `embed.js` carries only the proxy's header. The reply
+email has no request at all, so `chat_path` gets one rebuilt from the page the
+visitor last wrote from, with that page's `Origin` and none of your headers.
+The widget's own requests carry both.
+
+The header decides what the widget looks like, not what it may do. Anyone can
+send it by hand, and all it buys them is the chat the marketing site offers
+everyone anyway. Whether a write is accepted rests on the browser-set `Origin`.
 
 A chat page of your own (`chat_path`) lives on the app's host, and usually
-behind its sign-in, so the "open as a page" icon on the marketing site would
-lead nowhere. `chat_path` takes a callable as well. Return `false` for the
-marketing site to drop the icon there, or `nil` to serve the engine's page
-through the same proxy:
+behind its sign-in, so on the marketing site the "open as a page" icon would
+lead nowhere. Return `false` there to drop the icon, and a guest's reply email
+links back to the page they wrote from. Return `nil` instead to serve the
+engine's page through the same proxy.
 
-```ruby
-marketing = lambda do |request|
-  request.headers["X-From-Marketing"] == "1" || request.origin == "https://example.com"
-end
-config.chat_path = ->(request) { marketing.call(request) ? false : "/support" }
-```
+### What it costs per page view
 
-Check both. A `<script src>` request such as `embed.js` carries no `Origin`, so
-have the proxy stamp a header of its own. The reply email has no request at all;
-the callable gets one rebuilt from the page the visitor last wrote from, which
-carries that page's `Origin` but none of your headers. With both checks, a
-marketing-site guest's email links back to the page they wrote from, and a
-signed-in user's links to `/support`.
+- **`embed.js`**: one request to Rails on every page view, never cached because
+  its config is per visitor. It reaches the database only through your own
+  `enabled`, `current_user` and settings callables, and through any middleware
+  your app runs on every request. Keep it uncached: the widget trusts what it
+  says.
+- **`widget.js`**: fingerprinted and cached by the browser for a year.
+- **The conversation check**: only for a browser that has written before, or a
+  signed-in visitor. `embed.js` tells the widget which, so a visitor who never
+  wrote makes no further request.
+- **Polling**: every 30 seconds while a tab with a thread is visible, every 4
+  seconds while the panel is open, nothing while the tab is hidden.
+
+So a visitor who never chats costs one small request per page view. Behind an
+edge function, every forwarded request is also an invocation, which is the
+number to check against your plan.
+
+### Local development
+
+A static site generator's dev server (`hugo server`, `astro dev`) has no proxy,
+so `/livechat/embed.js` answers 404 locally and no bubble appears. Put a small
+proxy in front of it that sends `/livechat/*` to Rails and everything else to
+the dev server, or run your edge function itself with Node, and add its origin
+(`http://localhost:4000`, say) to `allowed_embed_origins` in development. Node's
+`fetch` wants `duplex: "half"` to stream a request body, which edge runtimes do
+not.
+
+Browsers share cookies across ports on `localhost`, so locally a signed-in app
+session reaches the marketing site's chat too. Use a private window to see what
+a guest sees.
 
 ## Privacy, retention, and deletion
 
@@ -504,6 +594,11 @@ generic `Post` during 1.x. Engine controllers, partials, CSS classes, generated
 HTML, and widget implementation objects are private. Incompatible changes to
 the public list above wait for a new major version; a deprecation normally
 ships first.
+
+### Upgrading to 1.6
+
+Nothing to change. A site embedding the widget through `embed.js` makes one
+request fewer per page view for visitors who never wrote.
 
 ### Upgrading to 1.5
 

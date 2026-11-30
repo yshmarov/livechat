@@ -31,7 +31,8 @@ module Livechat
                I18n.with_locale(embed_locale) do
                  Widget.embed_javascript(locale: I18n.locale,
                                          authenticated: current_visitor.present?,
-                                         settings: Livechat.settings_for(request))
+                                         settings: Livechat.settings_for(request),
+                                         guest_thread: visitor_token.present?)
                end
              else
                ''
