@@ -21,7 +21,7 @@ module Livechat
       conversation = find_conversation
       return render json: empty_state unless conversation
 
-      messages = conversation.messages.chronological
+      messages = conversation.messages.chronological.with_files
       messages = messages.after_id(params[:after]) if params[:after].present?
 
       render json: {

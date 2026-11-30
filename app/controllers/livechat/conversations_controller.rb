@@ -24,7 +24,7 @@ module Livechat
       if params[:conversation_id].present?
         @selected_conversation = Conversation.find_by(id: params[:conversation_id])
         if @selected_conversation
-          @messages = @selected_conversation.messages.chronological.to_a
+          @messages = @selected_conversation.messages.chronological.with_files.to_a
           @selected_conversation.mark_read_for_agent!
         end
       end
@@ -48,7 +48,7 @@ module Livechat
     end
 
     def show
-      @messages = @conversation.messages.chronological.to_a
+      @messages = @conversation.messages.chronological.with_files.to_a
       @conversation.mark_read_for_agent!
     end
 
@@ -57,7 +57,7 @@ module Livechat
     # half-written reply is never lost. Marks the visitor's messages read,
     # since the agent is looking right at them.
     def poll
-      messages = @conversation.messages.chronological
+      messages = @conversation.messages.chronological.with_files
       messages = messages.after_id(params[:after]) if params[:after].present?
       messages = messages.to_a
       @conversation.mark_read_for_agent! if messages.any?(&:visitor?)

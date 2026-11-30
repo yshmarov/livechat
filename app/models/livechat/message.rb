@@ -28,6 +28,9 @@ module Livechat
     validate :attachments_within_limits, if: :files_attached?
 
     scope :chronological, -> { order(:id) }
+    # Preloads attachments for a list of messages, so serializing it does not
+    # query once per message. A no-op where attachments are off.
+    scope :with_files, -> { Livechat.attachments_enabled? ? with_attached_files : all }
     scope :after_id, ->(id) { where(id: (id.to_i + 1)..) }
     scope :from_visitor, -> { where(author_type: 'visitor') }
     scope :from_agent, -> { where(author_type: 'agent') }

@@ -3,6 +3,16 @@
 require 'test_helper'
 
 class VisitorApiTest < ActionDispatch::IntegrationTest
+  def attachment = fixture_file_upload('pixel.png', 'image/png')
+
+  # Counted by hand: assert_queries_count is not in Rails 7.1.
+  def queries_for(&)
+    count = 0
+    counter = ->(*, payload) { count += 1 unless payload[:name].in?(%w[SCHEMA TRANSACTION]) || payload[:cached] }
+    ActiveSupport::Notifications.subscribed(counter, 'sql.active_record', &)
+    count
+  end
+
   test 'empty state for a visitor without a thread' do
     get '/livechat/widget/conversation'
     assert_response :ok
@@ -173,5 +183,16 @@ class VisitorApiTest < ActionDispatch::IntegrationTest
     labels = response.parsed_body['messages'].map { |m| m['label'] }
     assert_includes labels, 'Support team'
     refute_includes response.body, 'corp-internal'
+  end
+
+  test 'polling a thread costs the same queries however many messages carry files' do
+    post '/livechat/widget/messages', params: { body: 'first', files: [attachment] }
+    one = queries_for { get '/livechat/widget/conversation' }
+
+    3.times { post '/livechat/widget/messages', params: { body: 'more', files: [attachment] } }
+    four = queries_for { get '/livechat/widget/conversation' }
+
+    assert_equal 4, response.parsed_body['messages'].size
+    assert_equal one, four
   end
 end
