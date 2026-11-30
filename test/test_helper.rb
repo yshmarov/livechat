@@ -7,6 +7,25 @@ require 'rails/test_help'
 require 'rack/test'
 
 require_relative 'support/schema'
+require 'capybara/rails'
+require 'capybara/selenium/driver'
+
+# Capybara 3.40 resets Chrome with Storage.clearDataForOrigin for origin "*",
+# which current Chrome rejects as an invalid URL, failing every browser test
+# before its first step. Clear the test server's own origin instead: it is the
+# only one these tests visit. Drop this once Capybara stops sending "*".
+module ClearStorageForServerOrigin
+  def execute_cdp(cmd, **params)
+    if cmd == 'Storage.clearDataForOrigin' && params[:origin] == '*'
+      server = Capybara.current_session.server
+      return unless server
+
+      params = params.merge(origin: server.base_url)
+    end
+    super
+  end
+end
+Capybara::Selenium::Driver::ChromeDriver.prepend(ClearStorageForServerOrigin)
 
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   driven_by :selenium, using: :headless_chrome, screen_size: [1200, 900]
