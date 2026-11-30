@@ -158,7 +158,7 @@ Everything is optional — a fresh install works with zero config. In
 | `action_cable` | `false` | Opt into push delivery |
 | `action_cable_url` | `"/cable"` | Match your `mount ActionCable...` |
 | `rate_limit` | `{ to: 30, within: 1.minute }` | Per-IP throttle (Rails 7.2+). `nil` disables |
-| `chat_path` | `<mount_path>/chat` | The chat as a page. A path of your own, or `false` for none — see [The chat as a page](#the-chat-as-a-page) |
+| `chat_path` | `<mount_path>/chat` | The chat as a page. A path of your own, `false` for none, or a callable receiving the request — see [The chat as a page](#the-chat-as-a-page) |
 | `mount_path` | `"/livechat"` | Keep in sync with `mount` in `routes.rb` |
 
 A typical initializer:
@@ -314,6 +314,26 @@ config.greeting = lambda do |request|
   end
 end
 ```
+
+A chat page of your own (`chat_path`) lives on the app's host, and usually
+behind its sign-in, so the "open as a page" icon on the marketing site would
+lead nowhere. `chat_path` takes a callable as well. Return `false` for the
+marketing site to drop the icon there, or `nil` to serve the engine's page
+through the same proxy:
+
+```ruby
+marketing = lambda do |request|
+  request.headers["X-From-Marketing"] == "1" || request.origin == "https://example.com"
+end
+config.chat_path = ->(request) { marketing.call(request) ? false : "/support" }
+```
+
+Check both. A `<script src>` request such as `embed.js` carries no `Origin`, so
+have the proxy stamp a header of its own. The reply email has no request at all;
+the callable gets one rebuilt from the page the visitor last wrote from, which
+carries that page's `Origin` but none of your headers. With both checks, a
+marketing-site guest's email links back to the page they wrote from, and a
+signed-in user's links to `/support`.
 
 ## Privacy, retention, and deletion
 
@@ -484,6 +504,11 @@ generic `Post` during 1.x. Engine controllers, partials, CSS classes, generated
 HTML, and widget implementation objects are private. Incompatible changes to
 the public list above wait for a new major version; a deprecation normally
 ships first.
+
+### Upgrading to 1.5
+
+Nothing to change. `config.chat_path` now also takes a callable receiving the
+request, and `Livechat.chat_path` takes `request:` to resolve it in a nav link.
 
 ### Upgrading to 1.4
 

@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.5.0 - 2026-11-30
+
+- `config.chat_path` takes a callable receiving the request, like `greeting`
+  and `accent_color`. An app embedding the widget on a marketing site can keep
+  its own sign-in-gated chat page for the app and return `false` (no page, no
+  icon) or `nil` (the engine's page, through the proxy) on the marketing site.
+  A host page was previously linked from both surfaces, where on the
+  marketing site it answered 404 and sent a guest to a sign-in they could not
+  pass.
+- The reply email resolves it with a request rebuilt from the page the
+  visitor last wrote from: that URL, its host and its `Origin`. The same
+  callable then picks the right link for a marketing-site guest and for a
+  signed-in user.
+- `Livechat.chat_path` takes `request:`, and `Livechat.settings_for` returns
+  the resolved `chat_url`.
+- Costs: a callable runs on every widget render and every reply email. In the
+  email it sees no cookies, session or custom headers, only URL, host and
+  `Origin`, so a callable keyed on a proxy header alone treats every email as
+  the app surface. A callable that raises stops that reply email. A plain
+  string, `nil` or `false` behaves exactly as in 1.4.
+
 ## 1.4.0 - 2026-11-21
 
 - Add the chat as a page. `<mount_path>/chat` (default `/livechat/chat`) shows

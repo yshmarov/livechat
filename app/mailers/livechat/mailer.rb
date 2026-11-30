@@ -66,8 +66,13 @@ module Livechat
     # signed-out reader through sign-in and back to their thread. The engine's
     # page can't ask the host to sign anyone in, and would show them an empty
     # guest chat instead.
+    #
+    # An email has no request, so a callable chat_path is asked with one
+    # rebuilt from the page the visitor last wrote from: its URL, host and the
+    # Origin a browser on that page sends. That is all a host needs to tell a
+    # visitor who wrote from an embedding site from one who wrote in the app.
     def chat_url(conversation)
-      path = Livechat.chat_path
+      path = Livechat.chat_path(request: visitor_request(conversation))
       return conversation.page_url unless path
       return path if path.match?(%r{\Ahttps?://}i)
       if conversation.visitor_id.present? && conversation.page_url.present? &&
@@ -86,6 +91,14 @@ module Livechat
 
       separator = path.include?('?') ? '&' : '?'
       "#{url}#{separator}locale=#{URI.encode_www_form_component(locale)}"
+    end
+
+    def visitor_request(conversation)
+      origin = origin_of(conversation.page_url)
+      env = origin ? Rack::MockRequest.env_for(conversation.page_url, 'HTTP_ORIGIN' => origin) : Rack::MockRequest.env_for('/')
+      ActionDispatch::Request.new(env)
+    rescue StandardError
+      ActionDispatch::Request.new(Rack::MockRequest.env_for('/'))
     end
 
     def origin_of(url)

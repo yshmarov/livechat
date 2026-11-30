@@ -49,12 +49,14 @@ module Livechat
     #   link_to "Support chat", Livechat.chat_path(locale: I18n.locale)
     #
     # The engine's page doesn't run your locale switching, so pass the locale
-    # for any app that isn't single-language.
-    def chat_path(locale: nil)
-      path = case config.chat_path
+    # for any app that isn't single-language. Pass the request too when
+    # config.chat_path is a callable that varies by surface.
+    def chat_path(locale: nil, request: nil)
+      setting = resolve(config.chat_path, request)
+      path = case setting
              when false then return
              when nil then config.engine_chat_path
-             else config.chat_path.to_s
+             else setting.to_s
              end
       return path if locale.blank?
 
@@ -75,7 +77,8 @@ module Livechat
         launcher_label: resolve(config.launcher_label, request),
         show_launcher: resolve(config.show_launcher, request),
         accent_color: resolve(config.accent_color, request),
-        avatar_url: resolve(config.avatar_url, request).to_s.presence
+        avatar_url: resolve(config.avatar_url, request).to_s.presence,
+        chat_url: chat_path(request:)
       }
     end
 

@@ -105,7 +105,7 @@ module Livechat
           accentColor: settings[:accent_color],
           attachments: Livechat.attachments_enabled?,
           maxAttachments: config.max_attachments,
-          chatUrl: Livechat.chat_path,
+          chatUrl: settings.key?(:chat_url) ? settings[:chat_url] : Livechat.chat_path,
           labels: labels(settings)
         }
         # Escape "</" so a value can't close the <script> block early.

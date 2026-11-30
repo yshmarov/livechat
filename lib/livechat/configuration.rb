@@ -151,6 +151,13 @@ module Livechat
     # `<mount_path>/chat`. A path or URL of your own (a page rendering
     # `livechat_chat` in your layout) takes its place, and the engine's page
     # redirects there. false turns the page off.
+    #
+    # Also a callable receiving the request, for a page that exists on one
+    # surface only: a marketing site embedding the widget can't serve a page
+    # that lives behind the app's sign-in. The reply email has no request, so
+    # there the callable gets one rebuilt from the page the visitor last wrote
+    # from — that URL, its host and the Origin a browser on it sends. No
+    # cookies, no session, no other headers.
     attr_accessor :chat_path
 
     def initialize

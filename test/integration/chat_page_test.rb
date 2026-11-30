@@ -167,7 +167,61 @@ class ChatPageTest < ActionDispatch::IntegrationTest
     refute_includes mail, '/livechat/chat'
   end
 
+  test 'a callable chat_path picks the page per surface, for the widget and the engine page alike' do
+    Livechat.config.chat_path = ->(request) { marketing?(request) ? false : '/support' }
+
+    get '/sample'
+    assert_includes response.body, '"chatUrl":"/support"'
+    get '/livechat/embed.js'
+    assert_includes response.body, '"chatUrl":"/support"'
+    get '/livechat/chat', params: { locale: 'fr' }
+    assert_redirected_to '/support?locale=fr'
+
+    get '/livechat/embed.js', headers: { 'X-From-Marketing' => '1' }
+    assert_includes response.body, '"chatUrl":null'
+    get '/livechat/chat', headers: { 'X-From-Marketing' => '1' }
+    assert_response :not_found
+
+    Livechat.config.chat_path = ->(request) { marketing?(request) ? nil : '/support' }
+    get '/livechat/chat', headers: { 'X-From-Marketing' => '1' }
+    assert_response :ok
+    assert_includes response.body, '"chatUrl":"/livechat/chat"'
+  end
+
+  test 'Livechat.chat_path resolves a callable with the request it is given' do
+    Livechat.config.chat_path = ->(request) { request&.host == 'help.example.com' ? nil : '/support' }
+
+    assert_equal '/support', Livechat.chat_path
+    help = ActionDispatch::Request.new(Rack::MockRequest.env_for('https://help.example.com/'))
+    assert_equal '/livechat/chat?locale=de', Livechat.chat_path(locale: 'de', request: help)
+  end
+
+  test 'the reply email asks a callable chat_path with the page the visitor wrote from' do
+    Livechat.config.chat_path = ->(request) { marketing?(request) ? false : '/support' }
+
+    mail = reply_mail(page_url: 'https://www.example.com/pricing', locale: 'en')
+    assert_includes mail, 'https://www.example.com/pricing'
+    refute_includes mail, '/support'
+
+    mail = reply_mail(page_url: 'https://app.example.com/orders', locale: 'en', visitor_id: '42')
+    assert_includes mail, 'http://dummy.example.com/support?locale=en'
+
+    mail = reply_mail(page_url: nil, locale: nil, visitor_id: '43')
+    assert_includes mail, 'http://dummy.example.com/support'
+  end
+
+  test 'the reply email serves the engine page on the marketing origin when the callable says so' do
+    Livechat.config.chat_path = ->(request) { marketing?(request) ? nil : '/support' }
+
+    mail = reply_mail(page_url: 'https://www.example.com/pricing', locale: 'de')
+    assert_includes mail, 'https://www.example.com/livechat/chat?locale=de'
+  end
+
   private
+
+  def marketing?(request)
+    request.headers['X-From-Marketing'] == '1' || request.origin == 'https://www.example.com'
+  end
 
   def reply_mail(page_url:, locale:, visitor_id: nil)
     Livechat.config.mailer_from = 'chat@example.com'

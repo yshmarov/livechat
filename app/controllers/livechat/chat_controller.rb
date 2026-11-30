@@ -19,10 +19,11 @@ module Livechat
     before_action :require_enabled
 
     def show
-      return head :not_found unless Livechat.chat_path
+      path = Livechat.chat_path(request:)
+      return head :not_found unless path
       # A host that put the chat on a page of its own: send people there.
-      if Livechat.chat_path != Livechat.config.engine_chat_path
-        return redirect_to(Livechat.chat_path(locale: params[:locale].presence), allow_other_host: true)
+      if path != Livechat.config.engine_chat_path
+        return redirect_to(Livechat.chat_path(locale: params[:locale].presence, request:), allow_other_host: true)
       end
 
       I18n.with_locale(page_locale) { render :show }

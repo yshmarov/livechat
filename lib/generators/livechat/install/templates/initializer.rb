@@ -98,6 +98,7 @@ Livechat.configure do |config|
   # The chat as a page of its own, at /livechat/chat by default: a URL the
   # visitor can bookmark, opened from the panel and the reply email. Point it
   # at a page of yours rendering `livechat_chat`, or false to turn it off.
+  # A callable receiving the request varies it by surface.
   # config.chat_path = "/support"
 
   # Default mount path used by `mount_livechat`.
