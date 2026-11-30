@@ -20,11 +20,15 @@ class SampleController < ActionController::Base
   end
 
   # A page this app does not render: what a static marketing site serves. No
-  # helper, no config block, no CSRF meta tag; only the embed script.
+  # helper, no config block, no CSRF meta tag; only the embed script, under the
+  # base styles a Tailwind site ships.
   def embedded
     render html: <<~HTML.html_safe
       <!DOCTYPE html>
       <html>
+        <head>
+          <style>img, svg, video { display: block; max-width: 100%; height: auto; }</style>
+        </head>
         <body>
           <h1>Marketing page</h1>
           <script src="/livechat/embed.js" defer></script>

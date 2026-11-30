@@ -10,6 +10,10 @@
   (`style-src 'unsafe-inline'` for the widget's injected stylesheet), keeping
   `/livechat/*` out of CDN caching, what a privacy notice has to say, and a
   `config.rate_limit` `by:` recipe for a proxy that hides visitors' addresses.
+- The panel's header icons (expand, open as a page) no longer collapse to
+  nothing on a site with Tailwind's preflight or a similar reset. Its
+  `svg { max-width: 100% }` left an icon in a squeezed header button no
+  minimum width; the widget's own styles now opt its icons out.
 - Costs: every guest message now answers with a `Set-Cookie`. Without the
   setting nothing changes: the cookie stays permanent. With one, a guest who
   stays silent longer than it loses their thread in that browser, so keep it

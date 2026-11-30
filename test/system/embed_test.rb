@@ -37,6 +37,18 @@ class EmbedSystemTest < ApplicationSystemTestCase
     assert_selector '#lvc-badge', text: '1'
   end
 
+  # Long header copy squeezes the buttons to their minimum width, and an svg
+  # with a percentage max-width has none: it collapsed to 0x0 on a real site.
+  test "the panel's header icons keep their size under a site's svg reset" do
+    Livechat.config.reply_time_text = 'Sales and support only. To report a concern, use your ' \
+                                      "organization's whistleblowing channel. We usually reply within one business day."
+    visit '/embedded'
+    find('#lvc-launcher').click
+
+    box = evaluate_script("document.querySelector('#lvc-expand svg').getBoundingClientRect().toJSON()")
+    assert_equal [15, 15], [box['width'].round, box['height'].round]
+  end
+
   private
 
   # The widget's first request, if it makes one, leaves as soon as it mounts.
