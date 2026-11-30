@@ -45,6 +45,7 @@ module Livechat
         message = conversation.post_visitor_message!(params[:body].to_s.strip, files: params[:files])
       end
       refresh_context(message.conversation)
+      ensure_visitor_token unless current_visitor_id
       Notifications.visitor_message(message)
 
       render json: { message: message.as_widget_json }, status: :created

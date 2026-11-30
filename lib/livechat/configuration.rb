@@ -160,6 +160,13 @@ module Livechat
     # cookies, no session, no other headers.
     attr_accessor :chat_path
 
+    # How long a guest's visitor cookie (livechat_vid) lives, counted from their
+    # latest message: it is set again every time they write. A duration
+    # (13.months) or seconds. nil keeps Rails' permanent cookie, 20 years. The
+    # cookie is a guest's only key to their thread, so a lifetime shorter than
+    # the thread's own leaves them unable to read the replies to it.
+    attr_accessor :guest_cookie_expires_in
+
     def initialize
       @app_name = nil
       @enabled = ->(_request) { true }
@@ -184,6 +191,7 @@ module Livechat
       @rate_limit = { to: 30, within: 60 }
       @mount_path = '/livechat'
       @chat_path = nil
+      @guest_cookie_expires_in = nil
       @attach_files = true
       @storage_service = nil
       @max_attachments = 5

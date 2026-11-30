@@ -141,6 +141,8 @@ Add `?locale=de` for a translated page. Two requirements, and both are load-bear
 
 **Rate limiting behind the proxy.** The limiter keys on `request.remote_ip`. If the proxy's `X-Forwarded-For` is rewritten by a proxy in front of Rails (kamal-proxy without `forward_headers`), every embedded visitor shares the proxy's address. Tell the user; trusting forwarded headers is their security trade-off, not yours to flip.
 
+**On the site itself.** Its CSP needs `script-src 'self'`, `connect-src 'self'` and `style-src 'unsafe-inline'` (the widget injects a `<style>`). Keep `/livechat/*` out of CDN "cache everything" rules. Tell the user their privacy notice now has to name the `livechat_vid` cookie and its lifetime (`guest_cookie_expires_in`), the proxy that carries messages, and a retention period that a scheduled `purge_resolved` actually enforces. If every visitor reaches Rails as the proxy, the README has a `config.rate_limit` `by:` recipe keyed on a proxy-signed header.
+
 **Local development.** `hugo server` and `astro dev` cannot proxy, so `embed.js` is a 404 there. Run a small proxy (or the edge function under Node, which needs `duplex: "half"` to stream bodies) in front of the dev server, and allowlist its `localhost` origin in development.
 
 ### Do not
@@ -176,6 +178,7 @@ Everything is optional; a fresh install works with zero config. Full list with c
 | `action_cable`, `action_cable_url` | `false`, `"/cable"` | Opt-in push |
 | `rate_limit` | `{ to: 30, within: 60 }` | Rails 7.2+; ignored on 7.1. `nil` disables |
 | `chat_path` | `<mount_path>/chat` | The chat as a page; a path of the host's own page rendering `livechat_chat`, `false`, or a callable receiving the request |
+| `guest_cookie_expires_in` | `nil` (20 years) | Guest cookie lifetime from the latest message; match it to the retention you state |
 | `mount_path` | `"/livechat"` | Keep in sync with `mount_livechat at:` |
 | `on_visitor_message`, `on_agent_message` | no-ops | Run inline after save — Slack, Noticed, push |
 
@@ -201,6 +204,7 @@ Turbo Drive and strict nonce-based CSP work out of the box. 26 locales ship with
 | Widget on a static site never finds its thread | It is pointed at another origin. The widget sends `credentials: "same-origin"` — proxy the mount path instead of linking across hosts |
 | A guest's thread is gone after their first message on a static site | The proxy drops `Set-Cookie`, or keeps a `Domain` naming the Rails host |
 | The static site shows the app's greeting, colour or no bubble | The surface check keys on `request.origin` alone. `embed.js` has none; have the proxy stamp a header and check it too |
+| The bubble appears unstyled on the static site | The site's CSP blocks the widget's injected `<style>`; add `style-src 'unsafe-inline'` |
 | No bubble on the static site in development | The site's dev server cannot proxy, so `embed.js` is a 404. Put a proxy in front of it |
 | Visitors on the static site are rate-limited together | Rails sees the proxy's address. See rate limiting behind the proxy above |
 

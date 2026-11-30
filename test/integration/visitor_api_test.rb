@@ -195,4 +195,29 @@ class VisitorApiTest < ActionDispatch::IntegrationTest
     assert_equal 4, response.parsed_body['messages'].size
     assert_equal one, four
   end
+
+  test 'the guest cookie is permanent unless a lifetime is set' do
+    post '/livechat/widget/messages', params: { body: 'hello' }, as: :json
+    assert_operator guest_cookie_expiry, :>, 19.years.from_now
+  end
+
+  test 'a set lifetime counts from the guest\'s latest message' do
+    Livechat.config.guest_cookie_expires_in = 13.months
+
+    post '/livechat/widget/messages', params: { body: 'hello' }, as: :json
+    assert_in_delta 13.months.from_now, guest_cookie_expiry, 1.minute
+
+    travel 2.months do
+      post '/livechat/widget/messages', params: { body: 'still there?' }, as: :json
+      assert_in_delta 13.months.from_now, guest_cookie_expiry, 1.minute
+    end
+  end
+
+  private
+
+  def guest_cookie_expiry
+    header = Array(response.headers['Set-Cookie']).join("\n")
+    cookie = header.lines.find { |line| line.start_with?('livechat_vid=') }
+    Time.zone.parse(cookie[/expires=([^;]+)/i, 1])
+  end
 end

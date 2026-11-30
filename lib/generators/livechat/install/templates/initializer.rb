@@ -101,6 +101,10 @@ Livechat.configure do |config|
   # A callable receiving the request varies it by surface.
   # config.chat_path = "/support"
 
+  # How long a guest's cookie lasts, from their latest message. nil (the
+  # default) is Rails' permanent cookie: 20 years.
+  # config.guest_cookie_expires_in = 13.months
+
   # Default mount path used by `mount_livechat`.
   # Override only if you mount the engine manually.
   # config.mount_path = "/livechat"

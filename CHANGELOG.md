@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.7.0 - 2026-11-30
+
+- `config.guest_cookie_expires_in` sets how long a guest's `livechat_vid`
+  cookie lives, counted from their latest message: the cookie is now set again
+  every time a guest writes. A host that deletes resolved threads after a year
+  no longer hands out a 20-year cookie for them.
+- The README's embedding guide adds what the site itself needs: its CSP
+  (`style-src 'unsafe-inline'` for the widget's injected stylesheet), keeping
+  `/livechat/*` out of CDN caching, what a privacy notice has to say, and a
+  `config.rate_limit` `by:` recipe for a proxy that hides visitors' addresses.
+- Costs: every guest message now answers with a `Set-Cookie`. Without the
+  setting nothing changes: the cookie stays permanent. With one, a guest who
+  stays silent longer than it loses their thread in that browser, so keep it
+  at least as long as the threads.
+
 ## 1.6.0 - 2026-11-30
 
 - A visitor who never wrote no longer costs a request beyond `embed.js`.

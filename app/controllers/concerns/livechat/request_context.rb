@@ -75,19 +75,24 @@ module Livechat
       nil
     end
 
-    # Guests get a permanent random token — their key to the conversation
-    # across visits. Signed-in visitors are keyed by id and only need the
-    # cookie to carry a guest history into their account.
+    # Guests get a random token — their key to the conversation across
+    # visits. Signed-in visitors are keyed by id and only need the cookie to
+    # carry a guest history into their account.
     def visitor_token
       cookies[:livechat_vid]
     end
 
+    # Set again on every guest message, so a lifetime counts from the last one.
     def ensure_visitor_token
-      visitor_token.presence || begin
-        token = SecureRandom.base58(24)
-        cookies.permanent[:livechat_vid] = { value: token, httponly: true, same_site: :lax }
-        token
+      token = visitor_token.presence || SecureRandom.base58(24)
+      cookie = { value: token, httponly: true, same_site: :lax }
+      lifetime = Livechat.config.guest_cookie_expires_in
+      if lifetime
+        cookies[:livechat_vid] = cookie.merge(expires: Time.current + lifetime)
+      else
+        cookies.permanent[:livechat_vid] = cookie
       end
+      token
     end
 
     # A guest who signed in keeps their thread: adopt cookie-token

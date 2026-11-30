@@ -159,6 +159,7 @@ Everything is optional — a fresh install works with zero config. In
 | `action_cable_url` | `"/cable"` | Match your `mount ActionCable...` |
 | `rate_limit` | `{ to: 30, within: 1.minute }` | Per-IP throttle (Rails 7.2+). `nil` disables |
 | `chat_path` | `<mount_path>/chat` | The chat as a page. A path of your own, `false` for none, or a callable receiving the request — see [The chat as a page](#the-chat-as-a-page) |
+| `guest_cookie_expires_in` | `nil` (20 years) | Lifetime of a guest's `livechat_vid` cookie, counted from their latest message, e.g. `13.months` |
 | `mount_path` | `"/livechat"` | Keep in sync with `mount` in `routes.rb` |
 
 A typical initializer:
@@ -293,12 +294,15 @@ does it, a CDN rule, an edge function or nginx, has to:
   shares one rate-limit bucket. Setting `X-Forwarded-For` is not enough if a
   proxy in front of Rails rewrites it from the TCP peer, as kamal-proxy does
   unless `forward_headers` is on. Turning that on lets anyone who reaches Rails
-  directly choose their own address, so weigh it for your setup.
+  directly choose their own address, so weigh it for your setup. A narrower
+  way out is below the example.
+- **Never cache it.** Keep `/livechat/*` out of any "cache everything" rule on
+  the CDN. `embed.js` and the visitor API answer per visitor.
 
 A Cloudflare Pages Function at `functions/livechat/[[path]].js` does all of it:
 
 ```js
-export async function onRequest({ request }) {
+export async function onRequest({ request, env }) {
   const url = new URL(request.url)
   const headers = new Headers(request.headers)
   headers.delete("host")
@@ -321,6 +325,32 @@ export async function onRequest({ request }) {
   return response
 }
 ```
+
+If every visitor reaches Rails as the proxy's address, the rate limiter can key
+on one the proxy vouches for instead. `config.rate_limit` passes `by:` through
+to Rails' `rate_limit`. Have the proxy send the visitor's address together with
+a secret only it knows, and trust the address only when the secret matches:
+
+```js
+// in the function above
+headers.set("X-Livechat-Client-IP", ip)
+headers.set("X-Livechat-Proxy-Secret", env.LIVECHAT_PROXY_SECRET)
+```
+
+```ruby
+config.rate_limit = {
+  to: 30, within: 1.minute,
+  by: lambda do
+    secret = ENV.fetch("LIVECHAT_PROXY_SECRET", "")
+    vouched = secret.present? &&
+      ActiveSupport::SecurityUtils.secure_compare(request.headers["X-Livechat-Proxy-Secret"].to_s, secret)
+    (vouched && request.headers["X-Livechat-Client-IP"].presence) || request.remote_ip
+  end
+}
+```
+
+Nothing else in the app trusts those headers, so no other limit loosens. The
+cost is one more secret to keep in step on both sides.
 
 ### Allowlisting the origin
 
@@ -352,10 +382,33 @@ config.content_security_policy_nonce_generator = lambda do |request|
 end
 ```
 
-Done that way, a visitor gets exactly one cookie, `livechat_vid`, and only when
-they send a message. That is the line for your privacy notice. The chat page
-(`<mount_path>/chat`) is an HTML page with a CSRF token, so it does use the
-session.
+Done that way, a visitor gets exactly one cookie, `livechat_vid` (HttpOnly,
+`SameSite=Lax`), and only when they send a message. It lives 20 years unless
+you set `config.guest_cookie_expires_in`, which counts from their latest message.
+Match it to how long you keep threads: `13.months` beside a 12-month
+`purge_resolved`, say. The chat page (`<mount_path>/chat`) is an HTML page with
+a CSRF token, so it does use the session.
+
+### The site's own Content Security Policy
+
+If the site sends a CSP, the widget needs `script-src 'self'` for `embed.js`
+and `widget.js`, `connect-src 'self'` for its requests, and
+`style-src 'unsafe-inline'`, because it injects its stylesheet as a `<style>`
+element. Attachments and the avatar load from the mount path, so `img-src 'self'`
+covers them.
+
+### What your privacy notice should say
+
+A marketing site that offers chat starts collecting what visitors type, often
+before they are customers. Three things change for the notice:
+
+- **The cookie**: `livechat_vid`, set only when the visitor sends a message,
+  with its lifetime.
+- **Where messages pass**: through the proxy, an edge provider in most setups,
+  on their way to your servers.
+- **How long you keep them**: the engine deletes nothing by itself. Schedule
+  `Livechat::Conversation.purge_resolved(older_than: ...)` in a recurring job,
+  or the retention period you state is a claim nothing enforces.
 
 ### Telling the surfaces apart
 
@@ -594,6 +647,12 @@ generic `Post` during 1.x. Engine controllers, partials, CSS classes, generated
 HTML, and widget implementation objects are private. Incompatible changes to
 the public list above wait for a new major version; a deprecation normally
 ships first.
+
+### Upgrading to 1.7
+
+Nothing to change. `config.guest_cookie_expires_in` sets a lifetime for the
+guest cookie, renewed with every message; without it the cookie stays
+permanent.
 
 ### Upgrading to 1.6
 
