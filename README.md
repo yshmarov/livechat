@@ -115,7 +115,9 @@ Open and resolved filters, unread badges, search (visitor name, email, and
 everything anyone wrote), and a two-column desktop layout with the chat list on
 the left and the selected thread on the right. Reply with Cmd/Ctrl+Enter,
 resolve, reopen. The inbox keeps itself fresh while you watch — and never
-reloads over a half-written reply or search.
+reloads over a half-written reply or search. A thread that came from a site
+other than the inbox's own host carries that site's name, for an app that
+[embeds the widget on several sites](#several-sites).
 
 | Desktop inbox | Mobile thread |
 | --- | --- |
@@ -446,6 +448,46 @@ lead nowhere. Return `false` there to drop the icon, and a guest's reply email
 links back to the page they wrote from. Return `nil` instead to serve the
 engine's page through the same proxy.
 
+### Several sites
+
+Nothing limits the widget to one site. Ten marketing sites can all embed it
+and share one inbox. For each one, proxy `/livechat/*` to the app as above and
+list its origin:
+
+```ruby
+config.allowed_embed_origins = %w[https://site-one.com https://site-two.com]
+# or, when the list lives in your database:
+config.allowed_embed_origins = ->(request) { Site.pluck(:origin) }
+```
+
+Have each proxy name its site in the header (`X-Livechat-Surface: site-two`),
+and turn the header or the `Origin` into a site to key the settings on:
+
+```ruby
+SITES = {
+  "site-one" => { origin: "https://site-one.com", color: "#7c3aed" },
+  "site-two" => { origin: "https://site-two.com", color: "#059669" }
+}.freeze
+
+site_for = lambda do |request|
+  SITES.find do |name, site|
+    request.get_header("HTTP_X_LIVECHAT_SURFACE") == name || request.origin == site[:origin]
+  end&.last
+end
+
+config.accent_color = ->(request) { site_for.call(request)&.dig(:color) }
+```
+
+What to expect with more than one:
+
+- **A visitor is a separate guest on each site.** The guest cookie belongs to
+  the site's origin, so someone who writes on two of them has two threads.
+- **The inbox labels each thread with its site:** the host of the page the
+  visitor last wrote from, shown whenever it isn't the inbox's own host.
+- **A reply email links back to the site the visitor wrote from.**
+- **Each proxy has to forward the visitor's address.** The rate limiter keys
+  on it, and every site shares the one limiter.
+
 ### What it costs per page view
 
 - **`embed.js`**: one request to Rails on every page view, never cached because
@@ -618,7 +660,8 @@ the page the bubble stays away, and every `data-livechat-open` element there
 moves focus into it.
 
 Messages written on the chat page don't count as "the page they were on" for
-your team — the inbox keeps showing the last page where they used the bubble.
+your team: the notification email and the inbox's site label keep the last page
+where they used the bubble.
 
 ## Compatibility and public API
 

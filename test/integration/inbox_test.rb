@@ -68,6 +68,30 @@ class InboxTest < ActionDispatch::IntegrationTest
     refute_includes response.body, 'Started'
   end
 
+  test 'labels a conversation with the site it came from when that is not the inbox host' do
+    embedded = start_conversation(token: 'a', visitor_label: 'Grace',
+                                  page_url: 'https://www.pricing-site.test/plans/annual')
+    embedded.post_visitor_message!('which plan?')
+    local = start_conversation(token: 'b', visitor_label: 'Ada', page_url: 'https://example.com/settings')
+    local.post_visitor_message!('from the app')
+    dev = start_conversation(token: 'c', visitor_label: 'Alan', page_url: 'http://localhost:8080/')
+    dev.post_visitor_message!('from a local proxy')
+
+    as_agent!
+    get '/livechat'
+    assert_includes response.body, '<span class="site">pricing-site.test</span>'
+    assert_includes response.body, '<span class="site">localhost:8080</span>'
+    assert_equal 2, response.body.scan('<span class="site">').size # the app's own host gets none
+    refute_includes response.body, '/plans/annual' # the host, never the page
+
+    get "/livechat/#{embedded.id}"
+    assert_match(/context-line">\s*pricing-site\.test\s*</, response.body)
+
+    get "/livechat/#{local.id}"
+    refute_includes response.body, 'example.com/settings'
+    assert_match(/context-line">\s*</, response.body)
+  end
+
   test 'search matches visitor identity and message bodies, scoped to the tab' do
     billing = start_conversation(token: 'a', visitor_label: 'Grace')
     billing.post_visitor_message!('my INVOICE looks wrong')

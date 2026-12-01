@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+- The inbox names the site a thread came from: the host of the page the
+  visitor last wrote from, in the list row and under the name in the thread.
+  It shows only when that host differs from the one the inbox is served on,
+  so an app with no embedded sites looks exactly as before. The host only,
+  never the page path.
+- The README's embedding guide covers running the widget on several sites:
+  one origin each in `allowed_embed_origins`, a proxy and a surface header per
+  site, and a guest being a separate visitor on each.
+- Costs: no extra queries; the label is parsed from `page_url`, which every
+  conversation row already loads. An inbox served on a host of its own (an
+  admin subdomain, say) labels every thread, the app's included.
+
 ## 1.7.0 - 2026-11-30
 
 - `config.guest_cookie_expires_in` sets how long a guest's `livechat_vid`

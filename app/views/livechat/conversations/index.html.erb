@@ -58,6 +58,9 @@
                 <span class="muted record-copy"><%= conversation.last_message_preview %></span>
                 <span class="muted record-meta">
                   <span class="case-id">#<%= conversation.id %></span>
+                  <% if (site = livechat_site_label(conversation)) %>
+                    <span class="site"><%= site %></span>
+                  <% end %>
                   <% if conversation.visitor_email.present? && conversation.visitor_email != conversation.display_name %>
                     <span><%= conversation.visitor_email %></span>
                   <% end %>

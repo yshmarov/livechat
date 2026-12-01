@@ -4,9 +4,12 @@
         toggle on the right of the row clears both. %>
     <div class="panel-titles">
       <h1><%= conversation.display_name %> <span class="case-id">#<%= conversation.id %></span></h1>
-      <%# One quiet line of live context: who the visitor is and the language to answer in. %>
+      <%# One quiet line of live context: the site they wrote from (when it
+          isn't this one), who the visitor is and the language to answer in. %>
       <p class="muted context-line">
         <% context = [] %>
+        <% site = livechat_site_label(conversation) %>
+        <% context << site if site %>
         <% context << conversation.visitor_email if conversation.visitor_email.present? %>
         <% context << conversation.locale if conversation.locale.present? %>
         <%= safe_join(context, ' · ') %>
