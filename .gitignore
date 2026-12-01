@@ -8,3 +8,4 @@ test/dummy/log/
 test/dummy/tmp/
 test/dummy/storage/
 .ruby-lsp/
+.DS_Store
