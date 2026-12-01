@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- The README's embedding guide shows how to cache `embed.js` at the edge on a
+  site where nobody signs in. The cache is keyed on the site, the locale and
+  whether the browser has written before, which is everything that varies there.
+  Rails then sees about one `embed.js` request a minute per data center
+  instead of one per page view.
+- Costs: none in the gem; nothing about `embed.js` changed. The recipe trades
+  up to a minute of staleness after a settings change or deploy, and it is
+  wrong on a site where anyone signs in unless their cookie skips the cache.
+
 ## 1.8.0 - 2026-12-01
 
 - Agents can write first. With `config.find_visitor` set, the inbox's

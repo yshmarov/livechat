@@ -324,7 +324,8 @@ does it, a CDN rule, an edge function or nginx, has to:
   directly choose their own address, so weigh it for your setup. A narrower
   way out is below the example.
 - **Never cache it.** Keep `/livechat/*` out of any "cache everything" rule on
-  the CDN. `embed.js` and the visitor API answer per visitor.
+  the CDN. `embed.js` and the visitor API answer per visitor. The one safe
+  exception is [`embed.js` cached on what it varies by](#caching-embedjs-at-the-edge).
 
 A Cloudflare Pages Function at `functions/livechat/[[path]].js` does all of it:
 
@@ -518,8 +519,8 @@ What to expect with more than one:
 - **`embed.js`**: one request to Rails on every page view, never cached because
   its config is per visitor. It reaches the database only through your own
   `enabled`, `current_user` and settings callables, and through any middleware
-  your app runs on every request. Keep it uncached: the widget trusts what it
-  says.
+  your app runs on every request. Don't let a CDN cache it as is: the widget
+  trusts what it says. To take it off Rails, see the next section.
 - **`widget.js`**: fingerprinted and cached by the browser for a year.
 - **The conversation check**: only for a browser that has written before, or a
   signed-in visitor. `embed.js` tells the widget which, so a visitor who never
@@ -530,6 +531,74 @@ What to expect with more than one:
 So a visitor who never chats costs one small request per page view. Behind an
 edge function, every forwarded request is also an invocation, which is the
 number to check against your plan.
+
+### Caching embed.js at the edge
+
+On a busy site, `embed.js` is the request that grows with traffic. A visitor
+who never chats costs nothing else. It can't be cached as it stands, because it
+tells the widget whether this browser has written before. But on a site where
+nobody signs in, that one bit is all that differs between visitors, so an edge
+cache keyed on it serves every visitor a correct copy:
+
+```js
+// functions/livechat/[[path]].js: the proxy above, with its onRequest renamed
+// to `async function forward(request, env)`, behind this one.
+const EMBED_TTL = 60 // seconds a data center reuses one copy
+// Cookies that can sign someone in on this site. Any of them skips the cache.
+const SIGNED_IN = /(?:^|;\s*)_myapp_session=/
+
+export async function onRequest(context) {
+  const { request, env } = context
+  const url = new URL(request.url)
+  const cookie = request.headers.get("cookie") || ""
+  if (request.method !== "GET" || url.pathname !== "/livechat/embed.js" || SIGNED_IN.test(cookie)) {
+    return forward(request, env)
+  }
+
+  // All embed.js varies by on a site nobody signs in to: its URL, locale
+  // included, and whether this browser has written before.
+  const key = new URL(url)
+  key.searchParams.set("livechat-wrote", /(?:^|;\s*)livechat_vid=/.test(cookie) ? "1" : "0")
+
+  let response = await caches.default.match(key.toString())
+  if (!response) {
+    const upstream = await forward(request, env)
+    if (!upstream.ok || upstream.headers.has("set-cookie")) return upstream
+    response = new Response(upstream.body, upstream)
+    response.headers.set("Cache-Control", `public, max-age=${EMBED_TTL}`)
+    context.waitUntil(caches.default.put(key.toString(), response.clone()))
+  }
+
+  // The browser must not keep it: its next page view may follow a first message.
+  response = new Response(response.body, response)
+  response.headers.set("Cache-Control", "no-store")
+  return response
+}
+```
+
+Rails then sees about one `embed.js` request per minute for each combination
+of site, locale and "has written", in each data center that serves your
+visitors. Before, it saw one on every page view. The visitor API, attachments
+and the widget's polling still go straight through.
+
+It is correct only while all of these hold:
+
+- **Nobody is signed in on that site.** `current_user` must come back nil for
+  every request from it, and the settings callables must depend only on the
+  site, through the proxy's header or the `Origin`, never on the visitor. If
+  a cookie can sign someone in there (a session cookie shared across
+  subdomains, say), name it in `SIGNED_IN` so those requests skip the cache.
+- **`embed.js` sets no cookie.** Skip the session on `Livechat.public_paths` as
+  in [Cookies](#cookies). The function refuses to store a response that sets
+  one anyway, so getting this wrong costs only the cache hits.
+- **A minute of staleness is fine.** A change to `enabled` or to a setting
+  reaches visitors within `EMBED_TTL`, data center by data center, and so does
+  a deploy. A cached copy still points at the old `widget.js` fingerprint,
+  which Rails answers with the current code, just without the year-long cache.
+
+The copy the browser receives stays `no-store`. A browser that kept its own
+copy would still say "never wrote" on the page after a visitor's first
+message, and the widget would skip the check that shows them the reply.
 
 ### Local development
 
