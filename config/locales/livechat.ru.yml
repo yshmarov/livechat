@@ -49,6 +49,8 @@ ru:
       updated: "Обновлено"
       agents: "Агенты"
       search: "Поиск"
+      site: "Сайт"
+      all_sites: "Все сайты"
       back: "Все диалоги"
       resolve: "Завершить"
       reopen: "Возобновить"

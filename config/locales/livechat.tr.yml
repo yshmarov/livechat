@@ -49,6 +49,8 @@ tr:
       updated: "Güncellendi"
       agents: "Temsilciler"
       search: "Ara"
+      site: "Site"
+      all_sites: "Tüm siteler"
       back: "Tüm görüşmeler"
       resolve: "Çöz"
       reopen: "Yeniden aç"

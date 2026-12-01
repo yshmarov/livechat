@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- The inbox list filters by site: a select above the search offers the
+  inbox's own host and every site in `allowed_embed_origins`, and the tabs,
+  pager and rows keep the choice. It appears only once the widget is embedded
+  somewhere besides the app, so a single-surface inbox is unchanged.
+- Costs: one more `LIKE` on `page_url` per list load while a site is picked,
+  over each scheme with and without `www.`, unindexed like search.
+  `allowed_embed_origins` is now resolved on every inbox load too. A callable
+  that queries the database costs that query there, and one that can only
+  answer from a visitor's `Origin` returns nothing, which hides the filter.
+  Two new strings in every locale.
 - The README's embedding guide shows how to cache `embed.js` at the edge on a
   site where nobody signs in. The cache is keyed on the site, the locale and
   whether the browser has written before, which is everything that varies there.

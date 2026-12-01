@@ -49,6 +49,8 @@ nl:
       updated: "Bijgewerkt"
       agents: "Agenten"
       search: "Zoeken"
+      site: "Website"
+      all_sites: "Alle websites"
       back: "Alle gesprekken"
       resolve: "Oplossen"
       reopen: "Heropenen"

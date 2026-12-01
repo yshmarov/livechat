@@ -39,6 +39,19 @@ class InboxSystemTest < ApplicationSystemTestCase
     end
   end
 
+  test 'picking a site narrows the list at once' do
+    @conversation.update_columns(page_url: 'https://pricing-site.test/plans')
+    start_conversation(token: 'other', visitor_label: 'Ada').post_visitor_message!('from somewhere else')
+    Livechat.config.allowed_embed_origins = ['https://pricing-site.test']
+
+    visit '/livechat'
+    assert_selector '.record-name', count: 2
+    select 'pricing-site.test', from: 'site'
+
+    assert_current_path(/site=pricing-site\.test/)
+    assert_selector '.record-name', count: 1, text: 'Grace'
+  end
+
   test 'status changes and replies work with legacy remote form defaults without Rails UJS' do
     ActionView::Helpers::FormHelper.form_with_generates_remote_forms = true
     ActionView::Helpers::FormTagHelper.embed_authenticity_token_in_remote_forms = false

@@ -49,6 +49,8 @@ ro:
       updated: "Actualizat"
       agents: "Agenți"
       search: "Căutare"
+      site: "Site"
+      all_sites: "Toate site-urile"
       back: "Toate conversațiile"
       resolve: "Rezolvă"
       reopen: "Redeschide"

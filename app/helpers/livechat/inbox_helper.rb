@@ -21,18 +21,8 @@ module Livechat
     # one surface shows nothing new. The host only, never the path: the full
     # URL was dropped from the inbox as noise.
     def livechat_site_label(conversation)
-      site = livechat_site_of(conversation.page_url)
-      site unless site.nil? || site == livechat_site_of(request.url)
-    end
-
-    def livechat_site_of(url)
-      uri = URI.parse(url.to_s)
-      return if uri.host.blank?
-
-      host = uri.host.downcase.delete_prefix('www.')
-      uri.port == uri.default_port ? host : "#{host}:#{uri.port}"
-    rescue URI::InvalidURIError
-      nil
+      site = Conversation.site_of(conversation.page_url)
+      site unless site.nil? || site == Conversation.site_of(request.url)
     end
 
     # A message's attachments, rendered like the widget: images inline as

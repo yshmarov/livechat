@@ -49,6 +49,8 @@ pl:
       updated: "Zaktualizowano"
       agents: "Agenci"
       search: "Szukaj"
+      site: "Witryna"
+      all_sites: "Wszystkie witryny"
       back: "Wszystkie rozmowy"
       resolve: "Rozwiąż"
       reopen: "Wznów"

@@ -15,9 +15,12 @@ module Livechat
       @query = params[:q].to_s.strip.presence
       @counts = Conversation.group(:status).count
       @offset = params[:offset].to_i.clamp(0, 1_000_000)
+      @sites = inbox_sites
+      @site = params[:site].presence_in(@sites)
 
       scope = Conversation.where(status: @status).recent_first
       scope = search(scope, @query) if @query
+      scope = scope.from_site(@site) if @site
       page = scope.offset(@offset).limit(PER_PAGE + 1).to_a
       @more = page.size > PER_PAGE
       @conversations = page.first(PER_PAGE)
@@ -125,6 +128,17 @@ module Livechat
                   'Set Livechat.config.find_visitor to write to visitors first.'
                 end
       render plain: message, status: :not_found
+    end
+
+    # The sites an agent can narrow the list to: this inbox's own host and
+    # every site allowed to embed the widget. Read from the allowlist rather
+    # than from page_url, which would take a scan of every conversation on
+    # each load. Empty, and the filter hidden, until there are two to pick
+    # from, so an app with no embedded sites shows nothing new.
+    def inbox_sites
+      embedded = Array(Livechat.resolve(Livechat.config.allowed_embed_origins, request))
+      sites = [request.url, *embedded].filter_map { |url| Conversation.site_of(url) }.uniq
+      sites.size > 1 ? sites : []
     end
 
     # Case-insensitive match on who the visitor is or anything anyone wrote.

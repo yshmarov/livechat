@@ -49,6 +49,8 @@ hi:
       updated: "अपडेट किया गया"
       agents: "एजेंट"
       search: "खोजें"
+      site: "साइट"
+      all_sites: "सभी साइटें"
       back: "सभी बातचीत"
       resolve: "सुलझाएं"
       reopen: "फिर से खोलें"

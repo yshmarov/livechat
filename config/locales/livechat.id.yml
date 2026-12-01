@@ -49,6 +49,8 @@ id:
       updated: "Diperbarui"
       agents: "Agen"
       search: "Cari"
+      site: "Situs"
+      all_sites: "Semua situs"
       back: "Semua percakapan"
       resolve: "Selesaikan"
       reopen: "Buka kembali"

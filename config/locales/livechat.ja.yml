@@ -49,6 +49,8 @@ ja:
       updated: "更新"
       agents: "担当者"
       search: "検索"
+      site: "サイト"
+      all_sites: "すべてのサイト"
       back: "すべての会話"
       resolve: "解決"
       reopen: "再開"

@@ -49,6 +49,8 @@ bn:
       updated: "আপডেট হয়েছে"
       agents: "এজেন্ট"
       search: "অনুসন্ধান"
+      site: "সাইট"
+      all_sites: "সব সাইট"
       back: "সব কথোপকথন"
       resolve: "সমাধান করুন"
       reopen: "আবার খুলুন"

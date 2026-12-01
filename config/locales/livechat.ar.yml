@@ -49,6 +49,8 @@ ar:
       updated: "آخر تحديث"
       agents: "الوكلاء"
       search: "بحث"
+      site: "الموقع"
+      all_sites: "كل المواقع"
       back: "جميع المحادثات"
       resolve: "حل"
       reopen: "إعادة فتح"

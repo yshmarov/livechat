@@ -49,6 +49,8 @@ hr:
       updated: "Ažurirano"
       agents: "Agenti"
       search: "Pretraži"
+      site: "Stranica"
+      all_sites: "Sve stranice"
       back: "Svi razgovori"
       resolve: "Riješi"
       reopen: "Ponovno otvori"

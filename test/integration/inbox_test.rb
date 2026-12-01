@@ -92,6 +92,58 @@ class InboxTest < ActionDispatch::IntegrationTest
     assert_match(/context-line">\s*</, response.body)
   end
 
+  test 'no site filter until the widget is embedded somewhere else' do
+    start_conversation(page_url: 'https://pricing-site.test/').post_visitor_message!('hi')
+    as_agent!
+
+    get '/livechat'
+    refute_includes response.body, 'name="site"'
+
+    get '/livechat?site=pricing-site.test' # an unoffered site is ignored, not applied
+    assert_includes response.body, 'hi'
+  end
+
+  test 'narrows the list to one site, offered from the embed allowlist' do
+    pricing = start_conversation(token: 'a', visitor_label: 'Grace',
+                                 page_url: 'http://www.pricing-site.test/plans')
+    pricing.post_visitor_message!('which plan?')
+    docs = start_conversation(token: 'b', visitor_label: 'Alan', page_url: 'https://docs-site.test')
+    docs.post_visitor_message!('a docs question')
+    app = start_conversation(token: 'c', visitor_label: 'Ada', page_url: 'https://www.example.com/settings')
+    app.post_visitor_message!('from the app')
+    lookalike = start_conversation(token: 'd', visitor_label: 'Mallory',
+                                   page_url: 'https://pricing-site.test.evil.example/')
+    lookalike.post_visitor_message!('not the pricing site')
+    Livechat.config.allowed_embed_origins = ->(_request) { %w[https://www.pricing-site.test https://docs-site.test] }
+    as_agent!
+
+    get '/livechat'
+    assert_select 'select[name=site] option', count: 4 do |options|
+      assert_equal(['', 'example.com', 'pricing-site.test', 'docs-site.test'], options.map { |o| o['value'] })
+    end
+
+    get '/livechat?site=pricing-site.test'
+    assert_select 'select[name=site] option[selected]', text: 'pricing-site.test'
+    assert_select '.record-name', count: 1, text: 'Grace'
+    # Every link out of the list keeps the filter.
+    assert_select '.tabs a', count: 2 do |tabs|
+      tabs.each { |tab| assert_includes tab['href'], 'site=pricing-site.test' }
+    end
+    assert_select ".record-row[href*='site=pricing-site.test']"
+
+    get '/livechat?site=docs-site.test'
+    assert_select '.record-name', count: 1, text: 'Alan'
+
+    get '/livechat?site=example.com'
+    assert_select '.record-name', count: 1, text: 'Ada'
+
+    get '/livechat?site=pricing-site.test&q=nothing-matches'
+    assert_select '.record-name', count: 0
+
+    get '/livechat?site=evil.example'
+    assert_select '.record-name', count: 4
+  end
+
   test 'search matches visitor identity and message bodies, scoped to the tab' do
     billing = start_conversation(token: 'a', visitor_label: 'Grace')
     billing.post_visitor_message!('my INVOICE looks wrong')

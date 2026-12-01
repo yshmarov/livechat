@@ -116,7 +116,8 @@ everything anyone wrote), and a two-column desktop layout with the chat list on
 the left and the selected thread on the right. Reply with Cmd/Ctrl+Enter,
 resolve, reopen. The inbox keeps itself fresh while you watch — and never
 reloads over a half-written reply or search. A thread that came from a site
-other than the inbox's own host carries that site's name, for an app that
+other than the inbox's own host carries that site's name, and the list narrows
+to one site at a time, for an app that
 [embeds the widget on several sites](#several-sites).
 
 | Desktop inbox | Mobile thread |
@@ -510,6 +511,11 @@ What to expect with more than one:
   the site's origin, so someone who writes on two of them has two threads.
 - **The inbox labels each thread with its site:** the host of the page the
   visitor last wrote from, shown whenever it isn't the inbox's own host.
+- **The inbox filters by site.** Its list offers the inbox's own host and
+  every site in `allowed_embed_origins`, resolved with the inbox's request, so
+  a callable that needs a visitor's `Origin` to answer leaves the filter out.
+  A site you drop from the list stops being offered; its threads stay
+  under "All sites".
 - **A reply email links back to the site the visitor wrote from.**
 - **Each proxy has to forward the visitor's address.** The rate limiter keys
   on it, and every site shares the one limiter.

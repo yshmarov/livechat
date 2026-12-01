@@ -49,6 +49,8 @@ ko:
       updated: "업데이트"
       agents: "상담원"
       search: "검색"
+      site: "사이트"
+      all_sites: "모든 사이트"
       back: "모든 대화"
       resolve: "해결"
       reopen: "다시 열기"

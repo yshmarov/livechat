@@ -9,7 +9,7 @@
     <aside class="dashboard-sidebar" aria-label="<%= t('livechat.dashboard.conversations', default: 'Conversations') %>">
       <div class="tabs">
         <% Livechat::Conversation::STATUSES.each do |status| %>
-          <%= link_to conversations_path(status: status, q: @query), class: ('active' if @status == status) do %>
+          <%= link_to conversations_path(status: status, q: @query, site: @site), class: ('active' if @status == status) do %>
             <%= t("livechat.statuses.#{status}", default: status.humanize) %>
             <span class="count"><%= @counts.fetch(status, 0) %></span>
           <% end %>
@@ -18,6 +18,14 @@
 
       <%= form_with url: conversations_path, method: :get, class: 'filters' do %>
         <input type="hidden" name="status" value="<%= @status %>">
+        <%# Only when there is more than one site to choose; dashboard.js
+            submits on change, and the Search button does without JS. %>
+        <% if @sites.any? %>
+          <select name="site" aria-label="<%= t('livechat.dashboard.site', default: 'Site') %>">
+            <option value=""><%= t('livechat.dashboard.all_sites', default: 'All sites') %></option>
+            <%= options_for_select(@sites, @site) %>
+          </select>
+        <% end %>
         <input type="search" name="q" value="<%= @query %>"
                placeholder="<%= t('livechat.dashboard.search', default: 'Search') %>"
                aria-label="<%= t('livechat.dashboard.search', default: 'Search') %>">
@@ -39,7 +47,7 @@
         <% else %>
           <% @conversations.each do |conversation| %>
             <% unread = @unread.fetch(conversation.id, 0) %>
-            <%= link_to conversations_path(status: @status, q: @query, offset: @offset,
+            <%= link_to conversations_path(status: @status, q: @query, site: @site, offset: @offset,
                                            conversation_id: conversation.id),
                         class: ['record-row',
                                 ('active' if @selected_conversation&.id == conversation.id),
@@ -84,12 +92,12 @@
       <div class="pager">
         <% if @offset.positive? %>
           <%= link_to t('livechat.dashboard.newer', default: 'Newer'),
-                      conversations_path(status: @status, q: @query,
+                      conversations_path(status: @status, q: @query, site: @site,
                                          offset: [@offset - Livechat::ConversationsController::PER_PAGE, 0].max) %>
         <% end %>
         <% if @more %>
           <%= link_to t('livechat.dashboard.older', default: 'Older'),
-                      conversations_path(status: @status, q: @query,
+                      conversations_path(status: @status, q: @query, site: @site,
                                          offset: @offset + Livechat::ConversationsController::PER_PAGE) %>
         <% end %>
       </div>
@@ -99,7 +107,7 @@
       <% if @selected_conversation %>
         <p class="mobile-back">
           <%= link_to "← #{t('livechat.dashboard.back', default: 'All conversations')}",
-                      conversations_path(status: @status, q: @query, offset: @offset) %>
+                      conversations_path(status: @status, q: @query, site: @site, offset: @offset) %>
         </p>
         <%= render 'thread_panel', conversation: @selected_conversation, messages: @messages, autofocus: false %>
       <% else %>

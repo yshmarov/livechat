@@ -49,6 +49,8 @@ uk:
       updated: "Оновлено"
       agents: "Агенти"
       search: "Пошук"
+      site: "Сайт"
+      all_sites: "Усі сайти"
       back: "Усі розмови"
       resolve: "Завершити"
       reopen: "Відновити"

@@ -19,6 +19,30 @@ module Livechat
 
     scope :recent_first, -> { order(last_activity_at: :desc, id: :desc) }
 
+    # Threads whose visitor last wrote from a page on this site (as site_of
+    # names it). Plain LIKE on page_url over each scheme with and without
+    # "www.", so it runs alike on SQLite, PostgreSQL and MySQL; page_url is
+    # stored without query or fragment, so a prefix match is the host match.
+    scope :from_site, lambda { |site|
+      prefixes = %w[https http].product(['', 'www.']).map do |scheme, www|
+        sanitize_sql_like("#{scheme}://#{www}#{site.to_s.downcase}")
+      end
+      sql = prefixes.map { 'LOWER(page_url) = ? OR LOWER(page_url) LIKE ?' }.join(' OR ')
+      where(sql, *prefixes.flat_map { |prefix| [prefix, "#{prefix}/%"] })
+    }
+
+    # The site a URL belongs to, as the inbox names it: the host without a
+    # leading "www.", with the port only when it is not the scheme's default.
+    def self.site_of(url)
+      uri = URI.parse(url.to_s)
+      return if uri.host.blank?
+
+      host = uri.host.downcase.delete_prefix('www.')
+      uri.port == uri.default_port ? host : "#{host}:#{uri.port}"
+    rescue URI::InvalidURIError
+      nil
+    end
+
     # Host-controlled retention. Only resolved threads whose last activity is
     # older than the supplied cutoff are removed; open conversations are never
     # deleted automatically. Destroying (rather than delete_all) lets Rails run

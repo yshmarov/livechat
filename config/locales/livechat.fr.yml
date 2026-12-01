@@ -49,6 +49,8 @@ fr:
       updated: "Mise à jour"
       agents: "Agents"
       search: "Rechercher"
+      site: "Site"
+      all_sites: "Tous les sites"
       back: "Toutes les conversations"
       resolve: "Résoudre"
       reopen: "Rouvrir"

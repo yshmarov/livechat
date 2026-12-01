@@ -49,6 +49,8 @@ it:
       updated: "Aggiornata"
       agents: "Agenti"
       search: "Cerca"
+      site: "Sito"
+      all_sites: "Tutti i siti"
       back: "Tutte le conversazioni"
       resolve: "Risolvi"
       reopen: "Riapri"

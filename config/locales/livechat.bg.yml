@@ -49,6 +49,8 @@ bg:
       updated: "Обновено"
       agents: "Агенти"
       search: "Търсене"
+      site: "Сайт"
+      all_sites: "Всички сайтове"
       back: "Всички разговори"
       resolve: "Разреши"
       reopen: "Отвори отново"
