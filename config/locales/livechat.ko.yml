@@ -53,6 +53,9 @@ ko:
       resolve: "해결"
       reopen: "다시 열기"
       reply_placeholder: "답장을 입력하세요…"
+      first_message_placeholder: "메시지를 입력하세요…"
+      first_message_hint: "아직 이 사용자가 메시지를 보내지 않았습니다. 다음 방문 때 채팅에서 메시지를 보게 됩니다."
+      first_message_email: "%{email}(으)로 이메일도 발송됩니다."
       send: "보내기"
       attach: "파일 첨부"
       record_audio: "Record audio"
@@ -68,5 +71,6 @@ ko:
     mail:
       visitor_subject: "%{name}님이 %{app}에서 메시지를 보냈습니다"
       reply_subject: "%{name}님이 %{app}에서 답장했습니다"
+      first_message_subject: "%{name}님이 %{app}에서 메시지를 보냈습니다"
       answer: "답장하기"
       continue: "대화 이어가기"

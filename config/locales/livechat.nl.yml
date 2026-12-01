@@ -53,6 +53,9 @@ nl:
       resolve: "Oplossen"
       reopen: "Heropenen"
       reply_placeholder: "Schrijf je antwoord…"
+      first_message_placeholder: "Schrijf je bericht…"
+      first_message_hint: "Deze persoon heeft je nog niet geschreven. Bij het volgende bezoek staat je bericht in de chat."
+      first_message_email: "Diegene krijgt het ook per e-mail op %{email}."
       send: "Versturen"
       attach: "Bestanden bijvoegen"
       record_audio: "Record audio"
@@ -68,5 +71,6 @@ nl:
     mail:
       visitor_subject: "%{name} heeft je een bericht gestuurd op %{app}"
       reply_subject: "%{name} heeft je geantwoord op %{app}"
+      first_message_subject: "%{name} heeft je een bericht gestuurd op %{app}"
       answer: "Beantwoorden"
       continue: "Gesprek voortzetten"

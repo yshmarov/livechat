@@ -53,6 +53,9 @@ bg:
       resolve: "Разреши"
       reopen: "Отвори отново"
       reply_placeholder: "Напишете отговора си…"
+      first_message_placeholder: "Напишете съобщението си…"
+      first_message_hint: "Все още не са ви писали. Ще видят съобщението ви в чата при следващото си посещение."
+      first_message_email: "Ще го получат и по имейл на %{email}."
       send: "Изпрати"
       attach: "Прикачване на файлове"
       record_audio: "Record audio"
@@ -68,5 +71,6 @@ bg:
     mail:
       visitor_subject: "%{name} ви писа в %{app}"
       reply_subject: "%{name} ви отговори в %{app}"
+      first_message_subject: "%{name} ви изпрати съобщение в %{app}"
       answer: "Отговори"
       continue: "Продължете разговора"

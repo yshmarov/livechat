@@ -1,0 +1,30 @@
+<%# The thread page's own shape, empty: so the composer sits where it will stay. %>
+<% content_for :body_class, 'lvc-convo' %>
+
+<%= render layout: 'livechat/shared/dashboard' do %>
+  <p class="breadcrumb">
+    <%= link_to "← #{t('livechat.dashboard.back', default: 'All conversations')}", conversations_path %>
+  </p>
+
+  <div class="detail-panel">
+    <div class="panel-head">
+      <div class="panel-titles">
+        <h1><%= Livechat.config.visitor_label.call(@visitor).presence || "##{@visitor.id}" %></h1>
+        <p class="muted context-line"><%= @visitor.try(:email) %></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="thread">
+        <p class="system">
+          <%= t('livechat.dashboard.first_message_hint', default: 'They have not written to you yet. They will see your message in the chat on their next visit.') %>
+          <% if Livechat.config.emails_enabled? && @visitor.try(:email).present? %>
+            <%= t('livechat.dashboard.first_message_email', email: @visitor.email, default: 'They will also get it by email at %{email}.') %>
+          <% end %>
+        </p>
+      </div>
+      <%= render 'composer', url: conversations_path, hidden: { visitor_id: @visitor.id },
+                             placeholder: t('livechat.dashboard.first_message_placeholder', default: 'Write your message…') %>
+    </div>
+  </div>
+<% end %>

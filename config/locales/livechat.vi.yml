@@ -53,6 +53,9 @@ vi:
       resolve: "Giải quyết"
       reopen: "Mở lại"
       reply_placeholder: "Viết câu trả lời của bạn…"
+      first_message_placeholder: "Viết tin nhắn của bạn…"
+      first_message_hint: "Người này chưa nhắn cho bạn. Họ sẽ thấy tin nhắn của bạn trong cuộc trò chuyện ở lần truy cập tới."
+      first_message_email: "Họ cũng sẽ nhận qua email tại %{email}."
       send: "Gửi"
       attach: "Đính kèm tệp"
       record_audio: "Record audio"
@@ -68,5 +71,6 @@ vi:
     mail:
       visitor_subject: "%{name} đã nhắn tin cho bạn trên %{app}"
       reply_subject: "%{name} đã trả lời bạn trên %{app}"
+      first_message_subject: "%{name} đã gửi cho bạn một tin nhắn trên %{app}"
       answer: "Trả lời"
       continue: "Tiếp tục cuộc trò chuyện"

@@ -53,6 +53,9 @@ uk:
       resolve: "Завершити"
       reopen: "Відновити"
       reply_placeholder: "Напишіть відповідь…"
+      first_message_placeholder: "Напишіть повідомлення…"
+      first_message_hint: "Ця людина ще не писала вам. Вона побачить ваше повідомлення в чаті під час наступного візиту."
+      first_message_email: "Вона також отримає його електронною поштою на %{email}."
       send: "Надіслати"
       attach: "Прикріпити файли"
       record_audio: "Record audio"
@@ -68,5 +71,6 @@ uk:
     mail:
       visitor_subject: "%{name} написав(ла) вам у %{app}"
       reply_subject: "%{name} відповів(ла) вам у %{app}"
+      first_message_subject: "%{name} надіслав(ла) вам повідомлення у %{app}"
       answer: "Відповісти"
       continue: "Продовжити розмову"

@@ -5,7 +5,8 @@ module Livechat
   # authorized teammate can read and answer any thread — it's a shared line,
   # not an assignment queue.
   class ConversationsController < DashboardController
-    before_action :set_conversation, except: %i[index index_poll]
+    before_action :set_conversation, except: %i[index index_poll new create]
+    before_action :set_visitor, only: %i[new create]
 
     PER_PAGE = 50
 
@@ -69,6 +70,30 @@ module Livechat
       }
     end
 
+    # The first message to a visitor who never wrote. Someone who already has
+    # a thread is sent to it instead: one thread per visitor.
+    def new
+      existing = Conversation.for_visitor(visitor_id: @visitor.id)
+      redirect_to conversation_path(existing) if existing
+    end
+
+    def create
+      message = nil
+      ActiveRecord::Base.transaction do
+        message = Conversation.for_visitor_or_start!(@visitor).post_agent_message!(
+          body: params[:body].to_s.strip,
+          agent_id: current_agent_id,
+          agent_label: current_agent_label,
+          files: params[:files]
+        )
+      end
+      Notifications.agent_message(message)
+
+      redirect_to conversation_path(message.conversation, anchor: "message-#{message.id}")
+    rescue ActiveRecord::RecordInvalid => e
+      redirect_to new_conversation_path(visitor_id: @visitor.id), alert: e.record.errors.full_messages.first
+    end
+
     def typing
       @conversation.typing!('agent')
       head :no_content
@@ -88,6 +113,18 @@ module Livechat
 
     def set_conversation
       @conversation = Conversation.find(params[:id])
+    end
+
+    def set_visitor
+      @visitor = Livechat.config.lookup_visitor(params[:visitor_id])
+      return if @visitor
+
+      message = if Livechat.config.find_visitor
+                  'No visitor with that id.'
+                else
+                  'Set Livechat.config.find_visitor to write to visitors first.'
+                end
+      render plain: message, status: :not_found
     end
 
     # Case-insensitive match on who the visitor is or anything anyone wrote.

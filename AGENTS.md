@@ -165,6 +165,7 @@ Everything is optional; a fresh install works with zero config. Full list with c
 | `base_controller_class` | `ActionController::Base` | Controller the inbox inherits. Name your admin's and it adopts that layout, helpers, authentication and request context. Public endpoints never inherit it. |
 | `enabled` | everyone | Per-request gate for the widget and its endpoints |
 | `current_user` | `nil` | Receives the request; nil means guest-by-cookie |
+| `find_visitor` | `nil` (off) | Receives an id String, returns the user or nil. Lets an agent write first from `Livechat.new_conversation_path(user)` |
 | `visitor_label`, `agent_label` | name/email/to_s | Receive the user |
 | `agent_display_name` | the label unchanged | Receives the label; return "Support team" to keep agents anonymous |
 | `app_name`, `greeting`, `reply_time_text`, `launcher_label` | localized defaults | Widget copy. All but `app_name` also take a callable receiving the request |

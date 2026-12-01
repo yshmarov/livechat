@@ -53,6 +53,9 @@
       resolve: "解决"
       reopen: "重新打开"
       reply_placeholder: "输入您的回复…"
+      first_message_placeholder: "输入您的消息…"
+      first_message_hint: "对方还没有给您发过消息。对方下次访问时会在聊天中看到您的消息。"
+      first_message_email: "对方也会通过邮件 %{email} 收到。"
       send: "发送"
       attach: "附加文件"
       record_audio: "Record audio"
@@ -68,5 +71,6 @@
     mail:
       visitor_subject: "%{name} 在 %{app} 上给您留言"
       reply_subject: "%{name} 在 %{app} 上回复了您"
+      first_message_subject: "%{name} 在 %{app} 上给您发送了一条消息"
       answer: "回复"
       continue: "继续对话"

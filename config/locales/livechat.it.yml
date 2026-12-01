@@ -53,6 +53,9 @@ it:
       resolve: "Risolvi"
       reopen: "Riapri"
       reply_placeholder: "Scrivi la tua risposta…"
+      first_message_placeholder: "Scrivi il tuo messaggio…"
+      first_message_hint: "Non ti ha ancora scritto. Vedrà il tuo messaggio nella chat alla prossima visita."
+      first_message_email: "Lo riceverà anche via email a %{email}."
       send: "Invia"
       attach: "Allega file"
       record_audio: "Record audio"
@@ -68,5 +71,6 @@ it:
     mail:
       visitor_subject: "%{name} ti ha scritto su %{app}"
       reply_subject: "%{name} ti ha risposto su %{app}"
+      first_message_subject: "%{name} ti ha inviato un messaggio su %{app}"
       answer: "Rispondi"
       continue: "Continua la conversazione"

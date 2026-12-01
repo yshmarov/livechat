@@ -53,6 +53,9 @@ bn:
       resolve: "সমাধান করুন"
       reopen: "আবার খুলুন"
       reply_placeholder: "আপনার উত্তর লিখুন…"
+      first_message_placeholder: "আপনার বার্তা লিখুন…"
+      first_message_hint: "তারা এখনও আপনাকে লেখেননি। পরের বার এলে তারা চ্যাটে আপনার বার্তাটি দেখবেন।"
+      first_message_email: "তারা এটি %{email} ঠিকানায় ইমেলেও পাবেন।"
       send: "পাঠান"
       attach: "ফাইল সংযুক্ত করুন"
       record_audio: "Record audio"
@@ -68,5 +71,6 @@ bn:
     mail:
       visitor_subject: "%{name} আপনাকে %{app}-এ লিখেছেন"
       reply_subject: "%{name} আপনাকে %{app}-এ উত্তর দিয়েছেন"
+      first_message_subject: "%{name} আপনাকে %{app}-এ একটি বার্তা পাঠিয়েছেন"
       answer: "উত্তর দিন"
       continue: "কথোপকথন চালিয়ে যান"

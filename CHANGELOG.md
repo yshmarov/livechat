@@ -1,6 +1,24 @@
 # Changelog
 
-## Unreleased
+## 1.8.0 - 2026-12-01
+
+- Agents can write first. With `config.find_visitor` set, the inbox's
+  `/new?visitor_id=…` page (`Livechat.new_conversation_path(user)`) opens a
+  signed-in user's thread, or a composer when they have none; the first
+  message starts the thread. The user sees it in the widget with the unread
+  badge, and gets the reply email if they have an address, worded "sent you a
+  message" rather than "replied".
+- A guest who signs in while their account already has a thread no longer
+  ends up with two, the newer hiding the older: the guest thread's messages
+  move into the account's thread, which reopens if the guest's was open and
+  takes the guest's email, page and locale where its own are blank.
+- Costs: off until a host sets `find_visitor`. Once set, any agent can email
+  any user that lookup returns, including people who never wrote, so the
+  lookup is where a host keeps banned or no-contact accounts out. Guests can't
+  be written to. Claiming now costs one `exists?` query per widget request
+  from a signed-in visitor with a guest cookie, where it was one `UPDATE`. The
+  merge rewrites `conversation_id` on the guest's messages, so a host holding
+  message-to-conversation references outside the gem sees them move.
 
 - The inbox names the site a thread came from: the host of the page the
   visitor last wrote from, in the list row and under the name in the thread.
@@ -10,9 +28,10 @@
 - The README's embedding guide covers running the widget on several sites:
   one origin each in `allowed_embed_origins`, a proxy and a surface header per
   site, and a guest being a separate visitor on each.
-- Costs: no extra queries; the label is parsed from `page_url`, which every
-  conversation row already loads. An inbox served on a host of its own (an
-  admin subdomain, say) labels every thread, the app's included.
+- Costs of the site label: no extra queries; it is parsed from `page_url`,
+  which every conversation row already loads. An inbox served on a host of its
+  own (an admin subdomain, say) labels every thread, the app's included. A
+  thread an agent started, with no visitor page behind it, has no label.
 
 ## 1.7.0 - 2026-11-30
 

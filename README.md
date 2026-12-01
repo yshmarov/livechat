@@ -126,6 +126,30 @@ other than the inbox's own host carries that site's name, for an app that
 Every reply carries its author and time, and resolving is recorded in the
 thread. Gated by `authorize_agent`.
 
+### Writing first
+
+An agent can start the conversation with a signed-in user who never wrote.
+Tell the gem how to look a user up, then link to the page from your own admin:
+
+```ruby
+config.find_visitor = ->(id) { User.find_by(id: id) }
+```
+
+```erb
+<%= link_to "Message in chat", Livechat.new_conversation_path(user) %>
+```
+
+The page opens the user's thread if they have one. If they don't, it shows a
+composer, and the thread starts with the first message sent. The user sees it
+in the widget (with the unread badge) on their next visit. If they have an
+email and `mailer_from` is set, they also get the usual email, worded "sent you
+a message" instead of "replied". Guests can't be written to: a cookie isn't
+someone you can look up.
+
+This is for service messages to one person, not campaigns. It sends email to
+people who never wrote, so return nil from `find_visitor` for anyone your team
+must not contact, and keep marketing out of it.
+
 ## Configure
 
 Everything is optional — a fresh install works with zero config. In
@@ -137,6 +161,7 @@ Everything is optional — a fresh install works with zero config. In
 | `base_controller_class` | `ActionController::Base` | Controller the inbox inherits — name your admin's and it adopts its layout, helpers and auth |
 | `enabled` | everyone | Who sees the widget. `false` hides it and rejects posts |
 | `current_user` | `nil` | Identify the visitor. Receives the request |
+| `find_visitor` | `nil` (off) | Look a user up by id so an agent can [write first](#writing-first). Receives the id as a String |
 | `app_name` | Rails app name | Shown in the widget header |
 | `greeting` | localized default | First message visitors see |
 | `reply_time_text` | localized default | "We usually reply within a few hours" |
@@ -675,10 +700,11 @@ stable under semantic versioning:
   its persisted fields, optional `files`, documented scopes, author/read
   predicates, `public_label`, `attached_files`, and `preview`.
 - `Livechat.configure`, `mount_livechat`, `livechat_tag`, `livechat_button`,
-  `livechat_chat`, `Livechat.chat_path`, `window.Livechat.open/close`,
+  `livechat_chat`, `Livechat.chat_path`, `Livechat.new_conversation_path`,
+  `window.Livechat.open/close`,
   `data-livechat-open`, and `data-livechat-message`.
 - The chat page under the mount path (`chat`), including its `locale`
-  parameter.
+  parameter, and the agent's `new` page with its `visitor_id` parameter.
 - The `embed.js` endpoint under the mount path, including its `locale`
   parameter. The markup it writes is private — embed the endpoint, not a copy
   of its output.
@@ -690,6 +716,13 @@ generic `Post` during 1.x. Engine controllers, partials, CSS classes, generated
 HTML, and widget implementation objects are private. Incompatible changes to
 the public list above wait for a new major version; a deprecation normally
 ships first.
+
+### Upgrading to 1.8
+
+Nothing to change. To let agents write first, set `config.find_visitor` and
+link to `Livechat.new_conversation_path(user)`. A guest who signs in while
+their account already has a thread now has the two merged into one. The
+inbox names the site a thread came from when that isn't its own host.
 
 ### Upgrading to 1.7
 

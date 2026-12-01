@@ -53,6 +53,9 @@ ar:
       resolve: "حل"
       reopen: "إعادة فتح"
       reply_placeholder: "اكتب ردك…"
+      first_message_placeholder: "اكتب رسالتك…"
+      first_message_hint: "لم يكتبوا إليك بعد. سيرون رسالتك في المحادثة عند زيارتهم التالية."
+      first_message_email: "سيتلقونها أيضًا عبر البريد الإلكتروني على %{email}."
       send: "إرسال"
       attach: "إرفاق ملفات"
       record_audio: "Record audio"
@@ -68,5 +71,6 @@ ar:
     mail:
       visitor_subject: "كتب لك %{name} على %{app}"
       reply_subject: "رد عليك %{name} على %{app}"
+      first_message_subject: "أرسل لك %{name} رسالة على %{app}"
       answer: "الرد"
       continue: "متابعة المحادثة"

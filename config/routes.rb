@@ -32,7 +32,9 @@ Livechat::Engine.routes.draw do
   # tables to be bigint too, and a uuid-keyed host could then never attach a file
   # (its active_storage_attachments.record_id is a uuid column). Every fixed-name
   # route above is declared first, so ordering already disambiguates.
-  resources :conversations, path: '', only: %i[index show] do
+  # new and create let an agent write first, to a visitor config.find_visitor
+  # can look up. Rails declares new above show, so /new never reads as an id.
+  resources :conversations, path: '', only: %i[index show new create] do
     collection do
       get :poll, action: :index_poll
     end

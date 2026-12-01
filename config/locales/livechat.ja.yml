@@ -53,6 +53,9 @@ ja:
       resolve: "解決"
       reopen: "再開"
       reply_placeholder: "返信を入力…"
+      first_message_placeholder: "メッセージを入力…"
+      first_message_hint: "このユーザーからはまだメッセージがありません。次回の訪問時にチャットであなたのメッセージが表示されます。"
+      first_message_email: "%{email} 宛てにメールでも届きます。"
       send: "送信"
       attach: "ファイルを添付"
       record_audio: "Record audio"
@@ -68,5 +71,6 @@ ja:
     mail:
       visitor_subject: "%{name}さんが%{app}であなたにメッセージを送りました"
       reply_subject: "%{name}さんが%{app}であなたに返信しました"
+      first_message_subject: "%{name}さんが%{app}であなたにメッセージを送りました"
       answer: "返信する"
       continue: "会話を続ける"

@@ -47,13 +47,34 @@ module Livechat
       end
     end
 
+    # The thread an agent writes into for a visitor found by
+    # config.find_visitor: theirs if they have one, else a new one keyed the
+    # way current_user keys it, so the widget finds it on their next visit.
+    def self.for_visitor_or_start!(visitor)
+      for_visitor(visitor_id: visitor.id) ||
+        create!(visitor_id: visitor.id.to_s,
+                visitor_label: Livechat.config.visitor_label.call(visitor).presence,
+                visitor_email: visitor.try(:email).presence)
+    end
+
     # A guest who signs in keeps their conversation: threads started under
-    # the cookie token are adopted by the user, once, permanently.
+    # the cookie token are adopted by the user, once, permanently. A user who
+    # already has a thread gets the guest's messages folded into it, so the
+    # account never ends up with two threads where the newer hides the older.
     def self.claim!(visitor_token:, visitor_id:, visitor_label: nil)
       return if visitor_token.blank? || visitor_id.blank?
 
-      where(visitor_token: visitor_token, visitor_id: nil)
-        .update_all(visitor_id: visitor_id.to_s, visitor_label: visitor_label)
+      guests = where(visitor_token: visitor_token, visitor_id: nil)
+      return unless guests.exists?
+
+      transaction do
+        account = where(visitor_id: visitor_id.to_s).order(id: :desc).lock.first
+        if account
+          guests.order(:id).each { |guest| guest.merge_into!(account) }
+        else
+          guests.update_all(visitor_id: visitor_id.to_s, visitor_label: visitor_label)
+        end
+      end
     end
 
     def post_visitor_message!(body, files: nil)
@@ -100,6 +121,22 @@ module Livechat
       updates = { last_activity_at: message.created_at }
       updates[:last_message_preview] = message.preview unless message.system?
       update_columns(updates)
+    end
+
+    # Moves every message (ids keep them in order) and deletes this row rather
+    # than destroying it: destroy would cascade to the messages just moved.
+    def merge_into!(target)
+      messages.update_all(conversation_id: target.id)
+      self.class.where(id: id).delete_all
+
+      latest = target.messages.where.not(author_type: 'system').order(:id).last
+      updates = { last_activity_at: [target.last_activity_at, last_activity_at].compact.max }
+      updates[:last_message_preview] = latest.preview if latest
+      updates[:status] = 'open' if open?
+      %i[visitor_email page_url locale].each do |attribute|
+        updates[attribute] = self[attribute] if target[attribute].blank? && self[attribute].present?
+      end
+      target.update_columns(updates)
     end
 
     def unread_from_visitor_count = messages.from_visitor.unread.count

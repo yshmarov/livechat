@@ -53,6 +53,9 @@ ro:
       resolve: "Rezolvă"
       reopen: "Redeschide"
       reply_placeholder: "Scrieți răspunsul…"
+      first_message_placeholder: "Scrieți mesajul…"
+      first_message_hint: "Încă nu v-a scris. Vă va vedea mesajul în chat la următoarea vizită."
+      first_message_email: "Îl va primi și pe e-mail la %{email}."
       send: "Trimite"
       attach: "Atașează fișiere"
       record_audio: "Record audio"
@@ -68,5 +71,6 @@ ro:
     mail:
       visitor_subject: "%{name} v-a scris pe %{app}"
       reply_subject: "%{name} v-a răspuns pe %{app}"
+      first_message_subject: "%{name} v-a trimis un mesaj pe %{app}"
       answer: "Răspunde"
       continue: "Continuați conversația"

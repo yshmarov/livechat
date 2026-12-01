@@ -53,6 +53,9 @@ pl:
       resolve: "Rozwiąż"
       reopen: "Wznów"
       reply_placeholder: "Napisz odpowiedź…"
+      first_message_placeholder: "Napisz wiadomość…"
+      first_message_hint: "Ta osoba jeszcze do Ciebie nie pisała. Zobaczy Twoją wiadomość na czacie podczas następnej wizyty."
+      first_message_email: "Dostanie ją też e-mailem na adres %{email}."
       send: "Wyślij"
       attach: "Załącz pliki"
       record_audio: "Record audio"
@@ -68,5 +71,6 @@ pl:
     mail:
       visitor_subject: "%{name} napisał(a) do Ciebie w %{app}"
       reply_subject: "%{name} odpowiedział(a) Ci w %{app}"
+      first_message_subject: "%{name} wysłał(a) Ci wiadomość w %{app}"
       answer: "Odpowiedz"
       continue: "Kontynuuj rozmowę"

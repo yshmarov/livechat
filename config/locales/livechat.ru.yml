@@ -53,6 +53,9 @@ ru:
       resolve: "Завершить"
       reopen: "Возобновить"
       reply_placeholder: "Напишите ответ…"
+      first_message_placeholder: "Напишите сообщение…"
+      first_message_hint: "Этот человек ещё не писал вам. Он увидит ваше сообщение в чате при следующем визите."
+      first_message_email: "Он также получит его по почте на %{email}."
       send: "Отправить"
       attach: "Прикрепить файлы"
       record_audio: "Record audio"
@@ -68,5 +71,6 @@ ru:
     mail:
       visitor_subject: "%{name} написал(а) вам в %{app}"
       reply_subject: "%{name} ответил(а) вам в %{app}"
+      first_message_subject: "%{name} отправил(а) вам сообщение в %{app}"
       answer: "Ответить"
       continue: "Продолжить диалог"

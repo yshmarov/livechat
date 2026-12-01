@@ -53,6 +53,9 @@ id:
       resolve: "Selesaikan"
       reopen: "Buka kembali"
       reply_placeholder: "Tulis balasan Anda…"
+      first_message_placeholder: "Tulis pesan Anda…"
+      first_message_hint: "Mereka belum menulis kepada Anda. Mereka akan melihat pesan Anda di obrolan pada kunjungan berikutnya."
+      first_message_email: "Mereka juga akan menerimanya melalui email di %{email}."
       send: "Kirim"
       attach: "Lampirkan file"
       record_audio: "Record audio"
@@ -68,5 +71,6 @@ id:
     mail:
       visitor_subject: "%{name} menulis kepada Anda di %{app}"
       reply_subject: "%{name} membalas Anda di %{app}"
+      first_message_subject: "%{name} mengirimi Anda pesan di %{app}"
       answer: "Balas"
       continue: "Lanjutkan percakapan"

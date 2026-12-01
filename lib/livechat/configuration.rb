@@ -46,6 +46,13 @@ module Livechat
     # across devices; guests are tracked with a cookie.
     attr_accessor :current_user
 
+    # Look up a visitor by the id current_user's object returns, so an agent
+    # can write to someone who never wrote first. Receives the id as a String;
+    # return the same kind of object current_user does, or nil. nil (the
+    # default) turns the feature off. Return nil for anyone your team must not
+    # contact — a banned or deleted account, say.
+    attr_accessor :find_visitor
+
     # Turn a resolved user into the visitor name shown in the inbox.
     attr_accessor :visitor_label
 
@@ -174,6 +181,7 @@ module Livechat
       @agent_layout = DEFAULT_AGENT_LAYOUT
       @base_controller_class = 'ActionController::Base'
       @current_user = ->(_request) {}
+      @find_visitor = nil
       @visitor_label = ->(user) { user.try(:name).presence || user.try(:email).presence || user.to_s }
       @agent_label = ->(user) { user.try(:name).presence || user.try(:email).presence || user.to_s }
       @agent_display_name = ->(label) { label }
@@ -213,5 +221,12 @@ module Livechat
     end
 
     def emails_enabled? = mailer_from.present?
+
+    def lookup_visitor(id)
+      return if find_visitor.nil? || id.blank?
+
+      visitor = find_visitor.call(id.to_s)
+      visitor if visitor.respond_to?(:id) && visitor.id.present?
+    end
   end
 end

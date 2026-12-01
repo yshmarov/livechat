@@ -63,6 +63,16 @@ module Livechat
       "#{path}#{path.include?('?') ? '&' : '?'}locale=#{URI.encode_www_form_component(locale.to_s)}"
     end
 
+    # Where an agent writes to a visitor first — link to it from your own admin
+    # page for that user. Needs config.find_visitor; the inbox opens the
+    # visitor's existing thread instead when they have one.
+    #
+    #   link_to "Message in chat", Livechat.new_conversation_path(user)
+    def new_conversation_path(visitor)
+      id = visitor.respond_to?(:id) ? visitor.id : visitor
+      "#{config.mount_path.chomp('/')}/new?#{URI.encode_www_form(visitor_id: id)}"
+    end
+
     # Resolve a setting that may be a plain value or a per-request callable.
     def resolve(value, request)
       value.respond_to?(:call) ? value.call(request) : value

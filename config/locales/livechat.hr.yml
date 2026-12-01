@@ -53,6 +53,9 @@ hr:
       resolve: "Riješi"
       reopen: "Ponovno otvori"
       reply_placeholder: "Napišite svoj odgovor…"
+      first_message_placeholder: "Napišite poruku…"
+      first_message_hint: "Još vam nisu pisali. Vašu poruku vidjet će u chatu pri sljedećem posjetu."
+      first_message_email: "Dobit će je i e-poštom na %{email}."
       send: "Pošalji"
       attach: "Priloži datoteke"
       record_audio: "Record audio"
@@ -68,5 +71,6 @@ hr:
     mail:
       visitor_subject: "%{name} vam je pisao/la na %{app}"
       reply_subject: "%{name} vam je odgovorio/la na %{app}"
+      first_message_subject: "%{name} vam je poslao/la poruku na %{app}"
       answer: "Odgovori"
       continue: "Nastavite razgovor"

@@ -53,6 +53,9 @@ el:
       resolve: "Επίλυση"
       reopen: "Άνοιγμα ξανά"
       reply_placeholder: "Γράψτε την απάντησή σας…"
+      first_message_placeholder: "Γράψτε το μήνυμά σας…"
+      first_message_hint: "Δεν σας έχουν γράψει ακόμη. Θα δουν το μήνυμά σας στη συνομιλία στην επόμενη επίσκεψή τους."
+      first_message_email: "Θα το λάβουν επίσης με email στο %{email}."
       send: "Αποστολή"
       attach: "Επισύναψη αρχείων"
       record_audio: "Record audio"
@@ -68,5 +71,6 @@ el:
     mail:
       visitor_subject: "Ο/Η %{name} σας έγραψε στο %{app}"
       reply_subject: "Ο/Η %{name} σας απάντησε στο %{app}"
+      first_message_subject: "Ο/Η %{name} σας έστειλε μήνυμα στο %{app}"
       answer: "Απάντηση"
       continue: "Συνεχίστε τη συνομιλία"

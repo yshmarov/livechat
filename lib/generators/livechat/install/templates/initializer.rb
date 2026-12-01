@@ -38,6 +38,11 @@ Livechat.configure do |config|
   #   Session.find_signed(token)&.user if token
   # end
 
+  # Let agents write first to a signed-in user who never wrote. Receives the
+  # id current_user's object returns, as a String; return that user or nil.
+  # Link from your admin with Livechat.new_conversation_path(user).
+  # config.find_visitor = ->(id) { User.find_by(id: id) }
+
   # How visitors appear in the inbox.
   # config.visitor_label = ->(user) { user.name.presence || user.email }
 

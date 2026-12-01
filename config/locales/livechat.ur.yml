@@ -53,6 +53,9 @@ ur:
       resolve: "حل کریں"
       reopen: "دوبارہ کھولیں"
       reply_placeholder: "اپنا جواب لکھیں…"
+      first_message_placeholder: "اپنا پیغام لکھیں…"
+      first_message_hint: "انہوں نے ابھی تک آپ کو نہیں لکھا۔ اگلی بار آنے پر وہ چیٹ میں آپ کا پیغام دیکھیں گے۔"
+      first_message_email: "انہیں یہ %{email} پر ای میل سے بھی ملے گا۔"
       send: "بھیجیں"
       attach: "فائلیں منسلک کریں"
       record_audio: "Record audio"
@@ -68,5 +71,6 @@ ur:
     mail:
       visitor_subject: "%{name} نے آپ کو %{app} پر لکھا"
       reply_subject: "%{name} نے آپ کو %{app} پر جواب دیا"
+      first_message_subject: "%{name} نے آپ کو %{app} پر ایک پیغام بھیجا"
       answer: "جواب دیں"
       continue: "گفتگو جاری رکھیں"

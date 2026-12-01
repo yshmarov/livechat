@@ -46,6 +46,33 @@ class ConversationTest < ActiveSupport::TestCase
     assert_equal guest, Livechat::Conversation.for_visitor(visitor_id: '42')
   end
 
+  test 'claim! folds a guest thread into the account thread that already exists' do
+    account = Livechat::Conversation.create!(visitor_id: '42', visitor_label: 'Ada')
+    account.post_agent_message!(body: 'we wrote first', agent_id: 1, agent_label: 'Grace')
+    account.resolve_by!('Grace')
+    guest = start_conversation(token: 'cookie-1', visitor_email: 'ada@example.com', locale: 'fr')
+    guest.post_visitor_message!('asked as a guest')
+
+    Livechat::Conversation.claim!(visitor_token: 'cookie-1', visitor_id: 42, visitor_label: 'Ada')
+
+    assert_not Livechat::Conversation.exists?(guest.id)
+    account.reload
+    assert_equal ['we wrote first', nil, 'asked as a guest'], account.messages.chronological.pluck(:body)
+    assert account.open?
+    assert_equal 'asked as a guest', account.last_message_preview
+    assert_equal 'ada@example.com', account.visitor_email
+    assert_equal 'fr', account.locale
+    assert_equal account, Livechat::Conversation.for_visitor(visitor_id: '42', visitor_token: 'cookie-1')
+  end
+
+  test 'claim! leaves an account thread alone when the guest has nothing' do
+    account = Livechat::Conversation.create!(visitor_id: '42')
+
+    Livechat::Conversation.claim!(visitor_token: 'cookie-1', visitor_id: 42)
+
+    assert_equal [account], Livechat::Conversation.all.to_a
+  end
+
   test 'post_visitor_message! reopens a resolved conversation' do
     conversation = start_conversation
     conversation.resolve_by!('Ada')

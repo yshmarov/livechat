@@ -53,6 +53,9 @@ th:
       resolve: "แก้ไขเสร็จสิ้น"
       reopen: "เปิดอีกครั้ง"
       reply_placeholder: "เขียนคำตอบของคุณ…"
+      first_message_placeholder: "เขียนข้อความของคุณ…"
+      first_message_hint: "ผู้ใช้นี้ยังไม่เคยเขียนถึงคุณ เขาจะเห็นข้อความของคุณในแชทเมื่อเข้ามาครั้งถัดไป"
+      first_message_email: "เขาจะได้รับทางอีเมลที่ %{email} ด้วย"
       send: "ส่ง"
       attach: "แนบไฟล์"
       record_audio: "Record audio"
@@ -68,5 +71,6 @@ th:
     mail:
       visitor_subject: "%{name} เขียนถึงคุณบน %{app}"
       reply_subject: "%{name} ตอบกลับคุณบน %{app}"
+      first_message_subject: "%{name} ส่งข้อความถึงคุณบน %{app}"
       answer: "ตอบกลับ"
       continue: "สนทนาต่อ"

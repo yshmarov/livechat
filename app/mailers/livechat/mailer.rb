@@ -22,18 +22,22 @@ module Livechat
                            default: '%{name} wrote to you on %{app}')
     end
 
-    # To the visitor: an agent replied while they were away.
+    # To the visitor: an agent replied while they were away, or wrote first.
     def new_agent_reply(message)
       @message = message
       @conversation = message.conversation
       @chat_url = chat_url(@conversation)
+      @first_contact = @conversation.messages.from_visitor.where(id: ...message.id).none?
       assign_unread_digest(message, @conversation.messages.from_agent)
 
-      mail from: Livechat.config.mailer_from,
-           to: @conversation.visitor_email,
-           subject: I18n.t('livechat.mail.reply_subject',
-                           name: message.public_label, app: Livechat.app_name,
-                           default: '%{name} replied to you on %{app}')
+      subject = if @first_contact
+                  I18n.t('livechat.mail.first_message_subject', name: message.public_label, app: Livechat.app_name,
+                                                                default: '%{name} sent you a message on %{app}')
+                else
+                  I18n.t('livechat.mail.reply_subject', name: message.public_label, app: Livechat.app_name,
+                                                        default: '%{name} replied to you on %{app}')
+                end
+      mail from: Livechat.config.mailer_from, to: @conversation.visitor_email, subject: subject
     end
 
     private

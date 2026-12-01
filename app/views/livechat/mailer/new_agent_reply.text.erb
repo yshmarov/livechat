@@ -1,4 +1,5 @@
-<%= @message.public_label %> sent <%= @message_count %> unread <%= @message_count == 1 ? 'reply' : 'replies' %>:
+<% noun = @first_contact ? 'message' : 'reply' -%>
+<%= @message.public_label %> sent <%= @message_count %> unread <%= @message_count == 1 ? noun : noun.pluralize %>:
 
 <% @messages.each do |message| %>
 - <%= message.body.presence || '(no text)' %>
@@ -8,7 +9,7 @@
 <% end %>
 
 <% if @more_count.positive? %>
-...and <%= @more_count %> more unread <%= @more_count == 1 ? 'reply' : 'replies' %>.
+...and <%= @more_count %> more unread <%= @more_count == 1 ? noun : noun.pluralize %>.
 <% end %>
 
 <% if @chat_url.present? %>

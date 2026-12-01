@@ -53,6 +53,9 @@ tr:
       resolve: "Çöz"
       reopen: "Yeniden aç"
       reply_placeholder: "Yanıtınızı yazın…"
+      first_message_placeholder: "Mesajınızı yazın…"
+      first_message_hint: "Bu kişi size henüz yazmadı. Bir sonraki ziyaretinde mesajınızı sohbette görecek."
+      first_message_email: "Mesajı %{email} adresine e-postayla da alacak."
       send: "Gönder"
       attach: "Dosya ekle"
       record_audio: "Record audio"
@@ -68,5 +71,6 @@ tr:
     mail:
       visitor_subject: "%{name}, %{app} üzerinden size yazdı"
       reply_subject: "%{name}, %{app} üzerinden size yanıt verdi"
+      first_message_subject: "%{name}, %{app} üzerinden size bir mesaj gönderdi"
       answer: "Yanıtla"
       continue: "Görüşmeye devam et"

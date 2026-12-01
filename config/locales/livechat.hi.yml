@@ -53,6 +53,9 @@ hi:
       resolve: "सुलझाएं"
       reopen: "फिर से खोलें"
       reply_placeholder: "अपना जवाब लिखें…"
+      first_message_placeholder: "अपना संदेश लिखें…"
+      first_message_hint: "उन्होंने अभी तक आपको नहीं लिखा है। अगली बार आने पर वे चैट में आपका संदेश देखेंगे।"
+      first_message_email: "उन्हें यह %{email} पर ईमेल से भी मिलेगा।"
       send: "भेजें"
       attach: "फ़ाइलें संलग्न करें"
       record_audio: "Record audio"
@@ -68,5 +71,6 @@ hi:
     mail:
       visitor_subject: "%{name} ने आपको %{app} पर लिखा"
       reply_subject: "%{name} ने आपको %{app} पर जवाब दिया"
+      first_message_subject: "%{name} ने आपको %{app} पर एक संदेश भेजा"
       answer: "जवाब दें"
       continue: "बातचीत जारी रखें"
