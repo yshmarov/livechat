@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Add Slovenian text for the support widget, inbox, and emails. Translate the
+  recording controls, microphone messages, and widget typing indicator in 12
+  more languages. Hosts can use the locales through Rails I18n with no setup
+  changes.
+
 - The inbox list filters by site: a select above the search offers the
   inbox's own host and every site in `allowed_embed_origins`, and the tabs,
   pager and rows keep the choice. It appears only once the widget is embedded

@@ -71,7 +71,7 @@ the things it should not do. It ships inside the gem, so
 | **Threads**   | One per visitor — a conversation, not tickets. Writing again reopens it   |
 | **Deps**      | None. Plain JS — no Tailwind, no Stimulus, no importmap, no build step    |
 | **Auth**      | Lambdas over the raw request — Devise, Rails 8 auth, anything             |
-| **i18n**      | 26 languages, RTL included                                               |
+| **i18n**      | 27 languages, RTL included                                               |
 | **Turbo/CSP** | Turbo Drive and strict nonce-based CSP out of the box                     |
 
 ## Why a gem
