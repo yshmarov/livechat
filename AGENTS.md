@@ -185,7 +185,7 @@ Everything is optional; a fresh install works with zero config. Full list with c
 | `mount_path` | `"/livechat"` | Keep in sync with `mount_livechat at:` |
 | `on_visitor_message`, `on_agent_message` | no-ops | Run inline after save — Slack, Noticed, push |
 
-Turbo Drive and strict nonce-based CSP work out of the box. 26 locales ship with the gem, RTL included.
+Turbo Drive and strict nonce-based CSP work out of the box. 27 locales ship with the gem, RTL included.
 
 ### Common failure modes
 
@@ -231,7 +231,7 @@ bundle exec rubocop              # must be clean
 BUNDLE_GEMFILE=gemfiles/rails_7.1.gemfile bundle exec rake test   # 7.1, 7.2, 8.0, 8.1 in gemfiles/
 ```
 
-Layout: `app/` controllers, models, inbox views, mailer · `lib/livechat/` config, widget JS/CSS, seeds, engine, channels · `lib/generators/livechat/install/` the one generator · `config/locales/` 26 locales · `test/` minitest, `test/dummy` the host app.
+Layout: `app/` controllers, models, inbox views, mailer · `lib/livechat/` config, widget JS/CSS, seeds, engine, channels · `lib/generators/livechat/install/` the one generator · `config/locales/` 27 locales · `test/` minitest, `test/dummy` the host app.
 
 Conventions this codebase holds to — follow them rather than the first thing that works:
 
