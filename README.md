@@ -176,6 +176,7 @@ Everything is optional — a fresh install works with zero config. In
 | `agent_display_name` | the full label | What **visitors** see — trim it or anonymise it |
 | `mailer_from` | `nil` | Required for any email |
 | `agent_emails` | `nil` | Who gets notified of new visitor messages |
+| `mailer_layout` | `nil` | Your mail layout, to send the visitor's reply email as HTML too |
 | `on_visitor_message` | no-op | Runs after a visitor writes — Slack, etc. |
 | `on_agent_message` | no-op | Runs after an agent replies |
 | `attach_files` | `true` | File attachments (needs Active Storage) |
@@ -248,8 +249,15 @@ unread stretch, not one per message. When an agent replies and the visitor is
 away, the visitor gets one email (signed-in visitors automatically, guests once
 they leave an address — the widget asks, gently).
 
-Requires `mailer_from`; team notifications also need `agent_emails`. For
-anything else, hook in:
+Requires `mailer_from`; team notifications also need `agent_emails`. Both are
+plain text. To brand the visitor's email like the rest of your customer email,
+name your mail layout and it gains an HTML part rendered inside it:
+
+```ruby
+config.mailer_layout = "mailer"
+```
+
+For anything else, hook in:
 
 ```ruby
 config.on_visitor_message = ->(message) { SlackNotifier.ping(message) }

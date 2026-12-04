@@ -174,6 +174,7 @@ Everything is optional; a fresh install works with zero config. Full list with c
 | `allowed_embed_origins` | `[]` | Origins that may embed the widget on a page this app does not render |
 | `mailer_from` | `nil` | **Required for any email at all** |
 | `agent_emails` | `nil` | Array or callable |
+| `mailer_layout` | `nil` | A host layout; the visitor's reply email gains an HTML part inside it. The team's stays plain text |
 | `attach_files` | `true` | Needs Active Storage; inert without it |
 | `storage_service` | app default | A `storage.yml` key for a dedicated bucket |
 | `max_attachments`, `max_attachment_size` | `5`, `10.megabytes` | Enforced server-side |

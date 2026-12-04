@@ -2,9 +2,11 @@
 
 module Livechat
   # The two built-in notification emails. Plain text, no branding — they are
-  # nudges back into the conversation, not newsletters. Both require
-  # config.mailer_from; the callers in Livechat::Notifications enforce the
-  # rest of the conditions (recipients present, first unread message).
+  # nudges back into the conversation, not newsletters. A host that brands its
+  # customer email can wrap the visitor's in its own layout with
+  # config.mailer_layout. Both require config.mailer_from; the callers in
+  # Livechat::Notifications enforce the rest of the conditions (recipients
+  # present, first unread message).
   class Mailer < ActionMailer::Base
     MAX_MESSAGES = 5
 
@@ -37,7 +39,11 @@ module Livechat
                   I18n.t('livechat.mail.reply_subject', name: message.public_label, app: Livechat.app_name,
                                                         default: '%{name} replied to you on %{app}')
                 end
-      mail from: Livechat.config.mailer_from, to: @conversation.visitor_email, subject: subject
+      layout = Livechat.config.mailer_layout
+      mail(from: Livechat.config.mailer_from, to: @conversation.visitor_email, subject: subject) do |format|
+        format.text
+        format.html { render layout: layout } if layout
+      end
     end
 
     private

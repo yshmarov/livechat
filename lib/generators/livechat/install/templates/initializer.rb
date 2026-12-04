@@ -77,6 +77,10 @@ Livechat.configure do |config|
   # config.agent_emails = ["support@example.com"]
   # config.agent_emails = -> { User.where(admin: true).pluck(:email) }
 
+  # Send the visitor's reply email as HTML too, inside one of your layouts.
+  # Plain text only by default; the team's email stays plain text.
+  # config.mailer_layout = "mailer"
+
   # Called with each saved Livechat::Message — notify Slack, push…
   # config.on_visitor_message = ->(message) {}
   # config.on_agent_message = ->(message) {}
