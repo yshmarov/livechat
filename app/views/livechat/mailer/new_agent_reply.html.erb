@@ -1,0 +1,19 @@
+<% noun = @first_contact ? 'message' : 'reply' -%>
+<p><%= @message.public_label %> sent <%= @message_count %> unread <%= @message_count == 1 ? noun : noun.pluralize %>:</p>
+
+<% @messages.each do |message| %>
+  <blockquote style="margin: 0 0 16px; padding-left: 12px; border-left: 3px solid #e4e4e7;">
+    <%= simple_format(h(message.body.presence || '(no text)'), {}, sanitize: false) %>
+    <% if @attachment_names[message].any? %>
+      <p>Attachments: <%= @attachment_names[message].join(', ') %></p>
+    <% end %>
+  </blockquote>
+<% end %>
+
+<% if @more_count.positive? %>
+<p>...and <%= @more_count %> more unread <%= @more_count == 1 ? noun : noun.pluralize %>.</p>
+<% end %>
+
+<% if @chat_url.present? %>
+<p><%= link_to t('livechat.mail.continue', default: 'Continue the conversation'), @chat_url %></p>
+<% end %>

@@ -111,6 +111,11 @@ module Livechat
     # email to be sent.
     attr_accessor :mailer_from
 
+    # A layout of the host's, e.g. "mailer", to send the visitor's reply email
+    # as HTML inside it, alongside the plain text. nil sends plain text only.
+    # The team's email stays plain text either way.
+    attr_accessor :mailer_layout
+
     # Called with each saved Livechat::Message — wire up Slack, Noticed,
     # push… Runs inline after save; keep it fast or hand off to a job.
     attr_accessor :on_visitor_message, :on_agent_message
@@ -194,6 +199,7 @@ module Livechat
       @allowed_embed_origins = []
       @agent_emails = nil
       @mailer_from = nil
+      @mailer_layout = nil
       @on_visitor_message = ->(_message) {}
       @on_agent_message = ->(_message) {}
       @rate_limit = { to: 30, within: 60 }

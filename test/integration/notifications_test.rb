@@ -89,4 +89,33 @@ class NotificationsTest < ActionDispatch::IntegrationTest
     assert_includes mail.body.to_s, 'hi!'
     assert_includes mail.body.to_s, 'still there?'
   end
+
+  test 'the reply email is plain text unless the host names a mail layout' do
+    mail = reply_mail('see https://elsewhere.example <b>now</b>')
+
+    assert_equal 'text/plain', mail.mime_type
+  end
+
+  test 'with a mail layout the reply email gains an HTML part inside it' do
+    Livechat.config.mailer_layout = 'mailer'
+    mail = reply_mail('see https://elsewhere.example <b>now</b>')
+    html = Nokogiri::HTML(mail.html_part.decoded)
+
+    assert_equal 'multipart/alternative', mail.mime_type
+    assert_includes mail.text_part.decoded, 'see https://elsewhere.example <b>now</b>'
+    assert html.at_css('body[data-host-mail-layout]')
+    assert_includes html.text, 'see https://elsewhere.example <b>now</b>'
+    assert_empty html.css('b')
+    assert_equal(['http://dummy.example.com/livechat/chat?locale=en'], html.css('a').map { |link| link['href'] })
+  end
+
+  private
+
+  def reply_mail(body)
+    Livechat.config.mailer_from = 'chat@example.com'
+    conversation = Livechat::Conversation.create!(visitor_token: SecureRandom.hex(8), locale: 'en',
+                                                  visitor_email: 'guest@example.com',
+                                                  page_url: 'http://dummy.example.com/pricing')
+    Livechat::Mailer.new_agent_reply(conversation.post_agent_message!(body: body, agent_id: 1, agent_label: 'Ada'))
+  end
 end

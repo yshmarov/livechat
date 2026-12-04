@@ -1,6 +1,18 @@
 # Changelog
 
-## Unreleased
+## 1.9.0 - 2026-12-05
+
+- `config.mailer_layout` sends the visitor's reply email as HTML too, inside
+  a layout of the host's, so it can look like the rest of the host's customer
+  email. The plain-text part is unchanged, and the team's email stays plain
+  text: it is an internal nudge.
+- Costs: off until a host sets it. Once set, every reply email renders a
+  second template inside the host's layout, which then has to work without a
+  request and with only the helpers Action Mailer gives it. Messages are
+  escaped and only the chat link is a link, so a URL a visitor or agent typed
+  stays text. Like the text part, the HTML copy is English apart from the link.
+
+## 1.8.1 - 2026-12-03
 
 - Add Slovenian text for the support widget, inbox, and emails. Translate the
   recording controls, microphone messages, and widget typing indicator in 12
