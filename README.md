@@ -793,6 +793,11 @@ stable under semantic versioning:
   of its output.
 - `config.on_visitor_message` and `config.on_agent_message`, each called with
   the saved `Livechat::Message` documented by the initializer.
+- `Livechat::Conversation#reply_by!(agent, body:, files: nil)`,
+  `#resolve_by!(label)`, `#reopen_by!(label)` and `Livechat.agent_label_for(agent)`,
+  for answering conversations from outside the inbox (an admin panel, a
+  console, a job). `reply_by!` emails the visitor exactly as an inbox reply
+  does.
 
 `Conversation` and `Message` are intentionally distinct and will not become a
 generic `Post` during 1.x. Engine controllers, partials, CSS classes, generated

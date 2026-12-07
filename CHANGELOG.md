@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.10.0 - 2026-12-07
+
+- `Livechat::Conversation#reply_by!(agent, body:)` sends a reply the way the
+  inbox does: attributed to the agent, emailed to the visitor, and marking
+  what the visitor wrote before it read. An admin panel, a console or a job
+  can now answer a conversation without copying the inbox controller's steps,
+  and without skipping the visitor's email. The inbox uses it too.
+  `Livechat.agent_label_for(agent)` is the name such a reply is signed with,
+  for passing to `resolve_by!` and `reopen_by!`.
+- Costs: an inbox reply now also marks the visitor's earlier messages read,
+  which only matters when a visitor wrote between the agent opening the
+  thread and sending; their reply answers it. `reply_by!` sends mail, so call
+  it outside a database transaction.
+
 ## 1.9.0 - 2026-12-05
 
 - `config.mailer_layout` sends the visitor's reply email as HTML too, inside
