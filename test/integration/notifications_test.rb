@@ -90,6 +90,24 @@ class NotificationsTest < ActionDispatch::IntegrationTest
     assert_includes mail.body.to_s, 'still there?'
   end
 
+  test 'reply_by! sends a reply the way the inbox does, from outside it' do
+    Livechat.config.mailer_from = 'chat@example.com'
+    conversation = start_conversation(visitor_email: 'guest@example.com')
+    conversation.post_visitor_message!('hello')
+
+    message = nil
+    assert_enqueued_emails(1) { message = conversation.reply_by!(fake_user, body: 'hi!') }
+
+    assert_equal ['42', 'Ada Lovelace'], [message.agent_id, message.agent_label]
+    assert_equal 0, conversation.unread_from_visitor_count
+  end
+
+  test 'reply_by! with no agent replies as Support' do
+    message = start_conversation.reply_by!(nil, body: 'hi!')
+
+    assert_equal %w[0 Support], [message.agent_id, message.agent_label]
+  end
+
   test 'the reply email is plain text unless the host names a mail layout' do
     mail = reply_mail('see https://elsewhere.example <b>now</b>')
 

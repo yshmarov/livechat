@@ -152,6 +152,14 @@ module Livechat
       config.app_name.presence || rails_app_name
     end
 
+    # Who a reply is from, as stored on the message. An agent the host cannot
+    # name, or no agent at all (an inbox behind HTTP basic), replies as the
+    # localized "Support".
+    def agent_label_for(agent)
+      label = (config.agent_label.call(agent).presence if agent)
+      label || I18n.t(:team, scope: :livechat, default: 'Support')
+    end
+
     # The public face of an agent message. Blank display names fall back to
     # a localized "Support", so visitors always see a sender.
     def display_name_for(agent_label)

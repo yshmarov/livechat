@@ -4,13 +4,7 @@ module Livechat
   class MessagesController < DashboardController
     def create
       conversation = Conversation.find(params[:conversation_id])
-      message = conversation.post_agent_message!(
-        body: params[:body].to_s.strip,
-        agent_id: current_agent_id,
-        agent_label: current_agent_label,
-        files: params[:files]
-      )
-      Notifications.agent_message(message)
+      message = conversation.reply_by!(current_visitor, body: params[:body].to_s.strip, files: params[:files])
 
       redirect_back fallback_location: conversation_path(conversation, anchor: "message-#{message.id}")
     rescue ActiveRecord::RecordInvalid => e

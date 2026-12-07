@@ -121,6 +121,19 @@ module Livechat
       message
     end
 
+    # A reply as the inbox sends one: from `agent` (whatever
+    # config.current_user returns, or nil), emailed to the visitor, and marking
+    # what they wrote before it read. For replies from outside the inbox, such
+    # as an admin panel, a console or a job.
+    def reply_by!(agent, body:, files: nil)
+      message = post_agent_message!(body: body, files: files,
+                                    agent_id: agent.respond_to?(:id) ? agent.id : '0',
+                                    agent_label: Livechat.agent_label_for(agent))
+      mark_read_for_agent!
+      Notifications.agent_message(message)
+      message
+    end
+
     def resolve_by!(agent_label)
       return if resolved?
 

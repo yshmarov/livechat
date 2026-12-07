@@ -47,8 +47,7 @@ module Livechat
     end
 
     def current_agent_label
-      label = (Livechat.config.agent_label.call(current_visitor).presence if current_visitor)
-      label || I18n.t(:team, scope: :livechat, default: 'Support')
+      Livechat.agent_label_for(current_visitor)
     end
 
     def render_rate_limited
