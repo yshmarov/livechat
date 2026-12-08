@@ -10,9 +10,10 @@
   `has_livechat` gives a host model its conversations; `agent_emails` may take
   the conversation to email that tenant's team. `bin/rails generate
   livechat:tenant` adds the column to an existing install.
-- Costs: one nullable column and index, which an existing install has to
-  migrate even if it never uses tenants, since the engine now queries it.
-  The resolver runs on every widget and inbox request. Picking the desk is not
+- Costs: one nullable column and index, needed only once `config.tenant` is
+  set; without it the engine skips the column, and setting a tenant without
+  migrating raises rather than serving an unscoped inbox. The resolver runs
+  on every widget and inbox request. Picking the desk is not
   authorization: a host that sets `tenant` must also make `authorize_agent`
   check that the agent belongs to it. Threads from before the upgrade have no
   tenant and appear in no tenant's inbox until the host assigns them.

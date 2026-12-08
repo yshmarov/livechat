@@ -6,6 +6,20 @@ require 'test_helper'
 class TenantTest < ActionDispatch::IntegrationTest
   setup { Livechat.config.tenant = ->(request) { request.host.split('.').first.presence } }
 
+  # An install from before 1.11, which never ran livechat:tenant. The drop
+  # happens inside the test's transaction and is rolled back with it.
+  def without_tenant_column
+    connection = Livechat::Conversation.connection
+    connection.remove_index :livechat_conversations, %i[tenant status]
+    connection.remove_column :livechat_conversations, :tenant
+    Livechat::Conversation.reset_column_information
+    yield
+  ensure
+    connection.add_column :livechat_conversations, :tenant, :string
+    connection.add_index :livechat_conversations, %i[tenant status]
+    Livechat::Conversation.reset_column_information
+  end
+
   def visitor_post(host, body)
     host! host
     post '/livechat/widget/messages', params: { body: body }, as: :json
@@ -62,6 +76,26 @@ class TenantTest < ActionDispatch::IntegrationTest
     as_agent!
     get '/livechat'
     assert_includes response.body, 'hello'
+  end
+
+  test 'without a tenant, an install that never ran livechat:tenant still works' do
+    Livechat.config.tenant = ->(_request) {}
+    without_tenant_column do
+      visitor_post 'a.example.com', 'hello'
+      as_agent!
+      get '/livechat'
+      assert_response :ok
+      assert_includes response.body, 'hello'
+      get '/livechat/poll'
+      assert_response :ok
+    end
+  end
+
+  test 'setting a tenant without the column raises instead of serving an unscoped inbox' do
+    without_tenant_column do
+      error = assert_raises(ArgumentError) { Livechat::Conversation.for_tenant('a').to_a }
+      assert_includes error.message, 'livechat:tenant'
+    end
   end
 
   test 'agent_emails can take the conversation' do

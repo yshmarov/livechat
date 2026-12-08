@@ -24,7 +24,21 @@ module Livechat
     # host's tables. See Livechat.config.tenant. The class methods below
     # (for_visitor, for_visitor_or_start!, claim!) honor it when called on
     # this scope: they look up and create inside it.
-    scope :for_tenant, ->(tenant) { where(tenant: tenant.presence) }
+    #
+    # Without a tenant it also works on an install that never ran
+    # livechat:tenant: no column, nothing to scope by. With one, the column is
+    # required, and its absence is an error rather than an unscoped query.
+    scope :for_tenant, lambda { |tenant|
+      if tenant.present?
+        unless column_names.include?('tenant')
+          raise ArgumentError, 'config.tenant is set, but livechat_conversations has no tenant column. ' \
+                               'Run bin/rails generate livechat:tenant && bin/rails db:migrate.'
+        end
+        where(tenant: tenant.to_s)
+      else
+        column_names.include?('tenant') ? where(tenant: nil) : all
+      end
+    }
 
     # Threads whose visitor last wrote from a page on this site (as site_of
     # names it). Plain LIKE on page_url over each scheme with and without
