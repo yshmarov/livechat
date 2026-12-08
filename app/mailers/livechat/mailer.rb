@@ -18,7 +18,7 @@ module Livechat
       assign_unread_digest(message, @conversation.messages.from_visitor)
 
       mail from: Livechat.config.mailer_from,
-           to: Livechat.config.agent_email_list,
+           to: Livechat.config.agent_email_list(@conversation),
            subject: I18n.t('livechat.mail.visitor_subject',
                            name: @conversation.display_name, app: Livechat.app_name,
                            default: '%{name} wrote to you on %{app}')

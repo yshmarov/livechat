@@ -82,11 +82,11 @@ module Livechat
     private
 
     def find_conversation
-      Conversation.for_visitor(visitor_id: current_visitor_id, visitor_token: visitor_token)
+      tenant_conversations.for_visitor(visitor_id: current_visitor_id, visitor_token: visitor_token)
     end
 
     def start_conversation
-      Conversation.create!(
+      tenant_conversations.create!(
         visitor_id: current_visitor_id,
         visitor_token: current_visitor_id ? visitor_token : ensure_visitor_token,
         visitor_label: visitor_label,

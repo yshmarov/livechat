@@ -34,10 +34,9 @@
 
       <%# The list keeps itself fresh (dashboard.js reloads when the token moves) —
           unless the agent is mid-search or mid-reply, whose typing must never be eaten. %>
-      <% cable = livechat_cable_data('livechat:inbox') %>
+      <% cable = livechat_cable_data(Livechat.inbox_stream(livechat_tenant)) %>
       <div id="lvc-poll" data-poll-url="<%= poll_conversations_path %>"
-           data-token="<%= [Livechat::Message.maximum(:id).to_i, Livechat::Conversation.count,
-                            @counts.fetch('open', 0)].join('-') %>"
+           data-token="<%= inbox_token %>"
            <%= tag.attributes(data: cable) if cable.any? %>></div>
 
       <div class="record-list">

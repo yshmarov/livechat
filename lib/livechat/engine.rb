@@ -19,6 +19,14 @@ module Livechat
       load File.expand_path('../tasks/livechat_tasks.rake', __dir__)
     end
 
+    # The optional `has_livechat` model macro, on every Active Record model
+    # without the host including anything.
+    initializer 'livechat.model' do
+      ActiveSupport.on_load(:active_record) do
+        extend Livechat::HasLivechat
+      end
+    end
+
     initializer 'livechat.helpers' do
       ActiveSupport.on_load(:action_view) do
         include Livechat::WidgetHelper

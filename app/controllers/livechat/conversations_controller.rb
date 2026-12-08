@@ -13,12 +13,12 @@ module Livechat
     def index
       @status = Conversation::STATUSES.include?(params[:status]) ? params[:status] : 'open'
       @query = params[:q].to_s.strip.presence
-      @counts = Conversation.group(:status).count
+      @counts = tenant_conversations.group(:status).count
       @offset = params[:offset].to_i.clamp(0, 1_000_000)
       @sites = inbox_sites
       @site = params[:site].presence_in(@sites)
 
-      scope = Conversation.where(status: @status).recent_first
+      scope = tenant_conversations.where(status: @status).recent_first
       scope = search(scope, @query) if @query
       scope = scope.from_site(@site) if @site
       page = scope.offset(@offset).limit(PER_PAGE + 1).to_a
@@ -26,7 +26,7 @@ module Livechat
       @conversations = page.first(PER_PAGE)
 
       if params[:conversation_id].present?
-        @selected_conversation = Conversation.find_by(id: params[:conversation_id])
+        @selected_conversation = tenant_conversations.find_by(id: params[:conversation_id])
         if @selected_conversation
           @messages = @selected_conversation.messages.chronological.with_files.to_a
           @selected_conversation.mark_read_for_agent!
@@ -44,11 +44,10 @@ module Livechat
 
     # Polled by dashboard.js on the list page: a token that changes whenever
     # anything an agent can see there changes — new message, new thread,
-    # resolve/reopen.
+    # resolve/reopen. Counted within the tenant, so another tenant's activity
+    # never moves it.
     def index_poll
-      render json: { token: [Message.maximum(:id).to_i,
-                             Conversation.count,
-                             Conversation.where(status: 'open').count].join('-') }
+      render json: { token: inbox_token }
     end
 
     def show
@@ -76,14 +75,14 @@ module Livechat
     # The first message to a visitor who never wrote. Someone who already has
     # a thread is sent to it instead: one thread per visitor.
     def new
-      existing = Conversation.for_visitor(visitor_id: @visitor.id)
+      existing = tenant_conversations.for_visitor(visitor_id: @visitor.id)
       redirect_to conversation_path(existing) if existing
     end
 
     def create
       message = nil
       ActiveRecord::Base.transaction do
-        message = Conversation.for_visitor_or_start!(@visitor).post_agent_message!(
+        message = tenant_conversations.for_visitor_or_start!(@visitor).post_agent_message!(
           body: params[:body].to_s.strip,
           agent_id: current_agent_id,
           agent_label: current_agent_label,
@@ -115,8 +114,17 @@ module Livechat
     private
 
     def set_conversation
-      @conversation = Conversation.find(params[:id])
+      @conversation = tenant_conversations.find(params[:id])
     end
+
+    # Shared by the list page and index_poll, so the first poll matches.
+    def inbox_token
+      conversations = tenant_conversations
+      [Message.where(conversation_id: conversations.select(:id)).maximum(:id).to_i,
+       conversations.count,
+       conversations.where(status: 'open').count].join('-')
+    end
+    helper_method :inbox_token, :livechat_tenant
 
     def set_visitor
       @visitor = Livechat.config.lookup_visitor(params[:visitor_id])

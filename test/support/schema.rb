@@ -12,12 +12,14 @@ ActiveRecord::Schema.define do
     t.datetime :last_activity_at
     t.string :page_url
     t.string :locale
+    t.string :tenant
     t.timestamps
   end
   add_index :livechat_conversations, :visitor_token
   add_index :livechat_conversations, :visitor_id
   add_index :livechat_conversations, :status
   add_index :livechat_conversations, :last_activity_at
+  add_index :livechat_conversations, %i[tenant status]
 
   create_table :livechat_messages, force: true do |t|
     t.references :conversation, null: false, index: false, foreign_key: { to_table: :livechat_conversations }

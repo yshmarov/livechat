@@ -1,0 +1,8 @@
+# frozen_string_literal: true
+
+class AddTenantToLivechatConversations < ActiveRecord::Migration<%= migration_version %>
+  def change
+    add_column :livechat_conversations, :tenant, :string
+    add_index :livechat_conversations, %i[tenant status]
+  end
+end
