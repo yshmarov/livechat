@@ -49,7 +49,9 @@ module Livechat
     # Resolve the current tenant (optional, for multi-tenant apps). Return an
     # opaque key — a GlobalID, an id, a subdomain, a slug — or nil. Receives
     # the request, like current_user. nil (the default) is one shared desk:
-    # today's behavior. A conversation is stamped with the tenant it starts
+    # today's behavior. With a resolver, a request it returns nothing for is
+    # turned away; return a constant such as "global" for a shared desk.
+    # A conversation is stamped with the tenant it starts
     # in; visitors find their thread, and agents see the inbox, only within
     # the request's tenant. The recommended key is a GlobalID
     # (`record.to_gid.to_s`), which matches the `has_livechat` concern.
@@ -198,7 +200,7 @@ module Livechat
       @agent_layout = DEFAULT_AGENT_LAYOUT
       @base_controller_class = 'ActionController::Base'
       @current_user = ->(_request) {}
-      @tenant = ->(_request) {}
+      @tenant = nil
       @find_visitor = nil
       @visitor_label = ->(user) { user.try(:name).presence || user.try(:email).presence || user.to_s }
       @agent_label = ->(user) { user.try(:name).presence || user.try(:email).presence || user.to_s }
@@ -235,7 +237,11 @@ module Livechat
 
     def agent_email_list(conversation = nil)
       list = agent_emails
-      list = list.arity.zero? ? list.call : list.call(conversation) if list.respond_to?(:call)
+      if list.respond_to?(:call)
+        # Proc#call is variadic and always reports -1, so ask a proc itself.
+        arity = list.respond_to?(:arity) ? list.arity : list.method(:call).arity
+        list = arity.zero? ? list.call : list.call(conversation)
+      end
       Array(list).compact_blank
     end
 

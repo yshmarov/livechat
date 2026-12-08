@@ -304,6 +304,10 @@ config.authorize_agent = ->(request) { Current.organization&.admin?(request.env[
 config.agent_emails = ->(conversation) { GlobalID::Locator.locate(conversation.tenant)&.admin_emails }
 ```
 
+That resolver works where something sets `Current.organization` before the
+engine's controllers run (middleware, a subdomain). For tenants in the URL
+path, see [the recipe below](#tenants-in-the-url-path).
+
 The key is opaque — a GlobalID, an id, a subdomain — and nil (the default) is
 the single shared desk. The same resolver runs for visitors and agents:
 
@@ -315,10 +319,73 @@ the single shared desk. The same resolver runs for visitors and agents:
 - `authorize_agent` still decides who works the inbox. Check that the agent
   belongs to the request's tenant: the resolver picks the desk, not the team.
 - `agent_emails` takes the conversation when its callable has one parameter.
+- With a resolver set, a request it returns nothing for is turned away: no
+  widget, and 403 from the widget's endpoints and the inbox. For a shared desk
+  beside the tenant ones, return a constant key such as `"global"`.
 
 `has_livechat` on a model gives it the tenant's conversations, keyed by
 GlobalID: `organization.livechat_conversations`. Use `key:` when the resolver
-keys by something else.
+keys by something else. An unsaved record or a blank key finds nothing.
+
+Threads from before tenancy keep a nil tenant, which no desk shows. Move them:
+
+```ruby
+Livechat::Conversation.where(tenant: nil).update_all(tenant: "global")
+```
+
+What the gem can't enforce:
+
+- Host code that creates or finds conversations goes through
+  `Livechat.for(record)` or `Livechat::Conversation.for_tenant(key)`; a plain
+  `create!` lands in no desk once tenancy is on.
+- `find_visitor` receives only an id, so return nil for users outside the
+  current tenant.
+- The team email's "Answer" link (`/livechat/:id`) carries no tenant; it is a
+  404 if the agent's request resolves to another tenant.
+
+### Tenants in the URL path
+
+The engine can't be mounted under `/organizations/:id`: `mount_path` is a
+fixed string that builds the widget, mailer and attachment URLs. So where a
+host controller sets the organization from `params[:organization_id]`,
+nothing sets it on `/livechat/*`. Record it in the session and resolve from
+that; the desk follows the organization the user last opened.
+
+```ruby
+# The organization's controller records where the user is working:
+#   class Organizations::BaseController < ApplicationController
+#     before_action { session[:livechat_organization_id] = Current.organization&.id }
+#   end
+
+module LivechatTenant
+  module_function
+
+  def user(request)
+    token = request.cookie_jar[:session_token]
+    Session.find_by(token:)&.user if token.present?
+  end
+
+  # Re-checks membership on every request: the session only says which org.
+  def organization(request)
+    id = request.session[:livechat_organization_id]
+    user(request)&.memberships&.active&.find_by(organization_id: id)&.organization if id.present?
+  end
+end
+
+Livechat.configure do |config|
+  config.current_user = ->(request) { LivechatTenant.user(request) }
+  config.tenant = ->(request) { LivechatTenant.organization(request)&.to_gid&.to_s }
+  config.authorize_agent = lambda do |request|
+    org = LivechatTenant.organization(request)
+    user = LivechatTenant.user(request)
+    !!(org && user&.memberships&.active&.exists?(organization: org, role: "admin"))
+  end
+  config.agent_emails = lambda do |conversation|
+    org = GlobalID::Locator.locate(conversation.tenant) if conversation.tenant
+    org ? User.joins(:memberships).merge(Membership.active.where(organization: org, role: "admin")).pluck(:email) : []
+  end
+end
+```
 
 ## On a site this app doesn't render
 
@@ -838,7 +905,7 @@ ships first.
 Nothing to change for a single desk. To give tenants their own, run
 `bin/rails generate livechat:tenant && bin/rails db:migrate`, then set
 `config.tenant`. Existing threads keep a nil tenant and stay out of every
-tenant inbox until you assign them.
+tenant inbox until you move them (see [A desk per tenant](#a-desk-per-tenant)).
 
 ### Upgrading to 1.8
 

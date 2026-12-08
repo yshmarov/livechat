@@ -38,7 +38,7 @@ module Livechat
     # chat, so a request only ever reaches its own tenant's threads — a
     # cross-tenant id 404s, and a visitor's thread is theirs per tenant.
     def tenant_conversations
-      Conversation.for_tenant(livechat_tenant)
+      Livechat.tenancy? ? Conversation.for_tenant(livechat_tenant) : Conversation.all
     end
 
     def require_enabled

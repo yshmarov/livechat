@@ -28,7 +28,8 @@ module Livechat
       def post_install
         say "\ntenant column queued. Run `rails db:migrate`, then set", :green
         say 'config.tenant in config/initializers/livechat.rb to give each tenant its own desk.'
-        say 'Existing threads keep a nil tenant: assign them before agents look for them in a tenant inbox.'
+        say 'Existing threads keep a nil tenant, which no desk shows once tenancy is on. Move them to one:'
+        say '  Livechat::Conversation.where(tenant: nil).update_all(tenant: "global")'
       end
     end
   end

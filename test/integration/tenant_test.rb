@@ -69,17 +69,20 @@ class TenantTest < ActionDispatch::IntegrationTest
     assert_equal token, response.parsed_body['token'], "another tenant's activity moved the poll token"
   end
 
-  test 'a nil tenant keeps the single shared desk' do
-    Livechat.config.tenant = ->(_request) {}
+  test 'with config.tenant nil, it behaves as 1.10 did, scoping nothing' do
+    Livechat.config.tenant = nil
+    assert_not Livechat.tenancy?
+    Livechat::Conversation.create!(visitor_token: 'old', tenant: 'a').post_visitor_message!('stamped before')
     visitor_post 'a.example.com', 'hello'
     assert_nil Livechat::Conversation.last.tenant
     as_agent!
     get '/livechat'
     assert_includes response.body, 'hello'
+    assert_includes response.body, 'stamped before'
   end
 
-  test 'without a tenant, an install that never ran livechat:tenant still works' do
-    Livechat.config.tenant = ->(_request) {}
+  test 'with tenancy off, an install that never ran livechat:tenant still works' do
+    Livechat.config.tenant = nil
     without_tenant_column do
       visitor_post 'a.example.com', 'hello'
       as_agent!
@@ -91,6 +94,33 @@ class TenantTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test 'with tenancy off, a conversation the host creates directly shows in the inbox and the widget' do
+    Livechat.config.tenant = nil
+    Livechat::Conversation.create!(visitor_id: '42').post_visitor_message!('made by the host')
+    as_agent!
+    get '/livechat'
+    assert_includes response.body, 'made by the host'
+    get '/livechat/widget/conversation', as: :json
+    assert_equal ['made by the host'], response.parsed_body['messages'].pluck('body')
+  end
+
+  test 'with tenancy on, a request the resolver cannot place is turned away' do
+    Livechat.config.tenant = ->(_request) {}
+    Livechat::Conversation.create!(visitor_token: 'old').post_visitor_message!('untenanted')
+    host! 'a.example.com'
+
+    post '/livechat/widget/messages', params: { body: 'hello' }, as: :json
+    assert_response :forbidden
+    get '/livechat/widget/conversation', as: :json
+    assert_response :forbidden
+    assert_equal 1, Livechat::Conversation.count
+
+    as_agent!
+    get '/livechat'
+    assert_response :forbidden
+    assert_not_includes response.body, 'untenanted'
+  end
+
   test 'setting a tenant without the column raises instead of serving an unscoped inbox' do
     without_tenant_column do
       error = assert_raises(ArgumentError) { Livechat::Conversation.for_tenant('a').to_a }
@@ -98,12 +128,43 @@ class TenantTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test 'agent_emails can take the conversation' do
+  test 'agent_emails takes the conversation when its callable has a parameter' do
     c = Livechat::Conversation.for_tenant('a').create!(visitor_token: 't')
-    Livechat.config.agent_emails = ->(conversation) { ["#{conversation.tenant}@example.com"] }
-    assert_equal ['a@example.com'], Livechat.config.agent_email_list(c)
-    Livechat.config.agent_emails = -> { ['all@example.com'] }
-    assert_equal ['all@example.com'], Livechat.config.agent_email_list(c)
+    no_args = Class.new { def call = ['object@example.com'] }
+    one_arg = Class.new { def call(conversation) = ["#{conversation.tenant}-object@example.com"] }
+    {
+      -> { ['all@example.com'] } => ['all@example.com'],
+      ->(conversation) { ["#{conversation.tenant}@example.com"] } => ['a@example.com'],
+      proc { |conversation| ["#{conversation.tenant}-proc@example.com"] } => ['a-proc@example.com'],
+      no_args.new => ['object@example.com'],
+      one_arg.new => ['a-object@example.com']
+    }.each do |callable, expected|
+      Livechat.config.agent_emails = callable
+      assert_equal expected, Livechat.config.agent_email_list(c), callable.inspect
+    end
+  end
+
+  test 'has_livechat and Livechat.for find nothing for an unsaved record or a blank key' do
+    Livechat::Conversation.create!(visitor_token: 'untenanted')
+    mine = Livechat::Conversation.for_tenant('acme').create!(visitor_token: 'acme')
+    org = Class.new(ActiveRecord::Base) do
+      self.table_name = 'livechat_conversations'
+      attr_accessor :key
+
+      has_livechat as: :by_key, key: :key.to_proc
+      has_livechat
+    end
+
+    assert_empty org.new.livechat_conversations
+    assert_empty Livechat.for(org.new)
+    saved = org.create!(status: 'open', visitor_token: 'org')
+    [nil, ''].each do |blank|
+      saved.key = blank
+      assert_empty saved.by_key, "key #{blank.inspect}"
+    end
+    saved.key = 'acme'
+    assert_equal [mine.id], saved.by_key.pluck(:id)
+    assert_empty Livechat::Conversation.for_tenant(nil)
   end
 
   test 'inbox streams are per tenant' do

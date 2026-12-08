@@ -4,6 +4,7 @@ require 'test_helper'
 require 'rails/generators'
 require 'generators/livechat/install/install_generator'
 require 'generators/livechat/foreign_key/foreign_key_generator'
+require 'generators/livechat/tenant/tenant_generator'
 
 # The invariants shared across this family of engines. Each one exists because
 # breaking it produced a real failure in a host app, and each was invisible to
@@ -298,6 +299,73 @@ class ForeignKeyGeneratorTest < Rails::Generators::TestCase
 
   def migration_path
     Dir[File.join(destination_root, 'db/migrate/*_add_livechat_messages_conversation_foreign_key.rb')].sole
+  end
+
+  def assert_ruby(path)
+    assert RubyVM::InstructionSequence.compile(File.read(path)), "#{path} is not valid Ruby"
+  end
+end
+
+# Upgrades an install made before 1.11. On PostgreSQL the index is built
+# concurrently outside a transaction, which strong_migrations requires; it
+# skips what a fresh 1.11 install already has, and rolls back cleanly.
+class TenantGeneratorTest < Rails::Generators::TestCase
+  tests Livechat::Generators::TenantGenerator
+  destination File.expand_path('../tmp/tenant', __dir__)
+  setup :prepare_destination
+
+  test 'adds the index concurrently, outside a transaction, on PostgreSQL' do
+    run_generator_on :postgresql
+
+    assert_migration 'db/migrate/add_tenant_to_livechat_conversations.rb' do |migration|
+      assert_match 'disable_ddl_transaction!', migration
+      assert_match 'add_index :livechat_conversations, %i[tenant status], algorithm: :concurrently', migration
+      assert_match 'remove_index :livechat_conversations, %i[tenant status], algorithm: :concurrently', migration
+      assert_match 'unless column_exists?(:livechat_conversations, :tenant)', migration
+      assert_match 'return if index_exists?', migration
+      refute_match 'def change', migration
+    end
+    assert_ruby migration_path
+  end
+
+  test 'adds a plain index in a transaction elsewhere' do
+    run_generator_on :sqlite3
+
+    assert_migration 'db/migrate/add_tenant_to_livechat_conversations.rb' do |migration|
+      refute_match 'disable_ddl_transaction!', migration
+      refute_match 'concurrently', migration
+      assert_match 'add_index :livechat_conversations, %i[tenant status]', migration
+    end
+    assert_ruby migration_path
+  end
+
+  test 'the migration is idempotent and reversible on a table that already has the column' do
+    run_generator_on :sqlite3
+    load migration_path
+    migration = AddTenantToLivechatConversations.new
+    connection = ActiveRecord::Base.connection
+
+    quietly { migration.migrate(:up) }
+    assert connection.column_exists?(:livechat_conversations, :tenant)
+    quietly { migration.migrate(:down) }
+    assert_not connection.column_exists?(:livechat_conversations, :tenant)
+    quietly { migration.migrate(:up) }
+    assert connection.index_exists?(:livechat_conversations, %i[tenant status])
+  ensure
+    Livechat::Conversation.reset_column_information
+    Object.send(:remove_const, :AddTenantToLivechatConversations) if defined?(AddTenantToLivechatConversations)
+  end
+
+  private
+
+  def run_generator_on(adapter)
+    instance = generator
+    instance.define_singleton_method(:postgresql?) { adapter == :postgresql }
+    quietly { instance.invoke_all }
+  end
+
+  def migration_path
+    Dir[File.join(destination_root, 'db/migrate/*_add_tenant_to_livechat_conversations.rb')].sole
   end
 
   def assert_ruby(path)

@@ -25,9 +25,8 @@ module Livechat
     # (for_visitor, for_visitor_or_start!, claim!) honor it when called on
     # this scope: they look up and create inside it.
     #
-    # Without a tenant it also works on an install that never ran
-    # livechat:tenant: no column, nothing to scope by. With one, the column is
-    # required, and its absence is an error rather than an unscoped query.
+    # A blank key finds nothing, never the threads without a tenant. A key
+    # needs the column, and its absence is an error rather than an unscoped query.
     scope :for_tenant, lambda { |tenant|
       if tenant.present?
         unless column_names.include?('tenant')
@@ -36,7 +35,7 @@ module Livechat
         end
         where(tenant: tenant.to_s)
       else
-        column_names.include?('tenant') ? where(tenant: nil) : all
+        none
       end
     }
 

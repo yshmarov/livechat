@@ -22,7 +22,9 @@ module Livechat
     def has_livechat(as: :livechat_conversations, key: nil) # rubocop:disable Naming/PredicatePrefix
       resolver = key || ->(record) { record.to_gid.to_s }
 
-      define_method(as) { Livechat::Conversation.for_tenant(resolver.call(self)) }
+      define_method(as) do
+        persisted? ? Livechat::Conversation.for_tenant(resolver.call(self)) : Livechat::Conversation.none
+      end
     end
   end
 end
