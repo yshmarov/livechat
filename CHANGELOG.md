@@ -19,7 +19,9 @@
 - Costs: one nullable column and index, needed only once `config.tenant` is
   set; without it the engine skips the column, and setting a tenant without
   migrating raises rather than serving an unscoped inbox. The resolver runs
-  on every widget and inbox request. Picking the desk is not
+  once on every widget and inbox request, and its answer is kept for the rest
+  of that request, so set what it reads before anything calls
+  `Livechat.enabled?` or `Livechat.agent?`. Picking the desk is not
   authorization: a host that sets `tenant` must also make `authorize_agent`
   check that the agent belongs to it. Threads from before the upgrade have no
   tenant and appear in no tenant's inbox until the host moves them:

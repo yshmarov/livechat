@@ -322,6 +322,9 @@ the single shared desk. The same resolver runs for visitors and agents:
 - With a resolver set, a request it returns nothing for is turned away: no
   widget, and 403 from the widget's endpoints and the inbox. For a shared desk
   beside the tenant ones, return a constant key such as `"global"`.
+- The resolver runs once per request and its answer, nil included, is kept
+  for the rest of that request. Set what it reads (`Current`, the session)
+  before anything calls `Livechat.enabled?` or `Livechat.agent?`.
 
 `has_livechat` on a model gives it the tenant's conversations, keyed by
 GlobalID: `organization.livechat_conversations`. Use `key:` when the resolver

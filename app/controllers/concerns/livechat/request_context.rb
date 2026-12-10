@@ -29,9 +29,7 @@ module Livechat
 
     # The tenant this request belongs to (nil = the single shared desk).
     def livechat_tenant
-      return @livechat_tenant if defined?(@livechat_tenant)
-
-      @livechat_tenant = Livechat.tenant(request)
+      Livechat.tenant(request)
     end
 
     # Every conversation lookup and create starts here, on both sides of the

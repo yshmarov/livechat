@@ -17,6 +17,8 @@ require 'livechat/engine'
 # your own database. When nobody is around, visitors leave an email and the
 # thread continues there. No third-party script, no separate service.
 module Livechat
+  TENANT_ENV_KEY = 'livechat.tenant'
+
   class << self
     def config
       @config ||= Configuration.new
@@ -121,10 +123,17 @@ module Livechat
     # The tenant key for this request, or nil for the single shared desk.
     # Normalized to a string so `where(tenant:)` matches whether the resolver
     # returns a GlobalID, an integer id or a slug; blank becomes nil.
+    # The resolver runs once per request: `enabled?`, `agent?` and the
+    # controllers all ask, and a resolver may query the database. The answer,
+    # nil included, is kept in the Rack env, so set whatever the resolver reads
+    # before anything in the request asks.
     def tenant(request)
       return unless tenancy?
 
-      config.tenant.call(request).presence&.to_s
+      env = request.env
+      return env[TENANT_ENV_KEY] if env.key?(TENANT_ENV_KEY)
+
+      env[TENANT_ENV_KEY] = config.tenant.call(request).presence&.to_s
     end
 
     # Tenancy is on only when config.tenant is a resolver; nil is the default.

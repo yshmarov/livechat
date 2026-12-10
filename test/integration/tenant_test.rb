@@ -121,6 +121,32 @@ class TenantTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, 'untenanted'
   end
 
+  test 'the resolver runs once per request, even when it places nobody' do
+    calls = 0
+    Livechat.config.tenant = lambda { |request|
+      calls += 1
+      request.host.split('.').first.presence
+    }
+    host! 'a.example.com'
+
+    post '/livechat/widget/messages', params: { body: 'hello' }, as: :json
+    assert_response :created
+    assert_equal 1, calls
+
+    as_agent!
+    get '/livechat'
+    assert_response :ok
+    assert_equal 2, calls
+
+    Livechat.config.tenant = lambda { |_request|
+      calls += 1
+      nil
+    }
+    get '/livechat'
+    assert_response :forbidden
+    assert_equal 3, calls
+  end
+
   test 'setting a tenant without the column raises instead of serving an unscoped inbox' do
     without_tenant_column do
       error = assert_raises(ArgumentError) { Livechat::Conversation.for_tenant('a').to_a }

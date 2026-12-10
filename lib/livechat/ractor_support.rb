@@ -405,6 +405,22 @@ module Livechat
       end
     end
 
+    # A class method called on a relation (`Conversation.for_tenant(t).for_visitor`)
+    # reaches the model through Relation#method_missing, which caches a
+    # delegation method on first use: a class-level write a worker Ractor may
+    # not make. Generate those delegations here, on the main Ractor, for every
+    # class method the engine's models define that a relation doesn't have.
+    def self.prepare_relation_methods(model)
+      uncacheable = ActiveRecord::Delegation.uncacheable_methods
+      model.singleton_methods(false).each do |method|
+        next if ActiveRecord::Relation.method_defined?(method) || ActiveRecord::Relation.private_method_defined?(method)
+        next if uncacheable.include?(method)
+
+        model.generate_relation_method(method)
+      end
+      Ractor.make_shareable(uncacheable)
+    end
+
     def self.prepare!
       # A cache store can reference the whole middleware stack and freeze
       # other mounted engines before their own hooks run. Warm every engine's
@@ -428,6 +444,7 @@ module Livechat
           model.define_singleton_method(method_name, Ractor.shareable_proc { mapping })
         end
         model.define_attribute_methods
+        prepare_relation_methods(model) if model.name&.start_with?('Livechat::')
         if model.respond_to?(:attachment_reflections)
           model.attachment_reflections.each_value(&:named_variants)
           Ractor.make_shareable(model.attachment_reflections)
