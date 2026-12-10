@@ -194,4 +194,42 @@ class InboxSystemTest < ApplicationSystemTestCase
     assert_no_selector '.chips .chip'
     assert_equal 1, @conversation.messages.from_agent.sole.files.count
   end
+
+  test 'a visitor message that lands just before a reply is not skipped' do
+    visit "/livechat/#{@conversation.id}"
+    assert_selector '.msg.visitor', count: 1
+    fill_in 'Write your reply…', with: 'Here is the answer'
+    @conversation.post_visitor_message!('Sorry, one more detail') # before the next poll
+    find('.reply textarea').send_keys(%i[control enter])
+
+    assert_selector '.msg.agent', text: 'Here is the answer'
+    assert_selector '.msg.visitor', text: 'Sorry, one more detail'
+    assert_equal ['Can you help with my account?', 'Sorry, one more detail', 'Here is the answer'],
+                 all('.thread .msg').map(&:text)
+  end
+
+  test 'a link to a thread that is gone shows the list' do
+    visit '/livechat?conversation_id=999999'
+
+    assert_selector '.empty-state'
+    assert_no_selector '.dashboard-shell.has-selected'
+    assert_no_current_path(/conversation_id/)
+    assert_selector '.record-name', text: 'Grace'
+  end
+
+  test 'a stale CSRF token reloads the page once, and the next try works' do
+    visit "/livechat/#{@conversation.id}"
+    assert_selector '.status-switch .status-open.current'
+    page.execute_script('window.sameDocument = true')
+    page.driver.browser.manage.delete_all_cookies # the session, and with it the token, is gone
+
+    within('.status-switch') { click_button 'Resolved' }
+    assert_no_selector '.status-switch button[disabled]'
+    assert_nil page.evaluate_script('window.sameDocument'), 'the page did not reload'
+    assert @conversation.reload.open?
+
+    within('.status-switch') { click_button 'Resolved' }
+    assert_selector '.status-switch .status-resolved.current'
+    assert @conversation.reload.resolved?
+  end
 end

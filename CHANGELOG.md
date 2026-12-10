@@ -18,6 +18,9 @@
     and Forward walk through them.
   - The list refreshes in place instead of reloading the page.
   - A rejected reply keeps its draft and shows why above the box.
+  - When the session or its CSRF token has expired, the page reloads once
+    (never in a loop) instead of failing quietly. A link to a thread that no
+    longer exists shows the list.
 - The inbox now needs JavaScript. The no-JS fallbacks (the plain Search
   button and file field, and replying or resolving by form post) are gone.
 - Removed: the form and poll endpoints the old pages used, all private:
