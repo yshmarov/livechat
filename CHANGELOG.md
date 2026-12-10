@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.11.0 - unreleased
+## 1.11.0 - 2026-12-10
 
 - `config.tenant` gives each tenant a private desk from one mount. It
   receives the request and returns an opaque key (a GlobalID is the
