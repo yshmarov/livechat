@@ -75,4 +75,23 @@ class WidgetSystemTest < ApplicationSystemTestCase
     assert_equal 'rgba(0, 0, 0, 0)', styled.evaluate_script('getComputedStyle(this).backgroundColor')
     assert_equal 'rgb(220, 38, 38)', plain.evaluate_script('getComputedStyle(this).backgroundColor')
   end
+
+  test 'a bot that fills the hidden field sees its message sent, and nothing is stored' do
+    Livechat.config.attach_files = false
+
+    visit '/sample'
+    find('#lvc-launcher').click
+    within '#lvc-panel' do
+      trap = find('#lvc-form input[name=website]', visible: :all)
+      assert_equal '-1', trap['tabindex']
+      assert_equal 'true', trap.find(:xpath, '..', visible: :all)['aria-hidden']
+      trap.execute_script("this.value = 'http://spam.example'")
+
+      fill_in 'Write a message…', with: 'Buy cheap pills'
+      click_button 'Send'
+      assert_field 'Write a message…', with: ''
+    end
+
+    assert_equal 0, Livechat::Conversation.count
+  end
 end

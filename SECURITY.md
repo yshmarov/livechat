@@ -27,8 +27,14 @@ conversation resolved from their signed-in id or opaque guest cookie. The chat
 page (`<mount_path>/chat`) is a public page under the same gate and the same
 rule: its URL names no conversation, so possessing the link grants nothing.
 Every
-authorized agent can read and answer every conversation in the mounted inbox.
-Livechat 1.x does not provide tenant-isolated agent inboxes.
+authorized agent can read and answer every conversation in their desk: the
+mounted inbox, or with `config.tenant` set, their tenant's. Choosing the desk is
+not authorization; `authorize_agent` must check the agent belongs to it.
+
+Guest messages and email addresses are limited per IP by `rate_limit`, and a
+guest request that fills the widget's hidden honeypot field is answered as
+accepted and discarded. Neither is a captcha: a client that posts to the
+endpoints directly, without the field, is stopped only by the rate limit.
 
 Conversations can store a visitor token, host user id and label, email, status,
 query-free HTTP(S) page URL, locale, message preview, activity timestamps, and
