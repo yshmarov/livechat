@@ -151,6 +151,34 @@ This is for service messages to one person, not campaigns. It sends email to
 people who never wrote, so return nil from `find_visitor` for anyone your team
 must not contact, and keep marketing out of it.
 
+### The inbox as JSON
+
+Everything the inbox shows and does is also a JSON API under the mount path,
+for a client that renders the inbox itself. It is experimental in 1.13: its
+shapes may still change in a minor release, until the gem's own inbox runs on it. It has the same `authorize_agent`
+gate, the same tenant scoping and the same queries as the HTML pages. Writes
+need the page's CSRF token in an `X-CSRF-Token` header. A failed write is a 422
+with `{ "errors": [...] }`, and an unknown or another tenant's thread is a 404.
+
+| Request | Returns |
+| --- | --- |
+| `GET inbox/conversations?status=&q=&site=&offset=` | One page of the list: `conversations`, `counts` per status, `sites`, `more`, `per_page`, `token`, `cable` |
+| `GET inbox/token` | `{ token }`, which changes whenever the list would |
+| `GET inbox/conversations/:id` | `conversation`, `messages`, `typing`, `cable`. Marks the visitor's messages read |
+| `GET inbox/conversations/:id/messages?after=<id>` | Newer `messages`, `status` and `typing`, for polling |
+| `POST inbox/conversations/:id/messages` | `body` and/or `files[]`. 201 with the `message`, emailed like an inbox reply |
+| `POST inbox/conversations/:id/resolve`, `.../reopen` | The `conversation`. Repeating one does nothing |
+| `POST inbox/conversations/:id/typing` | 204 |
+| `GET inbox/visitors/:visitor_id` | The `visitor` (`id`, `label`, `email`) and their `conversation_id`, if any. Needs `find_visitor` |
+| `POST inbox/conversations` | `visitor_id`, `body` and/or `files[]`: an agent writes first. 201 with the `conversation` and `message` |
+
+A conversation is `id`, `status`, `name`, `email`, `site`, `locale`,
+`preview`, `last_activity_at` (ISO 8601), `unread` and `agents`. A message is
+`id`, `author` (`visitor`, `agent` or `system`), `name`, `body`,
+`attachments`, `created_at` (ISO 8601) and `at` (a formatted time). A system
+message carries `event` and `agent` in place of a body, plus a translated `text`.
+`cable` is null unless `config.action_cable` is on.
+
 ## Configure
 
 Everything is optional — a fresh install works with zero config. In

@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.13.0 - unreleased
+
+- The inbox is also a JSON API under `<mount_path>/inbox/`: the list (with
+  counts, unread badges, sites and paging), a thread, polling for new
+  messages, reply, resolve, reopen, typing, and writing first to a visitor.
+  It has the same `authorize_agent` gate, tenant scoping and queries as the HTML
+  inbox, which now shares them. Writes take the CSRF token as an
+  `X-CSRF-Token` header. Failures are JSON: 422 with `errors`, and 404 for a
+  thread outside the request's tenant. It is the contract a client-rendered
+  inbox, and a port of the server to another framework, can build on. It is
+  experimental until the gem's own inbox uses it, so its shapes may still
+  change in a minor release. The HTML inbox is unchanged.
+- Inbox message JSON gains `created_at` (ISO 8601), and system messages gain
+  `event` and `agent`. Existing keys are unchanged.
+
 ## 1.12.0 - 2026-12-11
 
 - The widget's message and email forms carry a honeypot: a field hidden from

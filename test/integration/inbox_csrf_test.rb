@@ -40,4 +40,32 @@ class InboxCsrfTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
     assert @conversation.reload.resolved?
   end
+
+  test 'the JSON API rejects writes without a token and accepts the session token as a header' do
+    post "/livechat/inbox/conversations/#{@conversation.id}/resolve", as: :json
+    assert_response :unprocessable_entity
+    assert @conversation.reload.open?
+
+    # The session-wide token, as a client-rendered inbox reads it from the page
+    # and sends it on every write. Per-form tokens stay on throughout.
+    get '/livechat'
+    token = css_select('meta[name=csrf-token]').first['content']
+
+    post "/livechat/inbox/conversations/#{@conversation.id}/messages",
+         params: { body: 'A verified reply' }, headers: { 'X-CSRF-Token' => token }
+    assert_response :created
+    post "/livechat/inbox/conversations/#{@conversation.id}/resolve", headers: { 'X-CSRF-Token' => token }
+    assert_response :ok
+    assert @conversation.reload.resolved?
+  end
+
+  test 'an allowlisted embed origin does not exempt the inbox API from CSRF' do
+    Livechat.config.allowed_embed_origins = ['https://marketing.example']
+
+    post "/livechat/inbox/conversations/#{@conversation.id}/messages",
+         params: { body: 'From the marketing site' }, headers: { 'Origin' => 'https://marketing.example' }
+
+    assert_response :unprocessable_entity
+    assert_equal 1, @conversation.messages.count
+  end
 end

@@ -63,6 +63,16 @@ module Livechat
       nil
     end
 
+    # Which site this thread came from, for an app that embeds the widget on
+    # sites of its own: the host of the page the visitor last wrote from. nil
+    # when that is the inbox's own host (inbox_url), so an app with one surface
+    # shows nothing new. The host only, never the path: the full URL was
+    # dropped from the inbox as noise.
+    def site_label(inbox_url)
+      site = self.class.site_of(page_url)
+      site unless site.nil? || site == self.class.site_of(inbox_url)
+    end
+
     # Host-controlled retention. Only resolved threads whose last activity is
     # older than the supplied cutoff are removed; open conversations are never
     # deleted automatically. Destroying (rather than delete_all) lets Rails run

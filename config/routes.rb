@@ -27,6 +27,23 @@ Livechat::Engine.routes.draw do
   # loads it their own conversation. Above the catch-all for the same reason.
   get 'chat', to: 'chat#show', as: :chat
 
+  # The inbox as a JSON API (InboxController): what the HTML inbox below shows
+  # and does, for a client that renders it itself. Fixed-name and declared
+  # above the catch-all, so `inbox` never reads as a conversation id.
+  scope :inbox, as: :inbox do
+    get 'token', to: 'inbox#token'
+    get 'visitors/:visitor_id', to: 'inbox#visitor', as: :visitor
+    resources :conversations, controller: 'inbox', only: %i[index show create] do
+      member do
+        get :messages
+        post :messages, action: :reply
+        post :typing
+        post :resolve
+        post :reopen
+      end
+    end
+  end
+
   # The inbox. Flat, human URLs: the mount path IS the conversation list.
   # No `id: /\d+/` constraint: it made these routes bigint-only, which forced the
   # tables to be bigint too, and a uuid-keyed host could then never attach a file

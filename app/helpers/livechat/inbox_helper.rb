@@ -15,14 +15,9 @@ module Livechat
       tag.span(initials, class: "avatar color-#{color}", title: label)
     end
 
-    # Which site a conversation came from, for an app that embeds the widget
-    # on sites of its own: the host of the page the visitor last wrote from.
-    # nil when that is the host the inbox itself is served on, so an app with
-    # one surface shows nothing new. The host only, never the path: the full
-    # URL was dropped from the inbox as noise.
+    # Which site a conversation came from; see Conversation#site_label.
     def livechat_site_label(conversation)
-      site = Conversation.site_of(conversation.page_url)
-      site unless site.nil? || site == Conversation.site_of(request.url)
+      conversation.site_label(request.url)
     end
 
     # A message's attachments, rendered like the widget: images inline as
