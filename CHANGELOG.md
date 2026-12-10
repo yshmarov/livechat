@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.12.0 - unreleased
+
+- The widget's message and email forms carry a honeypot: a field hidden from
+  people and screen readers (off-screen, `aria-hidden`, out of the tab order).
+  A guest request that fills it gets the usual success response and is
+  dropped: no conversation, no cookie, no hook, no email. Signed-in visitors
+  are not checked.
+- Costs: nothing for visitors, and no new dependency. It stops bots that fill
+  every form field, not one that posts to the endpoints directly; the rate
+  limit is still the only defence against that. A form filler that writes
+  into a hidden `website` field would lose a guest's message without an
+  error; the field sets `autocomplete="off"` to make that less likely, and
+  each dropped request is logged at info level.
+
 ## 1.11.0 - 2026-12-10
 
 - `config.tenant` gives each tenant a private desk from one mount. It

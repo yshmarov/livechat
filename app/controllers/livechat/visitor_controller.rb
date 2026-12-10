@@ -13,6 +13,11 @@ module Livechat
                  only: %i[create email],
                  with: -> { render_rate_limited })
     end
+    before_action :discard_honeypot, only: %i[create email]
+
+    # The name of a field the widget hides from people and screen readers. Only
+    # a bot that fills every field it finds sends it with a value.
+    HONEYPOT = :website
 
     # GET widget/conversation(?after=<id>) — the widget's single source of
     # truth: thread status, unread count for the launcher badge, and messages
@@ -80,6 +85,21 @@ module Livechat
     end
 
     private
+
+    # A guest request with the hidden field filled is answered as if it were
+    # accepted, so the bot has no reason to retry, and nothing is stored, no
+    # cookie set, no hook run and no email sent. Signed-in visitors are never
+    # checked: an account is already a better signal than a field.
+    def discard_honeypot
+      return if current_visitor_id || params[HONEYPOT].blank?
+
+      Rails.logger.info("[livechat] discarded a #{action_name} request that filled the honeypot")
+      return head :no_content if action_name == 'email'
+
+      render json: { message: { id: nil, author: 'visitor', label: nil, body: params[:body].to_s.strip,
+                                event: nil, attachments: [], at: Time.current.iso8601 } },
+             status: :created
+    end
 
     def find_conversation
       tenant_conversations.for_visitor(visitor_id: current_visitor_id, visitor_token: visitor_token)

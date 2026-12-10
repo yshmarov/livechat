@@ -741,6 +741,13 @@ shared inbox, or with `config.tenant` set, their tenant's. Visitors can read
 only the conversation resolved from their signed-in id or guest cookie, within
 their tenant.
 
+Guests can write without an account, so the widget's forms carry a field no
+person sees or hears. A guest message or email that fills it gets the usual
+success response and is dropped: nothing is stored, no cookie is set, no hook
+runs and no email is sent. It stops bots that fill every field they find, not
+one that posts to the endpoint directly; that is what `rate_limit` is for.
+Signed-in visitors are not checked.
+
 No record is deleted automatically. Delete one conversation (including its
 messages), all conversations for a user, or resolved history past a host-chosen
 cutoff explicitly:
