@@ -860,7 +860,7 @@ buffered, and Rails 9 is excluded until a compatible release is tested.
 ## What it doesn't do
 
 No AI bots, no canned responses, no omnichannel (WhatsApp, Messenger…), no
-visitor tracking, no "powered by" badge. If you need a support platform,
+visitor tracking, no mobile agent app, no "powered by" badge. If you need a support platform,
 [Chatwoot](https://github.com/chatwoot/chatwoot) is excellent. If you need your
 users to be able to reach you from inside your Rails app — this is a gem's
 worth of exactly that.
