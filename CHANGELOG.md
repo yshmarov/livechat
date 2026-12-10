@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.12.0 - unreleased
+## 1.12.0 - 2026-12-11
 
 - The widget's message and email forms carry a honeypot: a field hidden from
   people and screen readers (off-screen, `aria-hidden`, out of the tab order).
