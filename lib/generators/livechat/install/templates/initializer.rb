@@ -38,6 +38,20 @@ Livechat.configure do |config|
   #   Session.find_signed(token)&.user if token
   # end
 
+  # Multi-tenancy (optional): a private desk per tenant — its own visitors,
+  # its own inbox, its own notifications. Return an opaque key per request
+  # (nil = one shared desk, the default). A GlobalID is the recommended key
+  # and matches the `has_livechat` model macro. The same resolver runs for
+  # visitors and agents: a visitor's thread and an agent's inbox are both
+  # the request's tenant, so authorize_agent should check the agent belongs
+  # to it.
+  # config.tenant = ->(request) { Current.organization&.to_gid&.to_s }
+  #
+  # Then, optionally, `organization.livechat_conversations`:
+  #   class Organization < ApplicationRecord
+  #     has_livechat
+  #   end
+
   # Let agents write first to a signed-in user who never wrote. Receives the
   # id current_user's object returns, as a String; return that user or nil.
   # Link from your admin with Livechat.new_conversation_path(user).
@@ -76,6 +90,8 @@ Livechat.configure do |config|
   # config.mailer_from = "chat@example.com"
   # config.agent_emails = ["support@example.com"]
   # config.agent_emails = -> { User.where(admin: true).pluck(:email) }
+  # Per tenant, take the conversation:
+  # config.agent_emails = ->(conversation) { GlobalID::Locator.locate(conversation.tenant)&.admin_emails }
 
   # Send the visitor's reply email as HTML too, inside one of your layouts.
   # Plain text only by default; the team's email stays plain text.

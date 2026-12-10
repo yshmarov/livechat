@@ -158,7 +158,7 @@ module Livechat
       return unless Livechat.action_cable_enabled?
 
       RactorSupport.broadcast("livechat:conversation:#{conversation_id}", { nudge: id })
-      RactorSupport.broadcast('livechat:inbox', { nudge: id })
+      RactorSupport.broadcast(Livechat.inbox_stream(conversation.try(:tenant)), { nudge: id })
     rescue StandardError => e
       Rails.logger.error("[livechat] cable broadcast failed: #{e.class}: #{e.message}")
     end

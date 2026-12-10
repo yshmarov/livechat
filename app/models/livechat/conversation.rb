@@ -19,6 +19,26 @@ module Livechat
 
     scope :recent_first, -> { order(last_activity_at: :desc, id: :desc) }
 
+    # Multi-tenancy: every thread belongs to an opaque tenant key (nil = the
+    # single global desk). A string like visitor_id, no foreign key into the
+    # host's tables. See Livechat.config.tenant. The class methods below
+    # (for_visitor, for_visitor_or_start!, claim!) honor it when called on
+    # this scope: they look up and create inside it.
+    #
+    # A blank key finds nothing, never the threads without a tenant. A key
+    # needs the column, and its absence is an error rather than an unscoped query.
+    scope :for_tenant, lambda { |tenant|
+      if tenant.present?
+        unless column_names.include?('tenant')
+          raise ArgumentError, 'config.tenant is set, but livechat_conversations has no tenant column. ' \
+                               'Run bin/rails generate livechat:tenant && bin/rails db:migrate.'
+        end
+        where(tenant: tenant.to_s)
+      else
+        none
+      end
+    }
+
     # Threads whose visitor last wrote from a page on this site (as site_of
     # names it). Plain LIKE on page_url over each scheme with and without
     # "www.", so it runs alike on SQLite, PostgreSQL and MySQL; page_url is

@@ -46,6 +46,17 @@ module Livechat
     # across devices; guests are tracked with a cookie.
     attr_accessor :current_user
 
+    # Resolve the current tenant (optional, for multi-tenant apps). Return an
+    # opaque key — a GlobalID, an id, a subdomain, a slug — or nil. Receives
+    # the request, like current_user. nil (the default) is one shared desk:
+    # today's behavior. With a resolver, a request it returns nothing for is
+    # turned away; return a constant such as "global" for a shared desk.
+    # A conversation is stamped with the tenant it starts
+    # in; visitors find their thread, and agents see the inbox, only within
+    # the request's tenant. The recommended key is a GlobalID
+    # (`record.to_gid.to_s`), which matches the `has_livechat` concern.
+    attr_accessor :tenant
+
     # Look up a visitor by the id current_user's object returns, so an agent
     # can write to someone who never wrote first. Receives the id as a String;
     # return the same kind of object current_user does, or nil. nil (the
@@ -105,6 +116,9 @@ module Livechat
 
     # Email addresses to notify when a visitor writes and nobody has read it —
     # an array, or a callable returning one. nil disables the built-in email.
+    # A callable taking one argument receives the conversation, so a
+    # multi-tenant app can email that tenant's team:
+    # ->(conversation) { Organization.find_by_gid(conversation.tenant)&.admin_emails }
     attr_accessor :agent_emails
 
     # From-address for the built-in notification emails. Required for any
@@ -186,6 +200,7 @@ module Livechat
       @agent_layout = DEFAULT_AGENT_LAYOUT
       @base_controller_class = 'ActionController::Base'
       @current_user = ->(_request) {}
+      @tenant = nil
       @find_visitor = nil
       @visitor_label = ->(user) { user.try(:name).presence || user.try(:email).presence || user.to_s }
       @agent_label = ->(user) { user.try(:name).presence || user.try(:email).presence || user.to_s }
@@ -220,9 +235,13 @@ module Livechat
     # The engine's own chat page, whatever chat_path says.
     def engine_chat_path = "#{mount_path.chomp('/')}/chat"
 
-    def agent_email_list
+    def agent_email_list(conversation = nil)
       list = agent_emails
-      list = list.call if list.respond_to?(:call)
+      if list.respond_to?(:call)
+        # Proc#call is variadic and always reports -1, so ask a proc itself.
+        arity = list.respond_to?(:arity) ? list.arity : list.method(:call).arity
+        list = arity.zero? ? list.call : list.call(conversation)
+      end
       Array(list).compact_blank
     end
 

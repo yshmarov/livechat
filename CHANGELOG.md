@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.11.0 - unreleased
+
+- `config.tenant` gives each tenant a private desk from one mount. It
+  receives the request and returns an opaque key (a GlobalID is the
+  convention); conversations are stamped with it, and visitors, the inbox, its
+  poll, its Action Cable stream and attachment downloads stay within the
+  request's tenant. nil, the default, is the single shared desk as before.
+  `has_livechat` gives a host model its conversations; `agent_emails` may take
+  the conversation to email that tenant's team. `bin/rails generate
+  livechat:tenant` adds the column to an existing install.
+- With a resolver set, a request it returns nothing for fails closed: no
+  widget, and 403 from the widget's endpoints, the inbox and attachments,
+  never the threads without a tenant. `has_livechat` and `Livechat.for` find
+  nothing for an unsaved record or a blank key. `agent_emails` also takes
+  objects defining `#call`, with or without the conversation. The
+  `livechat:tenant` migration is idempotent, and concurrent on PostgreSQL.
+- Costs: one nullable column and index, needed only once `config.tenant` is
+  set; without it the engine skips the column, and setting a tenant without
+  migrating raises rather than serving an unscoped inbox. The resolver runs
+  on every widget and inbox request. Picking the desk is not
+  authorization: a host that sets `tenant` must also make `authorize_agent`
+  check that the agent belongs to it. Threads from before the upgrade have no
+  tenant and appear in no tenant's inbox until the host moves them:
+  `Livechat::Conversation.where(tenant: nil).update_all(tenant: "global")`.
+
 ## 1.10.0 - 2026-12-07
 
 - `Livechat::Conversation#reply_by!(agent, body:)` sends a reply the way the

@@ -27,6 +27,20 @@ module Livechat
       current_visitor.respond_to?(:id) ? current_visitor.id.to_s : nil
     end
 
+    # The tenant this request belongs to (nil = the single shared desk).
+    def livechat_tenant
+      return @livechat_tenant if defined?(@livechat_tenant)
+
+      @livechat_tenant = Livechat.tenant(request)
+    end
+
+    # Every conversation lookup and create starts here, on both sides of the
+    # chat, so a request only ever reaches its own tenant's threads — a
+    # cross-tenant id 404s, and a visitor's thread is theirs per tenant.
+    def tenant_conversations
+      Livechat.tenancy? ? Conversation.for_tenant(livechat_tenant) : Conversation.all
+    end
+
     def require_enabled
       head :forbidden unless Livechat.enabled?(request)
     end
@@ -99,7 +113,7 @@ module Livechat
     def claim_guest_conversations
       return unless current_visitor_id && visitor_token
 
-      Conversation.claim!(
+      tenant_conversations.claim!(
         visitor_token: visitor_token,
         visitor_id: current_visitor_id,
         visitor_label: Livechat.config.visitor_label.call(current_visitor).presence

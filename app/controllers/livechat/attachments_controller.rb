@@ -29,7 +29,9 @@ module Livechat
                                         record_type: Livechat::Message.name)
     end
 
+    # Agents and visitors alike reach only their own tenant's files.
     def authorized_for?(conversation)
+      return false if Livechat.tenancy? && conversation.try(:tenant) != livechat_tenant
       return true if Livechat.agent?(request)
       return false unless Livechat.enabled?(request)
 

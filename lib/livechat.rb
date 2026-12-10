@@ -7,6 +7,7 @@ require 'livechat/widget'
 require 'livechat/widget_helper'
 require 'livechat/attachment_policy'
 require 'livechat/notifications'
+require 'livechat/has_livechat'
 require 'livechat/seeds'
 require 'livechat/engine'
 
@@ -28,7 +29,7 @@ module Livechat
     # Can this request see the widget and write messages? Checked on the
     # server for every widget endpoint and by the helper before rendering.
     def enabled?(request)
-      !!config.enabled.call(request)
+      !!config.enabled.call(request) && tenant_resolved?(request)
     end
 
     # The engine's public surface: the widget script, the embed bootstrap, the
@@ -114,7 +115,43 @@ module Livechat
     end
 
     def agent?(request)
-      !!config.authorize_agent.call(request)
+      !!config.authorize_agent.call(request) && tenant_resolved?(request)
+    end
+
+    # The tenant key for this request, or nil for the single shared desk.
+    # Normalized to a string so `where(tenant:)` matches whether the resolver
+    # returns a GlobalID, an integer id or a slug; blank becomes nil.
+    def tenant(request)
+      return unless tenancy?
+
+      config.tenant.call(request).presence&.to_s
+    end
+
+    # Tenancy is on only when config.tenant is a resolver; nil is the default.
+    def tenancy?
+      config.tenant.respond_to?(:call)
+    end
+
+    # With tenancy on, a request the resolver can't place is turned away
+    # rather than shown the threads that have no tenant.
+    def tenant_resolved?(request)
+      !tenancy? || tenant(request).present?
+    end
+
+    # The conversations belonging to a host record, keyed by its GlobalID —
+    # the documented tenant convention. The `has_livechat` concern is built
+    # on this.
+    def for(record)
+      return Conversation.none if record.respond_to?(:persisted?) && !record.persisted?
+
+      Conversation.for_tenant(record.respond_to?(:to_gid) ? record.to_gid.to_s : record.to_s)
+    end
+
+    # The Action Cable stream that nudges the inbox. One per tenant, so an
+    # agent never hears about another tenant's messages; the shared desk keeps
+    # the name it always had.
+    def inbox_stream(tenant)
+      tenant.present? ? "livechat:inbox:#{tenant}" : 'livechat:inbox'
     end
 
     # File attachments are on only when the host has Active Storage AND hasn't

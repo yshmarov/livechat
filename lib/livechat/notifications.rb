@@ -10,7 +10,7 @@ module Livechat
       def visitor_message(message)
         run_hook { Livechat.config.on_visitor_message.call(message) }
         return unless Livechat.config.emails_enabled?
-        return unless Livechat.config.agent_email_list.any?
+        return unless Livechat.config.agent_email_list(message.conversation).any?
         return unless first_unread?(message, message.conversation.messages.from_visitor)
 
         Mailer.new_visitor_message(message).deliver_later

@@ -107,9 +107,9 @@ Leave it off unless the app already has Action Cable working. Polling is not a d
 
 `config.attach_files` is on by default but **silently inert without Active Storage** in the host app (`rails active_storage:install`) — the widget keeps working, just without a paperclip. Caps: `max_attachments` (5), `max_attachment_size` (10 MB), `allowed_attachment_types` (nil = any). Files are served through the engine at `/livechat/attachments/:id`, gated per request — never a public blob URL. Do not build your own blob links.
 
-Every authorized agent can read every conversation; visitor reads are scoped to
-the signed-in id or guest cookie. There is no tenant-isolated agent inbox in
-1.x. No retention job runs automatically. Hosts should schedule their own
+Every authorized agent can read every conversation in their desk; visitor reads
+are scoped to the signed-in id or guest cookie. For a private desk per tenant,
+set `config.tenant` (below). No retention job runs automatically. Hosts should schedule their own
 cutoff and use the destroy lifecycle so messages and attachments follow it:
 
 ```ruby
@@ -147,6 +147,16 @@ Add `?locale=de` for a translated page. Two requirements, and both are load-bear
 
 **Local development.** `hugo server` and `astro dev` cannot proxy, so `embed.js` is a 404 there. Run a small proxy (or the edge function under Node, which needs `duplex: "half"` to stream bodies) in front of the dev server, and allowlist its `localhost` origin in development.
 
+### A desk per tenant
+
+`config.tenant` is `nil` by default: one shared desk, as in 1.10. With a resolver set:
+
+- Run `bin/rails generate livechat:tenant && bin/rails db:migrate` on an install from before 1.11.
+- A blank key is turned away (403). Return a constant such as `"global"` for a shared desk.
+- Backfill old threads: `Livechat::Conversation.where(tenant: nil).update_all(tenant: "global")`.
+- Host code goes through `Livechat.for(record)` or `for_tenant(key)`; `find_visitor` must return nil outside the tenant; email links carry no tenant.
+- `Current.organization` set in a controller isn't set on `/livechat/*`. For tenants in the URL path, use the README's "Tenants in the URL path" recipe.
+
 ### Do not
 
 - **Do not copy the widget JavaScript into `app/javascript`, or add a `<script>` tag for it.** `livechat_tag` renders what is needed (on a page Rails does not render, use `embed.js` above — still not a copy), and the engine serves the code with a content fingerprint. There is no build step and nothing for esbuild/importmap/Tailwind to know about.
@@ -173,7 +183,8 @@ Everything is optional; a fresh install works with zero config. Full list with c
 | `show_launcher` | `true` | `false` = open only from your own elements. Also takes a callable |
 | `allowed_embed_origins` | `[]` | Origins that may embed the widget on a page this app does not render |
 | `mailer_from` | `nil` | **Required for any email at all** |
-| `agent_emails` | `nil` | Array or callable |
+| `agent_emails` | `nil` | Array or callable; a one-argument callable receives the conversation |
+| `tenant` | `nil` | Receives the request, returns an opaque tenant key. Scopes threads, inbox, poll, cable and attachments; a blank key gets 403. `authorize_agent` must still check the agent belongs to that tenant |
 | `mailer_layout` | `nil` | A host layout; the visitor's reply email gains an HTML part inside it. The team's stays plain text |
 | `attach_files` | `true` | Needs Active Storage; inert without it |
 | `storage_service` | app default | A `storage.yml` key for a dedicated bucket |

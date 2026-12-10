@@ -3,7 +3,7 @@
 module Livechat
   class MessagesController < DashboardController
     def create
-      conversation = Conversation.find(params[:conversation_id])
+      conversation = tenant_conversations.find(params[:conversation_id])
       message = conversation.reply_by!(current_visitor, body: params[:body].to_s.strip, files: params[:files])
 
       redirect_back fallback_location: conversation_path(conversation, anchor: "message-#{message.id}")

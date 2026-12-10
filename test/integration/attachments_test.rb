@@ -163,6 +163,37 @@ class AttachmentsTest < ActionDispatch::IntegrationTest
     assert_equal 200, agent.response.status
   end
 
+  test "an agent cannot download another tenant's attachment" do
+    Livechat.config.tenant = ->(request) { request.host.split('.').first }
+    host! 'a.example.com'
+    post '/livechat/widget/messages', params: { body: 'for A', files: [png] }
+    url = response.parsed_body['message']['attachments'].first['url']
+
+    Livechat.config.authorize_agent = ->(_request) { true }
+    agent = open_session
+    agent.host! 'b.example.com'
+    agent.get url
+    assert_equal 403, agent.response.status
+
+    agent.host! 'a.example.com'
+    agent.get url
+    assert_equal 200, agent.response.status
+  end
+
+  test 'with tenancy on, a request with no tenant cannot download anything' do
+    Livechat.config.tenant = ->(request) { request.host.split('.').first }
+    host! 'a.example.com'
+    post '/livechat/widget/messages', params: { body: 'for A', files: [png] }
+    url = response.parsed_body['message']['attachments'].first['url']
+
+    Livechat.config.tenant = ->(_request) {}
+    get url
+    assert_equal 403, response.status, 'the owning visitor'
+    Livechat.config.authorize_agent = ->(_request) { true }
+    get url
+    assert_equal 403, response.status, 'an agent'
+  end
+
   test 'a missing attachment id is a 404' do
     post '/livechat/widget/messages', params: { body: 'hi', files: [png] }
     get '/livechat/attachments/999999'

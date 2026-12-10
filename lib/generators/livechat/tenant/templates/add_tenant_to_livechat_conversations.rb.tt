@@ -1,0 +1,21 @@
+# frozen_string_literal: true
+
+class AddTenantToLivechatConversations < ActiveRecord::Migration<%= migration_version %>
+<% if postgresql? -%>
+  disable_ddl_transaction!
+
+<% end -%>
+  def up
+    add_column :livechat_conversations, :tenant, :string unless column_exists?(:livechat_conversations, :tenant)
+    return if index_exists?(:livechat_conversations, %i[tenant status])
+
+    add_index :livechat_conversations, %i[tenant status]<%= ', algorithm: :concurrently' if postgresql? %>
+  end
+
+  def down
+    if index_exists?(:livechat_conversations, %i[tenant status])
+      remove_index :livechat_conversations, %i[tenant status]<%= ', algorithm: :concurrently' if postgresql? %>
+    end
+    remove_column :livechat_conversations, :tenant if column_exists?(:livechat_conversations, :tenant)
+  end
+end

@@ -12,6 +12,7 @@ class CreateLivechatTables < ActiveRecord::Migration<%= migration_version %>
       t.datetime :last_activity_at
       t.string :page_url
       t.string :locale
+      t.string :tenant # opaque per-tenant key; nil = the single shared desk
 
       t.timestamps
     end
@@ -19,6 +20,7 @@ class CreateLivechatTables < ActiveRecord::Migration<%= migration_version %>
     add_index :livechat_conversations, :visitor_id
     add_index :livechat_conversations, :status
     add_index :livechat_conversations, :last_activity_at
+    add_index :livechat_conversations, %i[tenant status]
 
     create_table :livechat_messages<%= primary_key_type_option %> do |t|
       # index: false — the (conversation_id, id) index below already covers
