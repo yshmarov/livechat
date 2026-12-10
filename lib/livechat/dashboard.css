@@ -74,6 +74,9 @@
      become the flex/grid child that the content should be. */
   display: contents;
 
+  /* dashboard.js draws the page into this; like the wrapper, it must not
+     become a layout box of its own. */
+  & .lvc-inbox { display: contents; }
   & * { box-sizing: border-box; }
   & a { color: var(--lvc-accent); text-decoration: none; }
   & a:hover { text-decoration: underline; }

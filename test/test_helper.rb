@@ -83,6 +83,11 @@ module ActiveSupport
       Struct.new(:id, :name, :email).new(id, name, email)
     end
 
+    # The config block an inbox page hands dashboard.js.
+    def inbox_config
+      ::JSON.parse(css_select('script[data-livechat-inbox]').sole.text)
+    end
+
     def start_conversation(token: 'guest-token', **attrs)
       Livechat::Conversation.create!(visitor_token: token, **attrs)
     end

@@ -69,7 +69,7 @@ class BackboneTest < ActionDispatch::IntegrationTest
                    "#{controller} must not inherit the host's base controller"
     end
 
-    [Livechat::ConversationsController, Livechat::MessagesController].each do |controller|
+    [Livechat::ConversationsController, Livechat::InboxController].each do |controller|
       assert_equal Livechat::DashboardController, controller.superclass
     end
   end

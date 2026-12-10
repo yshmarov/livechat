@@ -114,8 +114,10 @@ fallback.
 Open and resolved filters, unread badges, search (visitor name, email, and
 everything anyone wrote), and a two-column desktop layout with the chat list on
 the left and the selected thread on the right. Reply with Cmd/Ctrl+Enter,
-resolve, reopen. The inbox keeps itself fresh while you watch — and never
-reloads over a half-written reply or search. A thread that came from a site
+resolve, reopen. The inbox keeps itself fresh while you watch, in place, so a
+half-written reply or search is never lost. It is drawn in the browser by the
+engine's own script from [its JSON API](#the-inbox-as-json), so it needs
+JavaScript; the visitor's widget always has. A thread that came from a site
 other than the inbox's own host carries that site's name, and the list narrows
 to one site at a time, for an app that
 [embeds the widget on several sites](#several-sites).
@@ -153,11 +155,11 @@ must not contact, and keep marketing out of it.
 
 ### The inbox as JSON
 
-Everything the inbox shows and does is also a JSON API under the mount path,
-for a client that renders the inbox itself. It is experimental in 1.13: its
-shapes may still change in a minor release, until the gem's own inbox runs on it. It has the same `authorize_agent`
-gate, the same tenant scoping and the same queries as the HTML pages. Writes
-need the page's CSRF token in an `X-CSRF-Token` header. A failed write is a 422
+Everything the inbox shows and does is a JSON API under the mount path. The
+gem's own inbox pages are drawn from it, and another client (or a port of the
+server to another framework) can build on the same contract. It is gated by
+`authorize_agent` and scoped to the request's tenant. Writes need the page's
+CSRF token in an `X-CSRF-Token` header. A failed write is a 422
 with `{ "errors": [...] }`, and an unknown or another tenant's thread is a 404.
 
 | Request | Returns |
@@ -921,6 +923,10 @@ stable under semantic versioning:
   `data-livechat-open`, and `data-livechat-message`.
 - The chat page under the mount path (`chat`), including its `locale`
   parameter, and the agent's `new` page with its `visitor_id` parameter.
+- The inbox's page URLs: the list at the mount path (with `conversation_id`
+  selecting a thread beside it) and a thread at `<mount_path>/:id`.
+- The inbox JSON API under `inbox/`, as [documented above](#the-inbox-as-json).
+  Fields may be added to its responses within 1.x, never removed or renamed.
 - The `embed.js` endpoint under the mount path, including its `locale`
   parameter. The markup it writes is private — embed the endpoint, not a copy
   of its output.

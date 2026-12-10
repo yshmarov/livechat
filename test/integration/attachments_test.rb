@@ -205,30 +205,30 @@ class AttachmentsTest < ActionDispatch::IntegrationTest
     conversation.post_visitor_message!('hello')
 
     as_agent!
-    post "/livechat/#{conversation.id}/messages", params: { body: 'here you go', files: [png] }
-    assert_redirected_to %r{/livechat/#{conversation.id}}
+    post "/livechat/inbox/conversations/#{conversation.id}/messages", params: { body: 'here you go', files: [png] }
+    assert_response :created
 
     message = conversation.messages.from_agent.last
     assert_equal 1, message.files.count
 
-    get "/livechat/#{conversation.id}"
-    assert_includes response.body, 'att-img'
+    get "/livechat/inbox/conversations/#{conversation.id}"
+    assert_equal true, response.parsed_body['messages'].last['attachments'].sole['image']
   end
 
-  test 'agents can record-style audio replies and the inbox renders a player' do
+  test 'agents can send record-style audio replies, described for a player' do
     conversation = start_conversation
     conversation.post_visitor_message!('hello')
 
     as_agent!
-    post "/livechat/#{conversation.id}/messages", params: { body: '', files: [audio] }
-    assert_redirected_to %r{/livechat/#{conversation.id}}
+    post "/livechat/inbox/conversations/#{conversation.id}/messages", params: { body: '', files: [audio] }
+    assert_response :created
 
     message = conversation.messages.from_agent.last
     assert_equal 1, message.files.count
     assert_equal true, message.attachments_json.first[:audio]
 
-    get "/livechat/#{conversation.id}"
-    assert_includes response.body, 'att-audio'
+    get "/livechat/inbox/conversations/#{conversation.id}"
+    assert_equal true, response.parsed_body['messages'].last['attachments'].sole['audio']
   end
 
   test 'the widget config advertises whether attachments are on' do

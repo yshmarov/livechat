@@ -97,7 +97,7 @@ class EmbedTest < ActionDispatch::IntegrationTest
     conversation = start_conversation
 
     with_forgery_protection do
-      post "/livechat/#{conversation.id}/resolve", headers: { 'HTTP_ORIGIN' => EMBED_ORIGIN }
+      post "/livechat/inbox/conversations/#{conversation.id}/resolve", headers: { 'HTTP_ORIGIN' => EMBED_ORIGIN }
     end
 
     assert_response 422

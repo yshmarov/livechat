@@ -1,11 +1,12 @@
 # frozen_string_literal: true
 
 module Livechat
-  # The inbox as a JSON API: everything the HTML inbox can show or do, for a
-  # client that renders the inbox itself. Same gate (config.authorize_agent),
-  # same tenant scoping and the same queries as ConversationsController, which
-  # it shares through InboxListing. JSON only: a validation error is a 422
-  # with { errors: [...] }, never a redirect with a flash.
+  # The inbox as a JSON API: every read and write the inbox makes. The pages
+  # (ConversationsController) are shells that dashboard.js fills from here,
+  # and a port of the server to another framework implements the same
+  # contract. Gated by config.authorize_agent and scoped to the request's
+  # tenant. JSON only: a validation error is a 422 with { errors: [...] },
+  # never a redirect with a flash.
   #
   # Inherits DashboardController, so a host's base_controller_class and its
   # CSRF setup apply here too. Writes need the X-CSRF-Token header.

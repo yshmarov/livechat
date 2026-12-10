@@ -1,9 +1,10 @@
 # frozen_string_literal: true
 
 module Livechat
-  # The inbox's queries, shared by the HTML inbox (ConversationsController) and
-  # its JSON API (InboxController), so both always list the same threads with
-  # the same counts, filters and change token.
+  # The inbox's queries: one page of the list with its counts, filters and
+  # change token, for the JSON API (InboxController), and the answer for a
+  # visitor nobody can write to, shared with the agent's new page
+  # (ConversationsController).
   module InboxListing
     extend ActiveSupport::Concern
 
