@@ -34,14 +34,16 @@
   --lvc-bg: #f6f7f9;
   --lvc-surface: #fff;
   --lvc-text: #1c2024;
-  --lvc-muted: #6b7280;
+  --lvc-muted: #5f6673;
   --lvc-border: #e5e7eb;
   --lvc-accent: #2563eb;
   --lvc-accent-text: #fff;
+  /* Text on a badge or any other fill of the colours below. */
+  --lvc-on-fill: #fff;
   --lvc-code: #f0f1f3;
   /* The four semantic states every gem in the family badges something with. */
-  --lvc-success: #16a34a;
-  --lvc-warning: #d97706;
+  --lvc-success: #15803d;
+  --lvc-warning: #b45309;
   --lvc-danger: #dc2626;
   --lvc-neutral: #6b7280;
 }
@@ -52,7 +54,16 @@
     --lvc-text: #e6e8ea;
     --lvc-muted: #9aa2ab;
     --lvc-border: #2a313a;
-    --lvc-accent: #3b82f6;
+    /* Dark mode flips the fills light and the text on them dark. These
+       colours are also text and links on the dark surface, and no shade
+       reaches 4.5:1 both under white text and on #1a1f26. */
+    --lvc-accent: #60a5fa;
+    --lvc-accent-text: #111418;
+    --lvc-on-fill: #111418;
+    --lvc-success: #4ade80;
+    --lvc-warning: #fbbf24;
+    --lvc-danger: #f87171;
+    --lvc-neutral: #9aa2ab;
     --lvc-code: #232a33;
   }
 }
@@ -66,6 +77,8 @@
   & * { box-sizing: border-box; }
   & a { color: var(--lvc-accent); text-decoration: none; }
   & a:hover { text-decoration: underline; }
+  /* Inside running text the link colour alone is too close to the text's. */
+  & :is(p:not(.mobile-back), li, dd, .breadcrumb) a:not(.button) { text-decoration: underline; text-underline-offset: 2px; }
   & :focus-visible { outline: 2px solid var(--lvc-accent); outline-offset: 2px; }
 
   /* Page furniture. `.container` is the reading width; an index page widens it
@@ -168,7 +181,7 @@
   & td.row-actions form { display: inline-block; }
   & td.row-actions form + form { margin-left: 6px; }
 
-  & .badge { display: inline-flex; padding: 2px 10px; border-radius: 999px; color: #fff; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  & .badge { display: inline-flex; padding: 2px 10px; border-radius: 999px; color: var(--lvc-on-fill); font-size: 12px; font-weight: 600; white-space: nowrap; }
   & .badge.locale { border: 1px solid var(--lvc-border); background: transparent; color: var(--lvc-muted); }
   & code.key { max-width: 100%; padding: 2px 7px; border-radius: 6px; background: var(--lvc-code); font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
 
@@ -316,11 +329,11 @@
   & .avatars .avatar { width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #fff; border: 2px solid var(--lvc-surface); cursor: default; }
   & .avatars .avatar + .avatar { margin-left: -8px; }
   & .avatar.color-0 { background: #2563eb; }
-  & .avatar.color-1 { background: #16a34a; }
-  & .avatar.color-2 { background: #d97706; }
+  & .avatar.color-1 { background: #15803d; }
+  & .avatar.color-2 { background: #b45309; }
   & .avatar.color-3 { background: #dc2626; }
   & .avatar.color-4 { background: #7c3aed; }
-  & .avatar.color-5 { background: #0891b2; }
+  & .avatar.color-5 { background: #0e7490; }
 
   /* The thread: the visitor on the left, agents on the right. */
   & .thread { display: flex; flex-direction: column; gap: 4px; padding: 16px; }
@@ -366,8 +379,8 @@
   & .reply .recording-actions { display: flex; align-items: center; gap: 4px; }
   & .reply .recording-actions button { width: 24px; height: 24px; min-height: 24px; padding: 0; border: none; border-radius: 50%; background: none; color: var(--lvc-muted); display: flex; align-items: center; justify-content: center; }
   & .reply .recording-actions button:hover { background: var(--lvc-border); color: var(--lvc-text); }
-  & .reply .recording-actions .stop-recording { background: var(--lvc-danger); color: #fff; }
-  & .reply .recording-actions .stop-recording:hover { background: #b91c1c; color: #fff; }
+  & .reply .recording-actions .stop-recording { background: var(--lvc-danger); color: var(--lvc-on-fill); }
+  & .reply .recording-actions .stop-recording:hover { background: color-mix(in srgb, var(--lvc-danger) 85%, var(--lvc-text)); color: var(--lvc-on-fill); }
   & .reply .send { width: 32px; min-width: 32px; height: 32px; min-height: 32px; padding: 0; border: none; border-radius: 50%; background: var(--lvc-accent); color: var(--lvc-accent-text); cursor: pointer; display: flex; align-items: center; justify-content: center; }
 
   /* Inside the thread pane only the messages scroll, so a reply never jumps the

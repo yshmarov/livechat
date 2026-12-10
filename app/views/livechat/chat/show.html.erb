@@ -11,7 +11,8 @@
   <%# Only the page frame. The chat styles itself, as it does on any page. %>
   <style<%= %( nonce="#{content_security_policy_nonce}").html_safe if content_security_policy_nonce %>>
     html, body { height: 100%; margin: 0; }
-    body { background: #f6f7f9; display: flex; justify-content: center; }
+    body { background: #f6f7f9; }
+    main { height: 100%; display: flex; justify-content: center; }
     .lvc-chat-page { width: 100%; max-width: 760px; height: 100dvh; padding: 24px; box-sizing: border-box; }
     @media (prefers-color-scheme: dark) { body { background: #111418; } }
     /* On a phone this page is the whole screen, so the chat goes edge to edge.
@@ -24,7 +25,9 @@
   </style>
 </head>
 <body>
-  <%= livechat_chat class: 'lvc-chat-page' %>
+  <main>
+    <%= livechat_chat class: 'lvc-chat-page' %>
+  </main>
   <%= livechat_tag %>
 </body>
 </html>

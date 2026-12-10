@@ -26,6 +26,28 @@
   check that the agent belongs to it. Threads from before the upgrade have no
   tenant and appear in no tenant's inbox until the host moves them:
   `Livechat::Conversation.where(tenant: nil).update_all(tenant: "global")`.
+- Dashboard text and badge colours reach 4.5:1 contrast in light and dark
+  mode. Light mode: muted text is darker (`#5f6673`), and so are the
+  success (`#15803d`) and warning (`#b45309`) fills behind white badge text.
+  Dark mode: the accent and status colours are lighter (`#60a5fa`, `#4ade80`,
+  `#fbbf24`, `#f87171`, `#9aa2ab`) and the text on them is dark, because the
+  same colours are also links and labels on the dark surface, and no single
+  shade passes in both places. Links inside running text are underlined.
+- The widget's dark mode keeps white text on a `#2563eb` accent (it was
+  `#3b82f6`, 3.7:1), and the header subtitle no longer fades to 85%.
+- `config.accent_color` picks white or dark text by the WCAG contrast
+  ratio instead of a brightness estimate. The launcher's accessible name
+  includes the unread count it shows ("Chat with us, 2 unread messages").
+  The inbox layout sets `lang`, and the standalone chat page has a `main`
+  landmark.
+- Costs: the dark dashboard looks different. Primary buttons, the active
+  tab and badges are light with dark text where they were saturated with
+  white text. Badge text now comes from a new `--lvc-on-fill` property
+  (white in light mode, `#111418` in dark); a host that restyles badges
+  through the `--lvc-*` properties should set it too.
+- Costs: a host whose `accent_color` is a mid-tone, such as `#3b82f6` or
+  an amber, now gets dark text on it instead of white. Dark text is the
+  one of the two that passes on those colours.
 
 ## 1.10.0 - 2026-12-07
 
