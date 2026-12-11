@@ -43,10 +43,13 @@ module Livechat
     # resolved thread reopens it.
     def create
       message = nil
+      existing = find_conversation
+      return render_rate_limited if existing.nil? && guest_conversation_cap_reached?
+
       # One transaction, so an invalid first message never leaves an empty
       # conversation behind.
       ActiveRecord::Base.transaction do
-        conversation = find_conversation || start_conversation
+        conversation = existing || start_conversation
         message = conversation.post_visitor_message!(params[:body].to_s.strip, files: params[:files])
       end
       refresh_context(message.conversation)
@@ -99,6 +102,21 @@ module Livechat
       render json: { message: { id: nil, author: 'visitor', label: nil, body: params[:body].to_s.strip,
                                 event: nil, attachments: [], at: Time.current.iso8601 } },
              status: :created
+    end
+
+    # Counts a new guest conversation against today's cap for this address
+    # and says whether it is over. The count is taken before the thread is
+    # made, so concurrent requests cannot slip past it. The address is the one
+    # rate_limit already uses, so a proxy-signed `by:` applies here too.
+    def guest_conversation_cap_reached?
+      limit = Livechat.config.guest_conversations_per_day
+      return false if current_visitor_id || !limit
+
+      by = Livechat.config.rate_limit.try(:[], :by)
+      address = by ? instance_exec(&by) : request.remote_ip
+      key = "livechat/guest_conversations/#{Date.current.iso8601}/#{Digest::SHA256.hexdigest(address.to_s)}"
+      count = Rails.cache.increment(key, 1, expires_in: 1.day)
+      count.present? && count > limit.to_i
     end
 
     def find_conversation

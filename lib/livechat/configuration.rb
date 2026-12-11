@@ -138,6 +138,13 @@ module Livechat
     # Rails' rate limiter (Rails 7.2+; ignored on 7.1). nil disables it.
     attr_accessor :rate_limit
 
+    # How many new conversations one guest address may start per day, kept as
+    # a counter in Rails.cache (the address is rate_limit's `by:` when set,
+    # else the request IP). Replies in an existing conversation and signed-in
+    # visitors are never counted. nil or false disables it. Needs a shared
+    # cache store; with a null store nothing is counted.
+    attr_accessor :guest_conversations_per_day
+
     # Let visitors and agents attach files to messages. Requires Active
     # Storage in the host app (rails active_storage:install); silently
     # ignored when it isn't present, so the widget keeps working. Set false
@@ -218,6 +225,7 @@ module Livechat
       @on_visitor_message = ->(_message) {}
       @on_agent_message = ->(_message) {}
       @rate_limit = { to: 30, within: 60 }
+      @guest_conversations_per_day = 20
       @mount_path = '/livechat'
       @chat_path = nil
       @guest_cookie_expires_in = nil
