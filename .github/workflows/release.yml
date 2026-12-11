@@ -11,6 +11,10 @@
 # We configure the OIDC credentials and then build + push directly, rather than
 # using rubygems/release-gem (which can publish successfully and then fail while
 # running the surrounding release task).
+#
+# Re-running this workflow for a tag that is already on RubyGems is safe: the
+# push counts RubyGems' "repushing is not allowed" answer as published, and the
+# GitHub release is only created when it is missing.
 name: Release
 
 on:
@@ -48,48 +52,60 @@ jobs:
           node --check lib/livechat/dashboard.js
           node --check lib/livechat/widget.js
           gem build livechat.gemspec
-      - name: Check whether this version is already published
-        id: release
+      - uses: rubygems/configure-rubygems-credentials@v2.1.0
+      - name: Push the gem
         env:
           GEM_NAME: livechat
         run: |
-          version="${GITHUB_REF_NAME#v}"
-          if ruby -rjson -rnet/http -ruri -e '
-            name, version = ARGV
-            uri = URI("https://rubygems.org/api/v1/versions/#{name}.json")
-            versions = JSON.parse(Net::HTTP.get(uri))
-            exit(versions.any? { |item| item.fetch("number") == version } ? 0 : 1)
-          ' "$GEM_NAME" "$version"
-          then
-            echo "$GEM_NAME $version is already published; nothing to do."
-            echo "needed=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "needed=true" >> "$GITHUB_OUTPUT"
-          fi
-      - uses: rubygems/configure-rubygems-credentials@v2.1.0
-        if: steps.release.outputs.needed == 'true'
-      - name: Build and push the gem
-        if: steps.release.outputs.needed == 'true'
-        run: |
-          gem push livechat-*.gem
+          # Decide from the push's own answer, not from the RubyGems API: the
+          # API is cached and lagged minutes behind on 1.13.0, and RubyGems
+          # once published that gem while answering the push with a 503 page.
+          # So retry a failed push, and count "repushing is not allowed" as
+          # published: it means this version is already on RubyGems.
+          gem_file="$GEM_NAME-${GITHUB_REF_NAME#v}.gem"
+          for attempt in 1 2 3
+          do
+            if output="$(gem push "$gem_file" 2>&1)"
+            then
+              echo "$output"
+              exit 0
+            fi
+            echo "$output"
+            if grep -q "Repushing of gem versions is not allowed" <<< "$output"
+            then
+              echo "$gem_file is already on RubyGems."
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]
+            then
+              echo "Push attempt $attempt failed; trying again in 20 seconds."
+              sleep 20
+            fi
+          done
+          exit 1
       - name: Verify the published version
         env:
           GEM_NAME: livechat
         run: |
           version="${GITHUB_REF_NAME#v}"
-          for attempt in 1 2 3 4 5 6
+          local_sha="$(sha256sum "$GEM_NAME-$version.gem" | cut -d' ' -f1)"
+          # The query string skips the API's 60-second cache.
+          for attempt in $(seq 1 12)
           do
-            if ruby -rjson -rnet/http -ruri -e '
-              name, version = ARGV
-              uri = URI("https://rubygems.org/api/v1/versions/#{name}.json")
-              versions = JSON.parse(Net::HTTP.get(uri))
-              exit(versions.any? { |item| item.fetch("number") == version } ? 0 : 1)
-            ' "$GEM_NAME" "$version"
+            if body="$(curl -fsS "https://rubygems.org/api/v2/rubygems/$GEM_NAME/versions/$version.json?attempt=$attempt-$(date +%s)")"
             then
+              remote_sha="$(jq -r .sha <<< "$body")"
+              if [ "$remote_sha" != "$local_sha" ]
+              then
+                # Builds are not byte-for-byte reproducible, so a re-run can
+                # differ from the build RubyGems kept; check it if unexpected.
+                echo "::warning::RubyGems holds a different build of $GEM_NAME $version ($remote_sha) than this run made ($local_sha)."
+              fi
+              echo "$GEM_NAME $version is on RubyGems."
               exit 0
             fi
-            echo "RubyGems has not indexed $GEM_NAME $version yet (attempt $attempt/6)."
-            sleep 5
+            echo "RubyGems does not list $GEM_NAME $version yet (attempt $attempt/12)."
+            sleep 15
           done
           exit 1
       - name: Create the GitHub release
