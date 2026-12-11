@@ -56,12 +56,13 @@ class ActionCablePushTest < ActionDispatch::IntegrationTest
     conversation.post_visitor_message!('hello')
 
     as_agent!
-    get '/livechat'
-    assert_includes response.body, 'data-cable-url="/cable"'
-    assert_includes response.body, 'data-cable-stream='
+    get '/livechat/inbox/conversations'
+    assert_equal '/cable', response.parsed_body['cable']['url']
+    assert_equal 'livechat:inbox', Livechat.verify_stream(response.parsed_body['cable']['stream'])
 
-    get "/livechat/#{conversation.id}"
-    assert_includes response.body, 'data-cable-stream='
+    get "/livechat/inbox/conversations/#{conversation.id}"
+    assert_equal "livechat:conversation:#{conversation.id}",
+                 Livechat.verify_stream(response.parsed_body['cable']['stream'])
   end
 
   test 'the inbox has no cable attributes when push is off' do
@@ -69,7 +70,9 @@ class ActionCablePushTest < ActionDispatch::IntegrationTest
     conversation.post_visitor_message!('hello')
 
     as_agent!
-    get "/livechat/#{conversation.id}"
-    assert_not_includes response.body, 'data-cable-stream'
+    get '/livechat/inbox/conversations'
+    assert_nil response.parsed_body['cable']
+    get "/livechat/inbox/conversations/#{conversation.id}"
+    assert_nil response.parsed_body['cable']
   end
 end

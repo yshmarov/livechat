@@ -2,62 +2,59 @@
 
 module Livechat
   module InboxHelper
-    # Agents have no avatar images (no FK to host users) — initials in a
-    # deterministically colored circle do the job: same label, same color,
-    # every page load. Full label rides the title tooltip.
-    AVATAR_COLORS = 6
+    # The labels dashboard.js renders with, from the engine's translations, so
+    # the inbox speaks the request's locale without a second copy of them.
+    STRINGS = {
+      conversations: 'Conversations',
+      site: 'Site',
+      all_sites: 'All sites',
+      search: 'Search',
+      empty: 'Nothing here. When a visitor writes, the conversation lands on this page.',
+      newer: 'Newer',
+      older: 'Older',
+      current_chat: 'Current chat',
+      back: 'All conversations',
+      select_conversation: 'Select a conversation',
+      select_conversation_hint: 'Open a chat from the list to read context and reply.',
+      visitor_typing: 'Visitor is typing...',
+      reply_placeholder: 'Write your reply…',
+      first_message_placeholder: 'Write your message…',
+      attach: 'Attach files',
+      send: 'Send',
+      record_audio: 'Record audio',
+      stop_recording: 'Stop recording',
+      cancel_recording: 'Cancel recording',
+      recording: 'Recording %{time}',
+      microphone_denied: 'Microphone access was blocked. Allow microphone access in your browser and try again.',
+      microphone_error: 'Could not start audio recording.'
+    }.freeze
 
-    def livechat_agent_avatar(label)
-      initials = label.to_s.split.first(2).map { |word| word[0] }.join.upcase
-      initials = label.to_s.first(2).upcase if initials.blank?
-      color = label.to_s.each_byte.sum % AVATAR_COLORS
-
-      tag.span(initials, class: "avatar color-#{color}", title: label)
-    end
-
-    # Which site a conversation came from, for an app that embeds the widget
-    # on sites of its own: the host of the page the visitor last wrote from.
-    # nil when that is the host the inbox itself is served on, so an app with
-    # one surface shows nothing new. The host only, never the path: the full
-    # URL was dropped from the inbox as noise.
-    def livechat_site_label(conversation)
-      site = Conversation.site_of(conversation.page_url)
-      site unless site.nil? || site == Conversation.site_of(request.url)
-    end
-
-    # A message's attachments, rendered like the widget: images inline as
-    # thumbnails, audio as native controls, everything else as a download link.
-    # All point at the gated engine route, never a public blob URL.
-    def livechat_message_attachments(message)
-      attachments = message.attachments_json
-      return if attachments.empty?
-
-      tag.div(class: 'atts') do
-        safe_join(attachments.map { |attachment| livechat_attachment_link(attachment) })
+    # Everything dashboard.js needs to render one inbox page: which page it is,
+    # where the JSON API lives, the CSRF token for writes (here rather than in
+    # a meta tag, which a host layout may not carry) and the labels. Rendered
+    # into the page by livechat/shared/_dashboard.
+    def livechat_inbox_config(mode, **extra)
+      strings = STRINGS.to_h { |key, default| [key, t("livechat.dashboard.#{key}", default: default)] }
+      Livechat::Conversation::STATUSES.each do |status|
+        strings[:"status_#{status}"] = t("livechat.statuses.#{status}", default: status.humanize)
       end
+
+      {
+        mode: mode,
+        api: "#{root_path.chomp('/')}/inbox",
+        inbox_path: conversations_path.chomp('/').presence || '/',
+        csrf_token: form_authenticity_token,
+        locale: I18n.locale,
+        attachments: Livechat.attachments_enabled?,
+        strings: strings,
+        **extra
+      }
     end
 
-    # data-* attributes that hand dashboard.js a signed cable stream to watch,
-    # or {} when push is off. Merge into the element that already polls, so a
-    # nudge just fires its existing refresh sooner.
-    def livechat_cable_data(stream_name)
-      return {} unless Livechat.action_cable_enabled?
-
-      { 'cable-url' => Livechat.config.action_cable_url,
-        'cable-stream' => Livechat.sign_stream(stream_name) }
-    end
-
-    def livechat_attachment_link(attachment)
-      if attachment[:image]
-        link_to image_tag(attachment[:url], alt: attachment[:name], loading: 'lazy'),
-                attachment[:url], target: '_blank', rel: 'noopener', class: 'att-img'
-      elsif attachment[:audio]
-        tag.audio(controls: true, preload: 'metadata', src: attachment[:url],
-                  class: 'att-audio', aria: { label: attachment[:name] })
-      else
-        link_to attachment[:name], attachment[:url],
-                target: '_blank', rel: 'noopener', class: 'att-file'
-      end
+    # The config as an inline JSON block, safe inside <script>: json_escape
+    # turns <, > and & into \u escapes, so no value can close the tag early.
+    def livechat_inbox_config_tag(config)
+      tag.script(raw(json_escape(config.to_json)), type: 'application/json', data: { livechat_inbox: '' })
     end
   end
 end

@@ -117,10 +117,10 @@ class VisitorApiTest < ActionDispatch::IntegrationTest
     assert_response :no_content
 
     as_agent!
-    get "/livechat/#{conversation.id}/poll"
+    get "/livechat/inbox/conversations/#{conversation.id}/messages"
     assert_equal true, response.parsed_body['typing']
 
-    post "/livechat/#{conversation.id}/typing"
+    post "/livechat/inbox/conversations/#{conversation.id}/typing"
     assert_response :no_content
 
     get '/livechat/widget/conversation'

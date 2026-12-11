@@ -1,5 +1,38 @@
 # Changelog
 
+## 1.13.0 - unreleased
+
+- The inbox is a JSON API under `<mount_path>/inbox/`: the list (with counts,
+  unread badges, sites and paging), a thread, polling for new messages, reply,
+  resolve, reopen, typing, and writing first to a visitor. It is gated by
+  `authorize_agent` and scoped to the request's tenant. Writes take the CSRF
+  token as an `X-CSRF-Token` header. Failures are JSON: 422 with `errors`, and
+  404 for a thread outside the request's tenant. It is public API, documented
+  in the README: fields may be added within 1.x, never removed or renamed. It
+  is also the contract a port of the server to another framework implements.
+- The inbox pages are now drawn in the browser by `dashboard.js` from that API.
+  They look and behave as before, at the same URLs (`/livechat`,
+  `?conversation_id=`, `/livechat/:id`, `/livechat/new?visitor_id=`), with
+  three differences:
+  - Opening a thread, searching and changing tabs happen in place, and Back
+    and Forward walk through them.
+  - The list refreshes in place instead of reloading the page.
+  - A rejected reply keeps its draft and shows why above the box.
+  - When the session or its CSRF token has expired, the page reloads once
+    (never in a loop) instead of failing quietly. A link to a thread that no
+    longer exists shows the list.
+- The inbox now needs JavaScript. The no-JS fallbacks (the plain Search
+  button and file field, and replying or resolving by form post) are gone.
+- Removed: the form and poll endpoints the old pages used, all private:
+  `POST <mount_path>` (writing first), `POST /:id/messages`, `/:id/resolve`,
+  `/:id/reopen`, `/:id/typing`, and `GET /poll` and `/:id/poll`. Use the
+  JSON API above, or `Conversation#reply_by!`, `#resolve_by!` and `#reopen_by!`
+  from Ruby.
+- Inbox message JSON gains `created_at` (ISO 8601), and system messages gain
+  `event` and `agent`.
+- The recorder button only appears where the browser can record, instead of
+  explaining that it cannot when clicked.
+
 ## 1.12.0 - 2026-12-11
 
 - The widget's message and email forms carry a honeypot: a field hidden from

@@ -1,10 +1,9 @@
 <%# Fill the viewport and scroll only the thread (see .lvc-convo in the layout). %>
 <% content_for :body_class, 'lvc-convo' %>
 
-<%= render layout: 'livechat/shared/dashboard' do %>
+<%= render layout: 'livechat/shared/dashboard',
+           locals: { inbox: livechat_inbox_config('thread', conversation_id: @conversation.id) } do %>
   <p class="breadcrumb">
     <%= link_to "← #{t('livechat.dashboard.back', default: 'All conversations')}", conversations_path %>
   </p>
-
-  <%= render 'thread_panel', conversation: @conversation, messages: @messages %>
 <% end %>

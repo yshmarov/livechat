@@ -189,6 +189,11 @@ class RactorRequestsTest < Minitest::Test
       assert_equal 403, status, body
       status, _, body = request('GET', '/livechat', headers: { 'HTTP_X_ADMIN' => 'yes' })
       assert_equal 200, status, body
+      status, _, body = request('GET', '/livechat/inbox/conversations')
+      assert_equal 403, status, body
+      status, _, body = request('GET', '/livechat/inbox/conversations', headers: { 'HTTP_X_ADMIN' => 'yes' })
+      assert_equal 200, status, body
+      assert_equal 'open', JSON.parse(body.to_s)['status']
     end
   end
 

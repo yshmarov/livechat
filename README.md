@@ -114,8 +114,10 @@ fallback.
 Open and resolved filters, unread badges, search (visitor name, email, and
 everything anyone wrote), and a two-column desktop layout with the chat list on
 the left and the selected thread on the right. Reply with Cmd/Ctrl+Enter,
-resolve, reopen. The inbox keeps itself fresh while you watch — and never
-reloads over a half-written reply or search. A thread that came from a site
+resolve, reopen. The inbox keeps itself fresh while you watch, in place, so a
+half-written reply or search is never lost. It is drawn in the browser by the
+engine's own script from [its JSON API](#the-inbox-as-json), so it needs
+JavaScript; the visitor's widget always has. A thread that came from a site
 other than the inbox's own host carries that site's name, and the list narrows
 to one site at a time, for an app that
 [embeds the widget on several sites](#several-sites).
@@ -150,6 +152,34 @@ someone you can look up.
 This is for service messages to one person, not campaigns. It sends email to
 people who never wrote, so return nil from `find_visitor` for anyone your team
 must not contact, and keep marketing out of it.
+
+### The inbox as JSON
+
+Everything the inbox shows and does is a JSON API under the mount path. The
+gem's own inbox pages are drawn from it, and another client (or a port of the
+server to another framework) can build on the same contract. It is gated by
+`authorize_agent` and scoped to the request's tenant. Writes need the page's
+CSRF token in an `X-CSRF-Token` header. A failed write is a 422
+with `{ "errors": [...] }`, and an unknown or another tenant's thread is a 404.
+
+| Request | Returns |
+| --- | --- |
+| `GET inbox/conversations?status=&q=&site=&offset=` | One page of the list: `conversations`, `counts` per status, `sites`, `more`, `per_page`, `token`, `cable` |
+| `GET inbox/token` | `{ token }`, which changes whenever the list would |
+| `GET inbox/conversations/:id` | `conversation`, `messages`, `typing`, `cable`. Marks the visitor's messages read |
+| `GET inbox/conversations/:id/messages?after=<id>` | Newer `messages`, `status` and `typing`, for polling |
+| `POST inbox/conversations/:id/messages` | `body` and/or `files[]`. 201 with the `message`, emailed like an inbox reply |
+| `POST inbox/conversations/:id/resolve`, `.../reopen` | The `conversation`. Repeating one does nothing |
+| `POST inbox/conversations/:id/typing` | 204 |
+| `GET inbox/visitors/:visitor_id` | The `visitor` (`id`, `label`, `email`) and their `conversation_id`, if any. Needs `find_visitor` |
+| `POST inbox/conversations` | `visitor_id`, `body` and/or `files[]`: an agent writes first. 201 with the `conversation` and `message` |
+
+A conversation is `id`, `status`, `name`, `email`, `site`, `locale`,
+`preview`, `last_activity_at` (ISO 8601), `unread` and `agents`. A message is
+`id`, `author` (`visitor`, `agent` or `system`), `name`, `body`,
+`attachments`, `created_at` (ISO 8601) and `at` (a formatted time). A system
+message carries `event` and `agent` in place of a body, plus a translated `text`.
+`cable` is null unless `config.action_cable` is on.
 
 ## Configure
 
@@ -893,6 +923,10 @@ stable under semantic versioning:
   `data-livechat-open`, and `data-livechat-message`.
 - The chat page under the mount path (`chat`), including its `locale`
   parameter, and the agent's `new` page with its `visitor_id` parameter.
+- The inbox's page URLs: the list at the mount path (with `conversation_id`
+  selecting a thread beside it) and a thread at `<mount_path>/:id`.
+- The inbox JSON API under `inbox/`, as [documented above](#the-inbox-as-json).
+  Fields may be added to its responses within 1.x, never removed or renamed.
 - The `embed.js` endpoint under the mount path, including its `locale`
   parameter. The markup it writes is private — embed the endpoint, not a copy
   of its output.

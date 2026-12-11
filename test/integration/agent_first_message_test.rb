@@ -15,7 +15,7 @@ class AgentFirstMessageTest < ActionDispatch::IntegrationTest
     get '/livechat/new?visitor_id=7'
     assert_response :forbidden
 
-    post '/livechat', params: { visitor_id: 7, body: 'hello' }
+    post '/livechat/inbox/conversations', params: { visitor_id: 7, body: 'hello' }
     assert_response :forbidden
     assert_equal 0, Livechat::Conversation.count
   end
@@ -28,7 +28,7 @@ class AgentFirstMessageTest < ActionDispatch::IntegrationTest
     assert_response :not_found
     assert_includes response.body, 'find_visitor'
 
-    post '/livechat', params: { visitor_id: 7, body: 'hello' }
+    post '/livechat/inbox/conversations', params: { visitor_id: 7, body: 'hello' }
     assert_response :not_found
     assert_equal 0, Livechat::Conversation.count
   end
@@ -46,14 +46,16 @@ class AgentFirstMessageTest < ActionDispatch::IntegrationTest
     get '/livechat/new?visitor_id=7'
 
     assert_response :ok
-    assert_includes response.body, 'Grace Hopper'
-    assert_includes response.body, 'name="visitor_id"'
-    assert_includes response.body, I18n.t('livechat.dashboard.first_message_hint')
-    refute_includes response.body, 'also get it by email'
+    config = inbox_config
+    assert_equal 'new', config['mode']
+    assert_equal({ 'id' => '7', 'label' => 'Grace Hopper', 'email' => 'grace@example.com' },
+                 config['visitor'].except('hint'))
+    assert_includes config['visitor']['hint'], I18n.t('livechat.dashboard.first_message_hint')
+    refute_includes config['visitor']['hint'], 'also get it by email'
 
     Livechat.config.mailer_from = 'chat@example.com'
     get '/livechat/new?visitor_id=7'
-    assert_includes response.body, 'also get it by email at grace@example.com'
+    assert_includes inbox_config['visitor']['hint'], 'also get it by email at grace@example.com'
   end
 
   test 'someone who already has a thread is sent to it' do
@@ -68,11 +70,13 @@ class AgentFirstMessageTest < ActionDispatch::IntegrationTest
   test 'the first message starts a thread the visitor sees in the widget' do
     as_agent!
 
-    post '/livechat', params: { visitor_id: 7, body: 'Your invoice is ready' }
+    post '/livechat/inbox/conversations', params: { visitor_id: 7, body: 'Your invoice is ready' }
 
     conversation = Livechat::Conversation.sole
     message = conversation.messages.sole
-    assert_redirected_to "/livechat/#{conversation.id}#message-#{message.id}"
+    assert_response :created
+    assert_equal [conversation.id, message.id],
+                 [response.parsed_body['conversation']['id'], response.parsed_body['message']['id']]
     assert_equal '7', conversation.visitor_id
     assert_equal 'Grace Hopper', conversation.visitor_label
     assert_equal 'grace@example.com', conversation.visitor_email
@@ -90,7 +94,7 @@ class AgentFirstMessageTest < ActionDispatch::IntegrationTest
     existing = Livechat::Conversation.create!(visitor_id: '7')
     as_agent!
 
-    post '/livechat', params: { visitor_id: 7, body: 'Following up' }
+    post '/livechat/inbox/conversations', params: { visitor_id: 7, body: 'Following up' }
 
     assert_equal [existing], Livechat::Conversation.all.to_a
     assert_equal ['Following up'], existing.messages.pluck(:body)
@@ -100,9 +104,9 @@ class AgentFirstMessageTest < ActionDispatch::IntegrationTest
     Livechat.config.attach_files = false
     as_agent!
 
-    post '/livechat', params: { visitor_id: 7, body: '  ' }
+    post '/livechat/inbox/conversations', params: { visitor_id: 7, body: '  ' }
 
-    assert_redirected_to '/livechat/new?visitor_id=7'
+    assert_response :unprocessable_entity
     assert_equal 0, Livechat::Conversation.count
   end
 
@@ -110,7 +114,7 @@ class AgentFirstMessageTest < ActionDispatch::IntegrationTest
     Livechat.config.mailer_from = 'chat@example.com'
     as_agent!
 
-    post '/livechat', params: { visitor_id: 7, body: 'Your invoice is ready' }
+    post '/livechat/inbox/conversations', params: { visitor_id: 7, body: 'Your invoice is ready' }
     perform_enqueued_jobs
 
     mail = ActionMailer::Base.deliveries.sole
