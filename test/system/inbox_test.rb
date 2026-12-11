@@ -290,4 +290,14 @@ class InboxSystemTest < ApplicationSystemTestCase
   ensure
     page.driver.browser.execute_cdp('Page.removeScriptToEvaluateOnNewDocument', identifier: fake['identifier']) if fake
   end
+
+  test 'the inbox stops polling and retitling once the host swaps the page out' do
+    visit '/livechat'
+    assert_match(/\A\(1\) /, page.title)
+
+    # What a Turbo Drive visit does: a new body and title, the script still loaded.
+    page.execute_script("document.getElementById('lvc-inbox').remove(); document.title = 'Elsewhere'")
+    sleep 6 # past one poll
+    assert_equal 'Elsewhere', page.title
+  end
 end
