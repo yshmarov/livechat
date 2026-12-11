@@ -89,8 +89,13 @@ module Livechat
     # Guests get a random token — their key to the conversation across
     # visits. Signed-in visitors are keyed by id and only need the cookie to
     # carry a guest history into their account.
+    #
+    # A value that looks like a stored digest is not a token anyone was
+    # given, so it counts as no cookie at all: replaying a leaked digest
+    # reaches nothing, and cannot plant a row that shadows the real owner's.
     def visitor_token
-      cookies[:livechat_vid]
+      value = cookies[:livechat_vid]
+      value unless value.to_s.start_with?(Livechat::Conversation::TOKEN_PREFIX)
     end
 
     # Set again on every guest message, so a lifetime counts from the last one.

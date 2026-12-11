@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require 'digest'
+
 module Livechat
   # One thread per visitor — like a phone line, not a ticket queue. A visitor
   # writing into a resolved conversation reopens it; history stays in place.
@@ -87,8 +89,66 @@ module Livechat
       if visitor_id.present?
         where(visitor_id: visitor_id.to_s).order(id: :desc).first
       elsif visitor_token.present?
-        where(visitor_token: visitor_token, visitor_id: nil).order(id: :desc).first
+        for_guest_token(visitor_token).order(id: :desc).first
       end
+    end
+
+    TOKEN_PREFIX = 'sha256:'
+
+    # Guest tokens are stored as "sha256:<hex>", never raw, so a copy of the
+    # database or a backup cannot be replayed as a cookie. Idempotent: a
+    # value that already carries the prefix is kept as is.
+    def self.digest_token(token)
+      token = token.to_s
+      return token.presence if token.start_with?(TOKEN_PREFIX)
+
+      token.empty? ? nil : "#{TOKEN_PREFIX}#{Digest::SHA256.hexdigest(token)}"
+    end
+
+    # The unclaimed threads of a guest, found by the raw cookie value. Rows
+    # written before tokens were digested still hold the raw value until
+    # `rake livechat:digest_guest_tokens` runs, so those match too, but a
+    # cookie that itself starts with the prefix never matches a raw row: a
+    # leaked digest must not work as a cookie.
+    def self.for_guest_token(raw)
+      raw = raw.to_s
+      return none if raw.empty?
+
+      where(visitor_token: token_candidates(raw), visitor_id: nil)
+    end
+
+    # Does this stored token belong to the guest holding this cookie value?
+    def self.guest_token_matches?(stored, raw)
+      stored = stored.to_s
+      raw = raw.to_s
+      return false if stored.empty? || raw.empty?
+
+      token_candidates(raw).any? { |candidate| ActiveSupport::SecurityUtils.secure_compare(stored, candidate) }
+    end
+
+    def self.token_candidates(raw)
+      # Always hashed, even when it already looks like a digest: the cookie
+      # is a secret to hash, so a stored digest presented as one matches
+      # nothing (digest_token, the writer's, would keep it as is).
+      candidates = ["#{TOKEN_PREFIX}#{Digest::SHA256.hexdigest(raw)}"]
+      candidates << raw unless raw.start_with?(TOKEN_PREFIX)
+      candidates
+    end
+
+    def visitor_token=(value)
+      super(self.class.digest_token(value))
+    end
+
+    # Converts rows that still hold a raw token, in batches. Safe to run
+    # again and while the app is serving traffic. Returns the rows converted.
+    def self.digest_legacy_tokens!(batch_size: 1000)
+      converted = 0
+      legacy = unscoped.where.not(visitor_token: [nil, '']).where.not('visitor_token LIKE ?', "#{TOKEN_PREFIX}%")
+      legacy.find_each(batch_size: batch_size) do |row|
+        raw = row.read_attribute(:visitor_token)
+        converted += unscoped.where(id: row.id, visitor_token: raw).update_all(visitor_token: digest_token(raw))
+      end
+      converted
     end
 
     # The thread an agent writes into for a visitor found by
@@ -108,7 +168,7 @@ module Livechat
     def self.claim!(visitor_token:, visitor_id:, visitor_label: nil)
       return if visitor_token.blank? || visitor_id.blank?
 
-      guests = where(visitor_token: visitor_token, visitor_id: nil)
+      guests = for_guest_token(visitor_token)
       return unless guests.exists?
 
       transaction do

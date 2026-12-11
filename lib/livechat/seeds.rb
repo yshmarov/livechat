@@ -59,10 +59,8 @@ module Livechat
 
     def self.load!
       THREADS.map do |attributes|
-        conversation = Livechat::Conversation.find_or_initialize_by(
-          visitor_token: attributes.fetch(:visitor_token),
-          visitor_id: nil
-        )
+        conversation = Livechat::Conversation.for_guest_token(attributes.fetch(:visitor_token)).first ||
+                       Livechat::Conversation.new
         conversation.assign_attributes(attributes.except(:messages))
         conversation.save!
         conversation.messages.destroy_all

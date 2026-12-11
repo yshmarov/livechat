@@ -153,6 +153,37 @@ class AttachmentsTest < ActionDispatch::IntegrationTest
     assert_equal 403, other.response.status
   end
 
+  test 'a guest whose conversation still holds a raw token can download, and a digest cookie cannot' do
+    post '/livechat/widget/messages', params: { body: 'mine', files: [png] }
+    url = response.parsed_body['message']['attachments'].first['url']
+    raw = cookies['livechat_vid']
+    conversation = Livechat::Conversation.last
+    Livechat::Conversation.where(id: conversation.id).update_all(visitor_token: raw)
+
+    get url
+    assert_response :ok
+
+    Livechat::Conversation.where(id: conversation.id).update_all(visitor_token: Livechat::Conversation.digest_token(raw))
+    other = open_session
+    other.cookies['livechat_vid'] = Livechat::Conversation.digest_token(raw)
+    other.get url
+    assert_equal 403, other.response.status
+  end
+
+  test 'a guest who presents a digest as a cookie gets a fresh token, not the owner thread' do
+    post '/livechat/widget/messages', params: { body: 'mine' }
+    digest = Livechat::Conversation.last.read_attribute(:visitor_token)
+
+    attacker = open_session
+    attacker.cookies['livechat_vid'] = digest
+    attacker.get '/livechat/widget/conversation'
+    assert_equal [], attacker.response.parsed_body['messages']
+
+    attacker.post '/livechat/widget/messages', params: { body: 'spoof' }, as: :json
+    assert_not_equal digest, attacker.cookies['livechat_vid']
+    assert_equal 'mine', Livechat::Conversation.for_visitor(visitor_token: cookies['livechat_vid']).messages.first.body
+  end
+
   test 'an authorized agent can download any attachment' do
     post '/livechat/widget/messages', params: { body: 'for support', files: [png] }
     url = response.parsed_body['message']['attachments'].first['url']
