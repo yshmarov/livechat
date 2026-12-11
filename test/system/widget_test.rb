@@ -129,6 +129,7 @@ class WidgetSystemTest < ApplicationSystemTestCase
 
   test 'the visitor sees "Seen" once an agent has read the message' do
     Livechat.config.attach_files = false
+    Livechat.config.show_seen_to_visitors = true
     visit '/sample'
     find('#lvc-launcher').click
     within '#lvc-panel' do

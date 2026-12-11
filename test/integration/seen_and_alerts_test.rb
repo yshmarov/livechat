@@ -8,6 +8,7 @@ class SeenAndAlertsTest < ActionDispatch::IntegrationTest
   include ActionCable::TestHelper
 
   test 'the visitor sees "Seen" once an agent opened the thread' do
+    Livechat.config.show_seen_to_visitors = true
     post '/livechat/widget/messages', params: { body: 'hello' }, as: :json
     post '/livechat/widget/messages', params: { body: 'anyone?' }, as: :json
     conversation = Livechat::Conversation.last
@@ -22,8 +23,9 @@ class SeenAndAlertsTest < ActionDispatch::IntegrationTest
     assert_equal conversation.messages.from_visitor.maximum(:id), response.parsed_body['seen_through']
   end
 
-  test 'read_receipts false hides the mark from visitors' do
-    Livechat.config.read_receipts = false
+  test 'visitors do not see the mark by default' do
+    Livechat.config.show_seen_to_visitors = Livechat::Configuration.new.show_seen_to_visitors
+    assert_equal false, Livechat.config.show_seen_to_visitors
     post '/livechat/widget/messages', params: { body: 'hello' }, as: :json
     Livechat::Conversation.last.mark_read_for_agent!
 

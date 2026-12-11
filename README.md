@@ -227,7 +227,7 @@ Everything is optional — a fresh install works with zero config. In
 | `rate_limit` | `{ to: 30, within: 1.minute }` | Per-IP throttle (Rails 7.2+). `nil` disables |
 | `chat_path` | `<mount_path>/chat` | The chat as a page. A path of your own, `false` for none, or a callable receiving the request — see [The chat as a page](#the-chat-as-a-page) |
 | `guest_cookie_expires_in` | `nil` (20 years) | Lifetime of a guest's `livechat_vid` cookie, counted from their latest message, e.g. `13.months` |
-| `read_receipts` | `true` | Show visitors "Seen" under their latest message once an agent has read it. Agents always see when a visitor read their reply |
+| `show_seen_to_visitors` | `false` | Show visitors "Seen" under their latest message once an agent has read it. Off by default, so reading a chat now and answering later does not look like ignoring it. Agents always see when a visitor read their reply |
 | `mount_path` | `"/livechat"` | Keep in sync with `mount` in `routes.rb` |
 
 A typical initializer:

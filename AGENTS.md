@@ -194,7 +194,7 @@ Everything is optional; a fresh install works with zero config. Full list with c
 | `rate_limit` | `{ to: 30, within: 60 }` | Rails 7.2+; ignored on 7.1. `nil` disables |
 | `chat_path` | `<mount_path>/chat` | The chat as a page; a path of the host's own page rendering `livechat_chat`, `false`, or a callable receiving the request |
 | `guest_cookie_expires_in` | `nil` (20 years) | Guest cookie lifetime from the latest message; match it to the retention you state |
-| `read_receipts` | `true` | Visitors see "Seen" once an agent read their message; `false` hides it |
+| `show_seen_to_visitors` | `false` | Visitors see "Seen" once an agent read their message. Agents always see the visitor's side |
 | `mount_path` | `"/livechat"` | Keep in sync with `mount_livechat at:` |
 | `on_visitor_message`, `on_agent_message` | no-ops | Run inline after save — Slack, Noticed, push |
 

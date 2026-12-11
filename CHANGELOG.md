@@ -36,10 +36,12 @@
   the widget and the inbox. They open in a new tab. Trailing punctuation and
   unmatched brackets stay outside the link. Messages are still never rendered
   as HTML.
-- "Seen" marks: under the visitor's latest message once an agent has read it,
-  and under the agent's latest reply once the visitor has read it. Set
-  `config.read_receipts = false` to hide the visitor's side. The widget poll
-  and the inbox thread JSON gain `seen_through`. With Action Cable on, a read
+- "Seen" marks: under the agent's latest reply once the visitor has read it,
+  in the inbox. Visitors can get the same mark under their own latest message
+  once an agent has read it, with `config.show_seen_to_visitors = true`; it is
+  off by default, so reading a chat now and answering later does not look like
+  ignoring it. The widget poll (null while that is off) and the inbox thread
+  JSON gain `seen_through`. With Action Cable on, a read
   nudges the conversation's stream so the mark appears at once.
 - The inbox tab title counts unread visitor messages, "(3) LiveChat", on every
   inbox page, and an opt-in **Desktop notifications** box raises a browser

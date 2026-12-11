@@ -35,7 +35,7 @@ module Livechat
         email: conversation.visitor_email.present?,
         cable: cable_payload(conversation),
         typing: conversation.typing?('agent'),
-        seen_through: (conversation.seen_by_agent_through if Livechat.config.read_receipts),
+        seen_through: (conversation.seen_by_agent_through if Livechat.config.show_seen_to_visitors),
         messages: messages.map(&:as_widget_json)
       }
     end

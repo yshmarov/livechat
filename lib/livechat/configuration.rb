@@ -194,9 +194,10 @@ module Livechat
     attr_accessor :guest_cookie_expires_in
 
     # Show visitors a "Seen" mark under their last message once an agent has
-    # read it. Agents always see when the visitor read their reply. false
-    # keeps the visitor's side as it was.
-    attr_accessor :read_receipts
+    # read it. Off by default: a team that reads first and answers later would
+    # otherwise look like it is ignoring the visitor. Agents always see when
+    # the visitor read their reply, whatever this says.
+    attr_accessor :show_seen_to_visitors
 
     def initialize
       @app_name = nil
@@ -226,7 +227,7 @@ module Livechat
       @mount_path = '/livechat'
       @chat_path = nil
       @guest_cookie_expires_in = nil
-      @read_receipts = true
+      @show_seen_to_visitors = false
       @attach_files = true
       @storage_service = nil
       @max_attachments = 5
