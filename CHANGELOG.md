@@ -9,11 +9,12 @@
   token keep working until you convert them with `bin/rails
   livechat:digest_guest_tokens`. A cookie that itself starts with `sha256:` is
   treated as no cookie. No schema change: the column already fits 71 characters.
-- `config.guest_conversations_per_day` (default 20) caps how many NEW
+- `config.guest_conversations_per_day` (off by default) caps how many NEW
   conversations one address may start per day, counted in `Rails.cache` and
   keyed on `rate_limit`'s `by:` when set, else the request IP. Over the cap, a
-  guest gets the usual 429 "too many messages" answer. Replies, signed-in
-  visitors and `nil`/`false` (off) are not counted.
+  guest gets the usual 429 "too many messages" answer. Replies and signed-in
+  visitors are not counted. It stays off unless set, because behind a proxy
+  that hides visitor IPs every guest would share one count.
 - Costs: `Livechat::Conversation#visitor_token` now returns the digest, so
   host code that compared it with a cookie must call
   `Livechat::Conversation.for_visitor` or `guest_token_matches?`. Until the

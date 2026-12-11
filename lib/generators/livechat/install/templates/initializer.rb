@@ -106,7 +106,9 @@ Livechat.configure do |config|
 
   # Daily cap on NEW conversations one guest address may start, counted in
   # Rails.cache (needs a shared store; a null store counts nothing). Replies
-  # and signed-in visitors are not capped. nil or false disables it.
+  # and signed-in visitors are not capped. Off by default: turn it on only
+  # where the request IP is the visitor's own (not a proxy's), or where
+  # rate_limit has a `by:`.
   # config.guest_conversations_per_day = 20
 
   # File attachments. On by default, but only take effect where the app has

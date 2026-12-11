@@ -141,8 +141,11 @@ module Livechat
     # How many new conversations one guest address may start per day, kept as
     # a counter in Rails.cache (the address is rate_limit's `by:` when set,
     # else the request IP). Replies in an existing conversation and signed-in
-    # visitors are never counted. nil or false disables it. Needs a shared
-    # cache store; with a null store nothing is counted.
+    # visitors are never counted. Off (nil) by default: behind a proxy that
+    # hides the visitor's IP, every guest would share one address and one
+    # count. Set it once that address is the visitor's own, or give
+    # rate_limit a `by:`. Needs a shared cache store; with a null store
+    # nothing is counted.
     attr_accessor :guest_conversations_per_day
 
     # Let visitors and agents attach files to messages. Requires Active
@@ -225,7 +228,7 @@ module Livechat
       @on_visitor_message = ->(_message) {}
       @on_agent_message = ->(_message) {}
       @rate_limit = { to: 30, within: 60 }
-      @guest_conversations_per_day = 20
+      @guest_conversations_per_day = nil
       @mount_path = '/livechat'
       @chat_path = nil
       @guest_cookie_expires_in = nil

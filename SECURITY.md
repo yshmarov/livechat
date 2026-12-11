@@ -32,8 +32,9 @@ mounted inbox, or with `config.tenant` set, their tenant's. Choosing the desk is
 not authorization; `authorize_agent` must check the agent belongs to it.
 
 Guest tokens are stored as SHA-256 digests, so a database copy does not give
-the cookie. Each address may start `guest_conversations_per_day` new guest
-conversations a day (counted in `Rails.cache`).
+the cookie. With `guest_conversations_per_day` set (it is off by default),
+each address may start that many new guest conversations a day (counted in
+`Rails.cache`).
 
 Guest messages and email addresses are limited per IP by `rate_limit`, and a
 guest request that fills the widget's hidden honeypot field is answered as

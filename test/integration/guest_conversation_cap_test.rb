@@ -65,6 +65,12 @@ class GuestConversationCapTest < ActionDispatch::IntegrationTest
     assert_response :created
   end
 
+  test 'the cap is off by default' do
+    Livechat.config.guest_conversations_per_day = Livechat::Configuration.new.guest_conversations_per_day
+    assert_nil Livechat.config.guest_conversations_per_day
+    5.times { assert_equal 201, new_guest('203.0.113.1').response.status }
+  end
+
   test 'nil or false disables the cap' do
     [nil, false].each do |value|
       Livechat.config.guest_conversations_per_day = value

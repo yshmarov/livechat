@@ -188,7 +188,7 @@ Everything is optional — a fresh install works with zero config. In
 | `action_cable` | `false` | Opt into push delivery |
 | `action_cable_url` | `"/cable"` | Match your `mount ActionCable...` |
 | `rate_limit` | `{ to: 30, within: 1.minute }` | Per-IP throttle (Rails 7.2+). `nil` disables |
-| `guest_conversations_per_day` | `20` | Daily cap on NEW conversations per guest address (the `rate_limit` `by:` value when set, else the IP), counted in `Rails.cache`. Replies and signed-in visitors are not capped. `nil`/`false` disables |
+| `guest_conversations_per_day` | `nil` | Daily cap on NEW conversations per guest address (the `rate_limit` `by:` value when set, else the IP), counted in `Rails.cache`. Replies and signed-in visitors are not capped. Off when `nil`/`false`; behind a proxy that hides visitor IPs, set a `rate_limit` `by:` before turning it on, or every guest shares one count |
 | `chat_path` | `<mount_path>/chat` | The chat as a page. A path of your own, `false` for none, or a callable receiving the request — see [The chat as a page](#the-chat-as-a-page) |
 | `guest_cookie_expires_in` | `nil` (20 years) | Lifetime of a guest's `livechat_vid` cookie, counted from their latest message, e.g. `13.months` |
 | `mount_path` | `"/livechat"` | Keep in sync with `mount` in `routes.rb` |
@@ -924,8 +924,8 @@ bin/rails livechat:digest_guest_tokens
 It works in batches and is safe to run again. No migration is needed. Code of
 yours that reads `Livechat::Conversation#visitor_token` now gets the digest;
 find a guest's thread with `Livechat::Conversation.for_visitor(visitor_token: cookie)`.
-New guest conversations are also capped per address per day
-(`config.guest_conversations_per_day`, 20 by default; `nil` disables).
+You can also cap how many new guest conversations one address starts per day
+with `config.guest_conversations_per_day` (off by default).
 
 ### Upgrading to 1.11
 
