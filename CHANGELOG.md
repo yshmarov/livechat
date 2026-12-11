@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.13.0 - unreleased
+## 1.13.0 - 2026-12-11
 
 - The inbox is a JSON API under `<mount_path>/inbox/`: the list (with counts,
   unread badges, sites and paging), a thread, polling for new messages, reply,
