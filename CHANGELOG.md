@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.13.1 - unreleased
+
+- Fixed: every `livechat:` rake task ran its body twice per call, because the
+  engine loaded its task file a second time on top of the copy Rails already
+  loads from an engine's `lib/tasks`. `livechat:digest_guest_tokens` printed
+  its summary twice (its second pass found nothing left to convert), and
+  `livechat:seed_demo` seeded twice.
+
 ## 1.13.0 - 2026-12-11
 
 - The inbox is a JSON API under `<mount_path>/inbox/`: the list (with counts,

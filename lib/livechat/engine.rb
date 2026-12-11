@@ -15,10 +15,6 @@ module Livechat
       ActiveSupport.on_load(:before_ractorize) { Livechat::RactorSupport.prepare! }
     end
 
-    rake_tasks do
-      load File.expand_path('../tasks/livechat_tasks.rake', __dir__)
-    end
-
     # The optional `has_livechat` model macro, on every Active Record model
     # without the host including anything.
     initializer 'livechat.model' do
