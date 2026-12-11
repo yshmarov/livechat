@@ -225,6 +225,7 @@ Everything is optional — a fresh install works with zero config. In
 | `action_cable` | `false` | Opt into push delivery |
 | `action_cable_url` | `"/cable"` | Match your `mount ActionCable...` |
 | `rate_limit` | `{ to: 30, within: 1.minute }` | Per-IP throttle (Rails 7.2+). `nil` disables |
+| `guest_conversations_per_day` | `nil` | Daily cap on NEW conversations per guest address (the `rate_limit` `by:` value when set, else the IP), counted in `Rails.cache`. Replies and signed-in visitors are not capped. Off when `nil`/`false`; behind a proxy that hides visitor IPs, set a `rate_limit` `by:` before turning it on, or every guest shares one count |
 | `chat_path` | `<mount_path>/chat` | The chat as a page. A path of your own, `false` for none, or a callable receiving the request — see [The chat as a page](#the-chat-as-a-page) |
 | `guest_cookie_expires_in` | `nil` (20 years) | Lifetime of a guest's `livechat_vid` cookie, counted from their latest message, e.g. `13.months` |
 | `show_seen_to_visitors` | `false` | Show visitors "Seen" under their latest message once an agent has read it. Off by default, so reading a chat now and answering later does not look like ignoring it. Agents always see when a visitor read their reply |
@@ -952,6 +953,22 @@ generic `Post` during 1.x. Engine controllers, partials, CSS classes, generated
 HTML, and widget implementation objects are private. Incompatible changes to
 the public list above wait for a new major version; a deprecation normally
 ships first.
+
+### Upgrading to 1.13
+
+Guest tokens (the `livechat_vid` cookie value) are now stored as SHA-256
+digests. Nothing breaks if you do nothing: threads that still hold a raw token
+keep working. To convert them, run once after deploying:
+
+```bash
+bin/rails livechat:digest_guest_tokens
+```
+
+It works in batches and is safe to run again. No migration is needed. Code of
+yours that reads `Livechat::Conversation#visitor_token` now gets the digest;
+find a guest's thread with `Livechat::Conversation.for_visitor(visitor_token: cookie)`.
+You can also cap how many new guest conversations one address starts per day
+with `config.guest_conversations_per_day` (off by default).
 
 ### Upgrading to 1.11
 

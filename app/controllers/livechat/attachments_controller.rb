@@ -44,7 +44,7 @@ module Livechat
       if current_visitor_id
         conversation.visitor_id == current_visitor_id
       elsif visitor_token.present?
-        conversation.visitor_id.nil? && conversation.visitor_token == visitor_token
+        conversation.visitor_id.nil? && Conversation.guest_token_matches?(conversation.visitor_token, visitor_token)
       else
         false
       end

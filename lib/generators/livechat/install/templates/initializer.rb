@@ -104,6 +104,13 @@ Livechat.configure do |config|
   # Per-IP throttle for the widget endpoints (Rails 7.2+; ignored on 7.1).
   # config.rate_limit = { to: 30, within: 1.minute }
 
+  # Daily cap on NEW conversations one guest address may start, counted in
+  # Rails.cache (needs a shared store; a null store counts nothing). Replies
+  # and signed-in visitors are not capped. Off by default: turn it on only
+  # where the request IP is the visitor's own (not a proxy's), or where
+  # rate_limit has a `by:`.
+  # config.guest_conversations_per_day = 20
+
   # File attachments. On by default, but only take effect where the app has
   # Active Storage (run `rails active_storage:install` once). Files are served
   # through the engine — gated the same as the chat — never a public blob URL.

@@ -192,6 +192,7 @@ Everything is optional; a fresh install works with zero config. Full list with c
 | `allowed_attachment_types` | `nil` | Content-type allowlist |
 | `action_cable`, `action_cable_url` | `false`, `"/cable"` | Opt-in push |
 | `rate_limit` | `{ to: 30, within: 60 }` | Rails 7.2+; ignored on 7.1. `nil` disables |
+| `guest_conversations_per_day` | `nil` | New guest conversations per address per day, in `Rails.cache`. Off when `nil`/`false` |
 | `chat_path` | `<mount_path>/chat` | The chat as a page; a path of the host's own page rendering `livechat_chat`, `false`, or a callable receiving the request |
 | `guest_cookie_expires_in` | `nil` (20 years) | Guest cookie lifetime from the latest message; match it to the retention you state |
 | `show_seen_to_visitors` | `false` | Visitors see "Seen" once an agent read their message. Agents always see the visitor's side |

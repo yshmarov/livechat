@@ -53,6 +53,27 @@
 - Fixed: a reply that reached the widget between its polls could be skipped
   for good when the visitor sent a message before the next poll. The widget
   now fetches everything after the last message it shows, as the inbox does.
+- Guest tokens are stored as a SHA-256 digest (`sha256:<hex>`), not as the
+  raw `livechat_vid` cookie value, so a database copy or backup can no longer
+  be replayed as a guest's cookie. Lookups (`for_visitor`, `claim!`, attachment
+  downloads) hash the cookie before comparing; threads that still hold a raw
+  token keep working until you convert them with `bin/rails
+  livechat:digest_guest_tokens`. A cookie that itself starts with `sha256:` is
+  treated as no cookie. No schema change: the column already fits 71 characters.
+- `config.guest_conversations_per_day` (off by default) caps how many NEW
+  conversations one address may start per day, counted in `Rails.cache` and
+  keyed on `rate_limit`'s `by:` when set, else the request IP. Over the cap, a
+  guest gets the usual 429 "too many messages" answer. Replies and signed-in
+  visitors are not counted. It stays off unless set, because behind a proxy
+  that hides visitor IPs every guest would share one count.
+- Costs: `Livechat::Conversation#visitor_token` now returns the digest, so
+  host code that compared it with a cookie must call
+  `Livechat::Conversation.for_visitor` or `guest_token_matches?`. Until the
+  rake task has run, a raw token is still accepted from its owner's cookie.
+  The cap needs a cache store shared by your processes; with a null store
+  nothing is counted, and per-process memory stores count per process. Once
+  it is on, guests behind one shared address (an office, a proxy that hides
+  visitors) share one count: set `rate_limit`'s `by:` as the README describes.
 
 ## 1.12.0 - 2026-12-11
 

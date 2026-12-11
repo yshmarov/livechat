@@ -10,7 +10,10 @@ class SeedsTest < ActiveSupport::TestCase
 
     assert_equal 2, first.size
     assert_equal first.map(&:id), second.map(&:id)
-    assert_equal 2, Livechat::Conversation.where("visitor_token LIKE 'livechat-demo-%'").count
+    assert_equal 2, Livechat::Conversation.count
+    %w[livechat-demo-checkout livechat-demo-resolved].each do |token|
+      assert Livechat::Conversation.for_visitor(visitor_token: token)
+    end
     assert_equal 6, Livechat::Message.count
     refute_equal first_message_ids, Livechat::Message.order(:id).pluck(:id)
     assert_equal %w[open resolved], second.map(&:status).sort
