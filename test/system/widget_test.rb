@@ -94,4 +94,77 @@ class WidgetSystemTest < ApplicationSystemTestCase
 
     assert_equal 0, Livechat::Conversation.count
   end
+
+  test 'a link to #livechat opens the panel, here or on arrival, and leaves no hash behind' do
+    visit '/sample'
+    find('#hash-opener').click
+    assert_selector '#lvc-panel', visible: true
+    assert_equal '', page.evaluate_script('window.location.hash')
+
+    find('#lvc-close').click
+    assert_no_selector '#lvc-panel', visible: true
+    visit '/sample#livechat'
+    assert_selector '#lvc-panel', visible: true
+    assert_equal '', page.evaluate_script('window.location.hash')
+  end
+
+  test 'addresses in messages are links, and nothing else becomes markup' do
+    Livechat.config.attach_files = false
+    visit '/sample'
+    find('#lvc-launcher').click
+    within '#lvc-panel' do
+      fill_in 'Write a message…', with: 'See <b>this</b> (https://example.com/a_(b)). Or mail me@example.com.'
+      click_button 'Send'
+      assert_selector '.lvc-msg.lvc-visitor a.lvc-link', count: 2
+    end
+
+    web, mail = all('.lvc-msg.lvc-visitor a.lvc-link')
+    assert_equal ['https://example.com/a_(b)', 'https://example.com/a_(b)', '_blank'],
+                 [web.text, web[:href], web[:target]]
+    assert_includes web[:rel], 'noopener'
+    assert_equal ['me@example.com', 'mailto:me@example.com'], [mail.text, mail[:href]]
+    assert_selector '.lvc-msg.lvc-visitor', text: 'See <b>this</b> (https://example.com/a_(b)). Or mail me@example.com.'
+    assert_no_selector '#lvc-panel b'
+  end
+
+  test 'the visitor sees "Seen" once an agent has read the message' do
+    Livechat.config.attach_files = false
+    visit '/sample'
+    find('#lvc-launcher').click
+    within '#lvc-panel' do
+      fill_in 'Write a message…', with: 'Hello?'
+      click_button 'Send'
+      assert_selector '.lvc-msg.lvc-visitor', text: 'Hello?'
+      assert_no_selector '.lvc-seen', visible: true
+    end
+
+    Livechat::Conversation.last.mark_read_for_agent!
+    within('#lvc-panel') { assert_selector '.lvc-seen', text: 'Seen', visible: true, wait: 10 }
+
+    Livechat::Conversation.last.post_agent_message!(body: 'Hi!', agent_id: '1', agent_label: 'Ada')
+    within '#lvc-panel' do
+      assert_selector '.lvc-msg.lvc-agent', exact_text: 'Hi!', wait: 10
+      assert_no_selector '.lvc-seen', visible: true
+    end
+  end
+
+  test 'a reply that lands just before the visitor sends is not skipped' do
+    Livechat.config.attach_files = false
+    visit '/sample'
+    find('#lvc-launcher').click
+    within '#lvc-panel' do
+      fill_in 'Write a message…', with: 'First'
+      click_button 'Send'
+      assert_selector '.lvc-msg.lvc-visitor', text: 'First'
+    end
+
+    conversation = Livechat::Conversation.last
+    within '#lvc-panel' do
+      fill_in 'Write a message…', with: 'Second'
+      conversation.post_agent_message!(body: 'An answer in between', agent_id: '1', agent_label: 'Ada')
+      click_button 'Send'
+      assert_selector '.lvc-msg.lvc-visitor', text: 'Second'
+      assert_equal ['First', 'An answer in between', 'Second'], all('.lvc-msg').map(&:text).last(3)
+    end
+  end
 end

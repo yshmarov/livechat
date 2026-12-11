@@ -31,6 +31,7 @@ el:
     collapse: "Σμίκρυνση"
     open_page: "Άνοιγμα ως σελίδα"
     typing: "%{name} πληκτρολογεί…"
+    seen: "Προβλήθηκε"
     attachments:
       too_many: "Πάρα πολλά αρχεία (έως %{count})."
       too_large: "Το %{name} είναι πολύ μεγάλο."
@@ -70,6 +71,9 @@ el:
       newer: "Νεότερα"
       older: "Παλαιότερα"
       visitor_typing: "Visitor is typing..."
+      seen: "Προβλήθηκε"
+      notify: "Ειδοποιήσεις επιφάνειας εργασίας"
+      new_message_from: "Νέο μήνυμα από %{name}"
     mail:
       visitor_subject: "Ο/Η %{name} σας έγραψε στο %{app}"
       reply_subject: "Ο/Η %{name} σας απάντησε στο %{app}"

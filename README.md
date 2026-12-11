@@ -127,7 +127,13 @@ to one site at a time, for an app that
 | ![The inbox: conversation list on the left and selected thread on the right](docs/screenshots/03-inbox.png) | ![The mobile thread view with reply composer](docs/screenshots/04-conversation.png) |
 
 Every reply carries its author and time, and resolving is recorded in the
-thread. Gated by `authorize_agent`.
+thread. Web addresses and emails in messages are links. "Seen" under your
+latest reply means the visitor has read it. Gated by `authorize_agent`.
+
+The tab title counts unread visitor messages, "(3) LiveChat", on every inbox
+page. Tick **Desktop notifications** at the top of the inbox to also get a
+browser notification for each new visitor message while the tab is in the
+background. Clicking it opens the conversation. The choice is kept per browser.
 
 ### Writing first
 
@@ -165,9 +171,9 @@ with `{ "errors": [...] }`, and an unknown or another tenant's thread is a 404.
 | Request | Returns |
 | --- | --- |
 | `GET inbox/conversations?status=&q=&site=&offset=` | One page of the list: `conversations`, `counts` per status, `sites`, `more`, `per_page`, `token`, `cable` |
-| `GET inbox/token` | `{ token }`, which changes whenever the list would |
-| `GET inbox/conversations/:id` | `conversation`, `messages`, `typing`, `cable`. Marks the visitor's messages read |
-| `GET inbox/conversations/:id/messages?after=<id>` | Newer `messages`, `status` and `typing`, for polling |
+| `GET inbox/token` | `token`, which changes whenever the list would; `unread`, the count of unread visitor messages; and `latest`, the newest of them (`conversation_id`, `message_id`, `name`, `preview`) or null |
+| `GET inbox/conversations/:id` | `conversation`, `messages`, `typing`, `seen_through`, `cable`. Marks the visitor's messages read |
+| `GET inbox/conversations/:id/messages?after=<id>` | Newer `messages`, `status`, `typing` and `seen_through`, for polling |
 | `POST inbox/conversations/:id/messages` | `body` and/or `files[]`. 201 with the `message`, emailed like an inbox reply |
 | `POST inbox/conversations/:id/resolve`, `.../reopen` | The `conversation`. Repeating one does nothing |
 | `POST inbox/conversations/:id/typing` | 204 |
@@ -179,7 +185,8 @@ A conversation is `id`, `status`, `name`, `email`, `site`, `locale`,
 `id`, `author` (`visitor`, `agent` or `system`), `name`, `body`,
 `attachments`, `created_at` (ISO 8601) and `at` (a formatted time). A system
 message carries `event` and `agent` in place of a body, plus a translated `text`.
-`cable` is null unless `config.action_cable` is on.
+`seen_through` is the id of the newest agent message the visitor has read, or
+null. `cable` is null unless `config.action_cable` is on.
 
 ## Configure
 
@@ -220,6 +227,7 @@ Everything is optional — a fresh install works with zero config. In
 | `rate_limit` | `{ to: 30, within: 1.minute }` | Per-IP throttle (Rails 7.2+). `nil` disables |
 | `chat_path` | `<mount_path>/chat` | The chat as a page. A path of your own, `false` for none, or a callable receiving the request — see [The chat as a page](#the-chat-as-a-page) |
 | `guest_cookie_expires_in` | `nil` (20 years) | Lifetime of a guest's `livechat_vid` cookie, counted from their latest message, e.g. `13.months` |
+| `read_receipts` | `true` | Show visitors "Seen" under their latest message once an agent has read it. Agents always see when a visitor read their reply |
 | `mount_path` | `"/livechat"` | Keep in sync with `mount` in `routes.rb` |
 
 A typical initializer:
@@ -821,6 +829,7 @@ to a stream the server signed for it. Under a strict CSP, allow the socket with
 | --- | --- |
 | `window.Livechat.open()` / `.close()` | `open("Hi, I need help with…")` prefills the box — never over a visitor's draft |
 | `data-livechat-open` | Any element opens the panel on click |
+| `<a href="#livechat">` | A plain link opens the panel too, for pages where you can't add attributes (a CMS, Markdown). A link from another page opens it on arrival |
 | `data-livechat-message="…"` | Prefill from that element — great for contextual buttons |
 | `data-livechat-badge-class="…"` | Classes for that element's unread badge, in place of the built-in style |
 | `<%= livechat_button %>` | A plain, unstyled opener button |

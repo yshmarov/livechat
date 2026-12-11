@@ -232,4 +232,62 @@ class InboxSystemTest < ApplicationSystemTestCase
     assert_selector '.status-switch .status-resolved.current'
     assert @conversation.reload.resolved?
   end
+
+  test 'addresses in messages are links' do
+    @conversation.post_visitor_message!('Docs at www.example.com/help, or <i>write</i> to help@example.com')
+
+    visit "/livechat/#{@conversation.id}"
+    assert_selector '.msg.visitor a.msg-link', count: 2
+    web, mail = all('.msg.visitor a.msg-link')
+    assert_equal ['www.example.com/help', 'https://www.example.com/help', '_blank'],
+                 [web.text, web[:href], web[:target]]
+    assert_equal 'mailto:help@example.com', mail[:href]
+    assert_no_selector '.thread i'
+  end
+
+  test 'the agent sees "Seen" once the visitor read the reply' do
+    visit "/livechat/#{@conversation.id}"
+    fill_in 'Write your reply…', with: 'Happy to help'
+    find('.reply textarea').send_keys(%i[control enter])
+    assert_selector '.msg.agent', text: 'Happy to help'
+    assert_no_selector '.thread .seen', visible: true
+
+    @conversation.mark_read_for_visitor!
+    assert_selector '.thread .seen', text: 'Seen', visible: true, wait: 12
+  end
+
+  test 'the tab title counts unread messages, and a new one raises a desktop notification' do
+    # A stand-in for the browser's Notification API, already allowed, and a
+    # window that is not in front: headless Chrome has no notification UI.
+    fake = page.driver.browser.execute_cdp('Page.addScriptToEvaluateOnNewDocument', source: <<~JS)
+      window.__notifications = [];
+      window.Notification = function (title, options) { window.__notifications.push([title, options.body]); };
+      window.Notification.permission = "default";
+      window.Notification.requestPermission = function () {
+        window.Notification.permission = "granted";
+        return Promise.resolve("granted");
+      };
+      document.hasFocus = function () { return false; };
+    JS
+
+    visit '/livechat'
+    assert_selector '.record-row', count: 1
+    assert_match(/\A\(1\) /, page.title)
+    find('.notify-toggle input').check
+    assert_equal '1', page.evaluate_script('localStorage.getItem("livechat:inbox-notify")')
+
+    @conversation.post_visitor_message!('Are you still there?')
+    using_wait_time(12) do
+      assert_selector '.record-copy', text: 'Are you still there?'
+      assert_equal [['New message from Grace', 'Are you still there?']],
+                   page.evaluate_script('window.__notifications')
+    end
+    assert_match(/\A\(2\) /, page.title)
+
+    visit "/livechat?conversation_id=#{@conversation.id}"
+    assert_selector '.msg.visitor', text: 'Are you still there?'
+    assert_no_match(/\A\(\d+\) /, page.title)
+  ensure
+    page.driver.browser.execute_cdp('Page.removeScriptToEvaluateOnNewDocument', identifier: fake['identifier']) if fake
+  end
 end

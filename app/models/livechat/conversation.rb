@@ -209,12 +209,17 @@ module Livechat
     def unread_from_visitor_count = messages.from_visitor.unread.count
 
     def mark_read_for_agent!
-      messages.from_visitor.unread.update_all(read_at: Time.current)
+      mark_read(messages.from_visitor)
     end
 
     def mark_read_for_visitor!
-      messages.from_agent.unread.update_all(read_at: Time.current)
+      mark_read(messages.from_agent)
     end
+
+    # The newest visitor message an agent has read, and the newest agent
+    # message the visitor has read: where each side's "Seen" mark goes.
+    def seen_by_agent_through = messages.from_visitor.where.not(read_at: nil).maximum(:id)
+    def seen_by_visitor_through = messages.from_agent.where.not(read_at: nil).maximum(:id)
 
     def display_name
       visitor_label.presence || visitor_email.presence || "Visitor ##{id}"
@@ -233,6 +238,23 @@ module Livechat
     end
 
     private
+
+    # Returns how many messages it marked, as update_all did. A read that
+    # changed something nudges the conversation's stream, so the other side's
+    # "Seen" mark appears without waiting for its next poll.
+    def mark_read(scope)
+      count = scope.unread.update_all(read_at: Time.current)
+      broadcast_read if count.positive?
+      count
+    end
+
+    def broadcast_read
+      return unless Livechat.action_cable_enabled?
+
+      RactorSupport.broadcast("livechat:conversation:#{id}", { read: true })
+    rescue StandardError => e
+      Rails.logger.error("[livechat] cable broadcast failed: #{e.class}: #{e.message}")
+    end
 
     # Attach only real uploads, and only where attachments are enabled — a
     # host without Active Storage (or with attachments off) drops the files

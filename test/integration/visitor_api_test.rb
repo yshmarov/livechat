@@ -17,7 +17,7 @@ class VisitorApiTest < ActionDispatch::IntegrationTest
     get '/livechat/widget/conversation'
     assert_response :ok
     assert_equal({ 'status' => nil, 'unread' => 0, 'email' => false, 'cable' => nil,
-                   'typing' => false, 'messages' => [] },
+                   'typing' => false, 'seen_through' => nil, 'messages' => [] },
                  response.parsed_body)
   end
 

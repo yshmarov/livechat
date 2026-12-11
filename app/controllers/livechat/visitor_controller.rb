@@ -35,6 +35,7 @@ module Livechat
         email: conversation.visitor_email.present?,
         cable: cable_payload(conversation),
         typing: conversation.typing?('agent'),
+        seen_through: (conversation.seen_by_agent_through if Livechat.config.read_receipts),
         messages: messages.map(&:as_widget_json)
       }
     end
@@ -133,7 +134,7 @@ module Livechat
     end
 
     def empty_state
-      { status: nil, unread: 0, email: false, cable: nil, typing: false, messages: [] }
+      { status: nil, unread: 0, email: false, cable: nil, typing: false, seen_through: nil, messages: [] }
     end
 
     # The signed stream token and cable URL the widget subscribes with, or nil

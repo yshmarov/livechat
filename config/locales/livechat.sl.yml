@@ -31,6 +31,7 @@ sl:
     collapse: "Skrči"
     open_page: "Odpri kot stran"
     typing: "%{name} piše…"
+    seen: "Videno"
     attachments:
       too_many: "Preveč datotek (največ %{count})."
       too_large: "Datoteka %{name} je prevelika."
@@ -70,6 +71,9 @@ sl:
       newer: "Novejše"
       older: "Starejše"
       visitor_typing: "Obiskovalec piše…"
+      seen: "Videno"
+      notify: "Obvestila na namizju"
+      new_message_from: "Novo sporočilo od %{name}"
     mail:
       visitor_subject: "Novo sporočilo od %{name} v %{app}"
       reply_subject: "Nov odgovor od %{name} v %{app}"

@@ -31,6 +31,7 @@ fr:
     collapse: "Réduire"
     open_page: "Ouvrir en pleine page"
     typing: "%{name} écrit…"
+    seen: "Vu"
     attachments:
       too_many: "Trop de fichiers (max %{count})."
       too_large: "%{name} est trop volumineux."
@@ -70,6 +71,9 @@ fr:
       newer: "Plus récents"
       older: "Plus anciens"
       visitor_typing: "Visitor is typing..."
+      seen: "Vu"
+      notify: "Notifications du bureau"
+      new_message_from: "Nouveau message de %{name}"
     mail:
       visitor_subject: "%{name} vous a écrit sur %{app}"
       reply_subject: "%{name} vous a répondu sur %{app}"
