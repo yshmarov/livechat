@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.13.2 - 2026-12-11
+
+- Fixed: on Rails main, `ractorize!` failed at boot for an app with an
+  `enum` on any model, raising `Ractor::IsolationError` ("cannot make a
+  shareable Proc because the outer variable 'validate' may be reassigned").
+  Rails main now wraps each attribute decorator in another object, and the
+  Ractor bridge only recognised a bare Proc; it now follows the wrapper down
+  to it. Released Rails versions were never affected.
+- Costs: none. Apps that never call `ractorize!` run no new code.
+
 ## 1.13.1 - 2026-12-11
 
 - Fixed: every `livechat:` rake task ran its body twice per call, because the
