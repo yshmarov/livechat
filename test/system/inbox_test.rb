@@ -93,4 +93,143 @@ class InboxSystemTest < ApplicationSystemTestCase
     assert_selector '.msg.agent', text: 'Standalone keyboard reply'
     assert_selector '.reply textarea:focus'
   end
+
+  test 'visitor data is shown as text, never as markup' do
+    hostile = '<img src=x onerror="window.pwned=1">'
+    start_conversation(token: 'hostile', visitor_label: hostile).post_visitor_message!("<b>#{hostile}</b>")
+
+    visit '/livechat'
+    assert_selector '.record-name', text: hostile
+    find('.record-name', text: hostile).click
+
+    assert_selector '.msg.visitor', text: "<b>#{hostile}</b>"
+    assert_no_selector '.lvc-dashboard img'
+    assert_no_selector '.thread b'
+    assert_nil page.evaluate_script('window.pwned')
+  end
+
+  test 'opening a thread from the list stays on the page, and Back closes it' do
+    visit '/livechat'
+    page.execute_script('window.sameDocument = true')
+    find('.record-name', text: 'Grace').click
+
+    assert_selector '.dashboard-shell.has-selected'
+    assert_selector '.msg.visitor', text: 'Can you help with my account?'
+    assert_selector '.record-row.active .record-name', text: 'Grace'
+    assert_current_path(/conversation_id=#{@conversation.id}/)
+    assert page.evaluate_script('window.sameDocument'), 'the page reloaded'
+
+    page.go_back
+    assert_selector '.empty-state'
+    assert_no_selector '.dashboard-shell.has-selected'
+  end
+
+  test 'search and tabs filter the list in place' do
+    start_conversation(token: 'billing', visitor_label: 'Ada').post_visitor_message!('my invoice is wrong')
+    resolved = start_conversation(token: 'done', visitor_label: 'Alan')
+    resolved.post_visitor_message!('thanks')
+    resolved.resolve_by!('Ada')
+
+    visit '/livechat'
+    assert_selector '.record-name', count: 2
+    fill_in 'Search', with: 'invoice'
+    click_button 'Search'
+    assert_current_path(/q=invoice/)
+    assert_selector '.record-name', count: 1, text: 'Ada'
+
+    fill_in 'Search', with: ''
+    click_button 'Search'
+    find('.tabs a', text: 'Resolved').click
+    assert_selector '.tabs a.active', text: 'Resolved'
+    assert_selector '.record-name', count: 1, text: 'Alan'
+  end
+
+  test 'the list and an open thread update while the agent watches' do
+    visit "/livechat?conversation_id=#{@conversation.id}"
+    assert_selector '.msg.visitor', count: 1
+
+    start_conversation(token: 'late', visitor_label: 'Late Lucy').post_visitor_message!('just arrived')
+    @conversation.post_visitor_message!('Still there?')
+
+    using_wait_time(12) do
+      assert_selector '.record-name', text: 'Late Lucy'
+      assert_selector '.msg.visitor', text: 'Still there?'
+    end
+  end
+
+  test 'an agent writes first and lands in the new thread' do
+    grace = Struct.new(:id, :name, :email).new(7, 'Grace Hopper', 'grace@example.com')
+    Livechat.config.find_visitor = ->(id) { grace if id == '7' }
+
+    visit '/livechat/new?visitor_id=7'
+    assert_selector 'h1', text: 'Grace Hopper'
+    fill_in 'Write your message…', with: 'Your invoice is ready'
+    within('form.reply') { click_button 'Send' }
+
+    assert_selector '.msg.agent', text: 'Your invoice is ready'
+    conversation = Livechat::Conversation.find_by!(visitor_id: '7')
+    assert_current_path "/livechat/#{conversation.id}"
+  end
+
+  test 'a rejected reply keeps the draft and says why' do
+    visit "/livechat/#{@conversation.id}"
+    too_long = 'x' * (Livechat::Message::MAX_BODY_LENGTH + 1)
+    find('.reply textarea').set(too_long)
+    within('form.reply') { click_button 'Send' }
+
+    assert_selector '.flash.alert', text: /too long/i
+    assert_equal too_long, find('.reply textarea').value
+    assert_equal 0, @conversation.messages.from_agent.count
+  end
+
+  test 'a reply can carry a file' do
+    Livechat.config.attach_files = true
+    visit "/livechat/#{@conversation.id}"
+
+    find('input.reply-file', visible: :all).attach_file(file_fixture('pixel.png'), make_visible: true)
+    assert_selector '.chips .chip-name', text: 'pixel.png'
+    within('form.reply') { click_button 'Send' }
+
+    assert_selector '.msg.agent .att-img img[alt="pixel.png"]'
+    assert_no_selector '.chips .chip'
+    assert_equal 1, @conversation.messages.from_agent.sole.files.count
+  end
+
+  test 'a visitor message that lands just before a reply is not skipped' do
+    visit "/livechat/#{@conversation.id}"
+    assert_selector '.msg.visitor', count: 1
+    fill_in 'Write your reply…', with: 'Here is the answer'
+    @conversation.post_visitor_message!('Sorry, one more detail') # before the next poll
+    find('.reply textarea').send_keys(%i[control enter])
+
+    assert_selector '.msg.agent', text: 'Here is the answer'
+    assert_selector '.msg.visitor', text: 'Sorry, one more detail'
+    assert_equal ['Can you help with my account?', 'Sorry, one more detail', 'Here is the answer'],
+                 all('.thread .msg').map(&:text)
+  end
+
+  test 'a link to a thread that is gone shows the list' do
+    visit '/livechat?conversation_id=999999'
+
+    assert_selector '.empty-state'
+    assert_no_selector '.dashboard-shell.has-selected'
+    assert_no_current_path(/conversation_id/)
+    assert_selector '.record-name', text: 'Grace'
+  end
+
+  test 'a stale CSRF token reloads the page once, and the next try works' do
+    visit "/livechat/#{@conversation.id}"
+    assert_selector '.status-switch .status-open.current'
+    page.execute_script('window.sameDocument = true')
+    page.driver.browser.manage.delete_all_cookies # the session, and with it the token, is gone
+
+    within('.status-switch') { click_button 'Resolved' }
+    assert_no_selector '.status-switch button[disabled]'
+    assert_nil page.evaluate_script('window.sameDocument'), 'the page did not reload'
+    assert @conversation.reload.open?
+
+    within('.status-switch') { click_button 'Resolved' }
+    assert_selector '.status-switch .status-resolved.current'
+    assert @conversation.reload.resolved?
+  end
 end

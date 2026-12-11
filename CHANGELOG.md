@@ -1,7 +1,37 @@
 # Changelog
 
-## Unreleased
+## 1.13.0 - unreleased
 
+- The inbox is a JSON API under `<mount_path>/inbox/`: the list (with counts,
+  unread badges, sites and paging), a thread, polling for new messages, reply,
+  resolve, reopen, typing, and writing first to a visitor. It is gated by
+  `authorize_agent` and scoped to the request's tenant. Writes take the CSRF
+  token as an `X-CSRF-Token` header. Failures are JSON: 422 with `errors`, and
+  404 for a thread outside the request's tenant. It is public API, documented
+  in the README: fields may be added within 1.x, never removed or renamed. It
+  is also the contract a port of the server to another framework implements.
+- The inbox pages are now drawn in the browser by `dashboard.js` from that API.
+  They look and behave as before, at the same URLs (`/livechat`,
+  `?conversation_id=`, `/livechat/:id`, `/livechat/new?visitor_id=`), with
+  three differences:
+  - Opening a thread, searching and changing tabs happen in place, and Back
+    and Forward walk through them.
+  - The list refreshes in place instead of reloading the page.
+  - A rejected reply keeps its draft and shows why above the box.
+  - When the session or its CSRF token has expired, the page reloads once
+    (never in a loop) instead of failing quietly. A link to a thread that no
+    longer exists shows the list.
+- The inbox now needs JavaScript. The no-JS fallbacks (the plain Search
+  button and file field, and replying or resolving by form post) are gone.
+- Removed: the form and poll endpoints the old pages used, all private:
+  `POST <mount_path>` (writing first), `POST /:id/messages`, `/:id/resolve`,
+  `/:id/reopen`, `/:id/typing`, and `GET /poll` and `/:id/poll`. Use the
+  JSON API above, or `Conversation#reply_by!`, `#resolve_by!` and `#reopen_by!`
+  from Ruby.
+- Inbox message JSON gains `created_at` (ISO 8601), and system messages gain
+  `event` and `agent`.
+- The recorder button only appears where the browser can record, instead of
+  explaining that it cannot when clicked.
 - Guest tokens are stored as a SHA-256 digest (`sha256:<hex>`), not as the
   raw `livechat_vid` cookie value, so a database copy or backup can no longer
   be replayed as a guest's cookie. Lookups (`for_visitor`, `claim!`, attachment
@@ -20,9 +50,9 @@
   `Livechat::Conversation.for_visitor` or `guest_token_matches?`. Until the
   rake task has run, a raw token is still accepted from its owner's cookie.
   The cap needs a cache store shared by your processes; with a null store
-  nothing is counted, and per-process memory stores count per process. Guests
-  behind one shared address (an office, a proxy that hides visitors) share its
-  20 a day: set `rate_limit`'s `by:` as the README describes, or raise it.
+  nothing is counted, and per-process memory stores count per process. Once
+  it is on, guests behind one shared address (an office, a proxy that hides
+  visitors) share one count: set `rate_limit`'s `by:` as the README describes.
 
 ## 1.12.0 - 2026-12-11
 

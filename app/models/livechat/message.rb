@@ -89,14 +89,15 @@ module Livechat
     # Action Cable broadcast can build it without a request.
     def as_inbox_json(conversation = self.conversation)
       if system?
-        { id: id, author: 'system',
+        { id: id, author: 'system', event: event, agent: agent_label,
           text: I18n.t("livechat.events.#{event}", agent: agent_label,
                                                    default: "%{agent} #{event} the conversation"),
-          at: created_at.to_fs(:short) }
+          at: created_at.to_fs(:short), created_at: created_at.iso8601 }
       else
         { id: id, author: author_type,
           name: agent? ? agent_label : conversation.display_name,
-          body: body, attachments: attachments_json, at: created_at.to_fs(:short) }
+          body: body, attachments: attachments_json, at: created_at.to_fs(:short),
+          created_at: created_at.iso8601 }
       end
     end
 

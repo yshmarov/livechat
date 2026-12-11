@@ -50,22 +50,23 @@ class TenantTest < ActionDispatch::IntegrationTest
     as_agent!
     host! 'a.example.com'
 
-    get '/livechat'
-    assert_includes response.body, 'from A'
-    assert_not_includes response.body, 'from B'
+    get '/livechat/inbox/conversations'
+    assert_equal ['from A'], response.parsed_body['conversations'].pluck('preview')
 
     get "/livechat/#{b.id}"
     assert_response :not_found
-    post "/livechat/#{b.id}/messages", params: { body: 'leak' }
+    get "/livechat/inbox/conversations/#{b.id}"
     assert_response :not_found
-    post "/livechat/#{b.id}/resolve"
+    post "/livechat/inbox/conversations/#{b.id}/messages", params: { body: 'leak' }
+    assert_response :not_found
+    post "/livechat/inbox/conversations/#{b.id}/resolve"
     assert_response :not_found
     assert_equal 0, b.messages.from_agent.count
 
-    get '/livechat/poll'
+    get '/livechat/inbox/token'
     token = response.parsed_body['token']
     b.post_visitor_message!('more from B')
-    get '/livechat/poll'
+    get '/livechat/inbox/token'
     assert_equal token, response.parsed_body['token'], "another tenant's activity moved the poll token"
   end
 
@@ -76,9 +77,8 @@ class TenantTest < ActionDispatch::IntegrationTest
     visitor_post 'a.example.com', 'hello'
     assert_nil Livechat::Conversation.last.tenant
     as_agent!
-    get '/livechat'
-    assert_includes response.body, 'hello'
-    assert_includes response.body, 'stamped before'
+    get '/livechat/inbox/conversations'
+    assert_equal ['hello', 'stamped before'].sort, response.parsed_body['conversations'].pluck('preview').sort
   end
 
   test 'with tenancy off, an install that never ran livechat:tenant still works' do
@@ -88,8 +88,9 @@ class TenantTest < ActionDispatch::IntegrationTest
       as_agent!
       get '/livechat'
       assert_response :ok
-      assert_includes response.body, 'hello'
-      get '/livechat/poll'
+      get '/livechat/inbox/conversations'
+      assert_equal ['hello'], response.parsed_body['conversations'].pluck('preview')
+      get '/livechat/inbox/token'
       assert_response :ok
     end
   end
@@ -98,8 +99,8 @@ class TenantTest < ActionDispatch::IntegrationTest
     Livechat.config.tenant = nil
     Livechat::Conversation.create!(visitor_id: '42').post_visitor_message!('made by the host')
     as_agent!
-    get '/livechat'
-    assert_includes response.body, 'made by the host'
+    get '/livechat/inbox/conversations'
+    assert_equal ['made by the host'], response.parsed_body['conversations'].pluck('preview')
     get '/livechat/widget/conversation', as: :json
     assert_equal ['made by the host'], response.parsed_body['messages'].pluck('body')
   end

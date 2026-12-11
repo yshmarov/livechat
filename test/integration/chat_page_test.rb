@@ -34,7 +34,9 @@ class ChatPageTest < ActionDispatch::IntegrationTest
 
     get "/livechat/#{conversation.id}"
     assert_response :ok
-    assert_includes response.body, 'Hello'
+    assert_includes response.body, 'data-livechat-inbox'
+    get "/livechat/inbox/conversations/#{conversation.id}"
+    assert_equal ['Hello'], response.parsed_body['messages'].pluck('body')
   end
 
   test 'is forbidden where the widget is disabled' do
