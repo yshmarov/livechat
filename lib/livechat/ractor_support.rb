@@ -105,9 +105,19 @@ module Livechat
     def self.prepare_attributes(model)
       prepare_attributes(model.superclass) if model.superclass.respond_to?(:pending_attribute_modifications, true)
       model.send(:pending_attribute_modifications)&.each do |modification|
-        next unless modification.respond_to?(:decorator) && modification.decorator.is_a?(Proc)
+        bridge_decorator(modification) if modification.respond_to?(:decorator)
+      end
+    end
 
-        modification.decorator = Decorator.new(modification.decorator)
+    # Rails main wraps a decorator in another object that keeps it as its own
+    # `decorator` (so encryption stays outermost), so follow that chain down
+    # to the Proc rather than looking only at the outermost object.
+    def self.bridge_decorator(holder)
+      decorator = holder.decorator
+      if decorator.is_a?(Proc)
+        holder.decorator = Decorator.new(decorator)
+      elsif decorator.respond_to?(:decorator) && decorator.respond_to?(:decorator=) && !decorator.frozen?
+        bridge_decorator(decorator)
       end
     end
 

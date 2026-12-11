@@ -98,4 +98,22 @@ class RactorSupportTest < ActiveSupport::TestCase
     refute Livechat.config.enabled.call(nil)
     refute_predicate Livechat.config, :frozen?
   end
+
+  test 'attribute decorators are bridged inside a wrapper around them' do
+    wrapper = Struct.new(:decorator) do
+      def call(name, type) = decorator.call(name, type)
+    end
+    pending = Struct.new(:names, :decorator)
+    validate = true
+    decorator = ->(name, type) { [name, type, validate] }
+    validate = {}
+    assert_raises(Ractor::IsolationError) { Ractor.make_shareable(wrapper.new(decorator)) }
+
+    modification = pending.new(['status'], wrapper.new(decorator))
+    Livechat::RactorSupport.bridge_decorator(modification)
+
+    assert_instance_of Livechat::RactorSupport::Decorator, modification.decorator.decorator
+    assert Ractor.shareable?(Ractor.make_shareable(modification))
+    assert_equal ['status', 'string', {}], modification.decorator.call('status', 'string')
+  end
 end
