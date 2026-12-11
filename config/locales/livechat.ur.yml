@@ -31,6 +31,7 @@ ur:
     collapse: "چھوٹا کریں"
     open_page: "صفحے کے طور پر کھولیں"
     typing: "%{name} is typing..."
+    seen: "دیکھ لیا گیا"
     attachments:
       too_many: "بہت زیادہ فائلیں (زیادہ سے زیادہ %{count})۔"
       too_large: "%{name} بہت بڑی ہے۔"
@@ -70,6 +71,9 @@ ur:
       newer: "نئے"
       older: "پرانے"
       visitor_typing: "Visitor is typing..."
+      seen: "دیکھ لیا گیا"
+      notify: "ڈیسک ٹاپ اطلاعات"
+      new_message_from: "%{name} کی طرف سے نیا پیغام"
     mail:
       visitor_subject: "%{name} نے آپ کو %{app} پر لکھا"
       reply_subject: "%{name} نے آپ کو %{app} پر جواب دیا"

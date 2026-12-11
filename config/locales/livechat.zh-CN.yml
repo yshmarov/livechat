@@ -31,6 +31,7 @@
     collapse: "缩小"
     open_page: "以页面打开"
     typing: "%{name} is typing..."
+    seen: "已读"
     attachments:
       too_many: "文件过多（最多 %{count} 个）。"
       too_large: "%{name} 太大。"
@@ -70,6 +71,9 @@
       newer: "较新"
       older: "较旧"
       visitor_typing: "Visitor is typing..."
+      seen: "已读"
+      notify: "桌面通知"
+      new_message_from: "来自 %{name} 的新消息"
     mail:
       visitor_subject: "%{name} 在 %{app} 上给您留言"
       reply_subject: "%{name} 在 %{app} 上回复了您"

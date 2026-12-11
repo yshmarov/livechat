@@ -31,6 +31,7 @@ vi:
     collapse: "Thu gọn"
     open_page: "Mở dưới dạng trang"
     typing: "%{name} is typing..."
+    seen: "Đã xem"
     attachments:
       too_many: "Quá nhiều tệp (tối đa %{count})."
       too_large: "%{name} quá lớn."
@@ -70,6 +71,9 @@ vi:
       newer: "Mới hơn"
       older: "Cũ hơn"
       visitor_typing: "Visitor is typing..."
+      seen: "Đã xem"
+      notify: "Thông báo trên màn hình"
+      new_message_from: "Tin nhắn mới từ %{name}"
     mail:
       visitor_subject: "%{name} đã nhắn tin cho bạn trên %{app}"
       reply_subject: "%{name} đã trả lời bạn trên %{app}"

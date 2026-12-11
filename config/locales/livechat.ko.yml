@@ -31,6 +31,7 @@ ko:
     collapse: "축소"
     open_page: "페이지로 열기"
     typing: "%{name} is typing..."
+    seen: "읽음"
     attachments:
       too_many: "파일이 너무 많습니다 (최대 %{count}개)."
       too_large: "%{name}이(가) 너무 큽니다."
@@ -70,6 +71,9 @@ ko:
       newer: "최신"
       older: "이전"
       visitor_typing: "Visitor is typing..."
+      seen: "읽음"
+      notify: "데스크톱 알림"
+      new_message_from: "%{name}님의 새 메시지"
     mail:
       visitor_subject: "%{name}님이 %{app}에서 메시지를 보냈습니다"
       reply_subject: "%{name}님이 %{app}에서 답장했습니다"

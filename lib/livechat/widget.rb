@@ -166,7 +166,8 @@ module Livechat
           expand: t(:expand, 'Expand'),
           collapse: t(:collapse, 'Collapse'),
           openPage: t(:open_page, 'Open as a page'),
-          typing: t(:typing, '%{name} is typing...', name: t(:team, 'Support'))
+          typing: t(:typing, '%{name} is typing...', name: t(:team, 'Support')),
+          seen: t(:seen, 'Seen')
         }
       end
 

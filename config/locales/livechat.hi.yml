@@ -31,6 +31,7 @@ hi:
     collapse: "छोटा करें"
     open_page: "पेज के रूप में खोलें"
     typing: "%{name} is typing..."
+    seen: "देखा गया"
     attachments:
       too_many: "बहुत सारी फ़ाइलें (अधिकतम %{count})।"
       too_large: "%{name} बहुत बड़ी है।"
@@ -70,6 +71,9 @@ hi:
       newer: "नए"
       older: "पुराने"
       visitor_typing: "Visitor is typing..."
+      seen: "देखा गया"
+      notify: "डेस्कटॉप सूचनाएँ"
+      new_message_from: "%{name} का नया संदेश"
     mail:
       visitor_subject: "%{name} ने आपको %{app} पर लिखा"
       reply_subject: "%{name} ने आपको %{app} पर जवाब दिया"

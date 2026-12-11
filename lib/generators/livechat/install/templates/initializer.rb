@@ -130,6 +130,10 @@ Livechat.configure do |config|
   # default) is Rails' permanent cookie: 20 years.
   # config.guest_cookie_expires_in = 13.months
 
+  # Show visitors "Seen" under their latest message once an agent has read
+  # it. Off by default; agents always see when a visitor read their reply.
+  # config.show_seen_to_visitors = true
+
   # Default mount path used by `mount_livechat`.
   # Override only if you mount the engine manually.
   # config.mount_path = "/livechat"

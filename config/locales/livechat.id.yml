@@ -31,6 +31,7 @@ id:
     collapse: "Perkecil"
     open_page: "Buka sebagai halaman"
     typing: "%{name} is typing..."
+    seen: "Dilihat"
     attachments:
       too_many: "Terlalu banyak file (maks. %{count})."
       too_large: "%{name} terlalu besar."
@@ -70,6 +71,9 @@ id:
       newer: "Lebih baru"
       older: "Lebih lama"
       visitor_typing: "Visitor is typing..."
+      seen: "Dilihat"
+      notify: "Notifikasi desktop"
+      new_message_from: "Pesan baru dari %{name}"
     mail:
       visitor_subject: "%{name} menulis kepada Anda di %{app}"
       reply_subject: "%{name} membalas Anda di %{app}"

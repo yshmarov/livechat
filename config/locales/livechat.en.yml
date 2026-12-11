@@ -31,6 +31,7 @@ en:
     collapse: "Collapse"
     open_page: "Open as a page"
     typing: "%{name} is typing..."
+    seen: "Seen"
     attachments:
       too_many: "Too many files (max %{count})."
       too_large: "%{name} is too large."
@@ -70,6 +71,9 @@ en:
       newer: "Newer"
       older: "Older"
       visitor_typing: "Visitor is typing..."
+      seen: "Seen"
+      notify: "Desktop notifications"
+      new_message_from: "New message from %{name}"
     mail:
       visitor_subject: "%{name} wrote to you on %{app}"
       reply_subject: "%{name} replied to you on %{app}"

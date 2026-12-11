@@ -31,6 +31,7 @@ hr:
     collapse: "Smanji"
     open_page: "Otvori kao stranicu"
     typing: "%{name} piše…"
+    seen: "Viđeno"
     attachments:
       too_many: "Previše datoteka (najviše %{count})."
       too_large: "%{name} je prevelika."
@@ -70,6 +71,9 @@ hr:
       newer: "Novije"
       older: "Starije"
       visitor_typing: "Visitor is typing..."
+      seen: "Viđeno"
+      notify: "Obavijesti na radnoj površini"
+      new_message_from: "Nova poruka od %{name}"
     mail:
       visitor_subject: "%{name} vam je pisao/la na %{app}"
       reply_subject: "%{name} vam je odgovorio/la na %{app}"

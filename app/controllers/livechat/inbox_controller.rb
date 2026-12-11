@@ -38,9 +38,19 @@ module Livechat
       }
     end
 
-    # GET inbox/token — cheap: changes whenever the list would.
+    # GET inbox/token — cheap: changes whenever the list would. Also what the
+    # tab title and desktop alerts need: how many visitor messages wait
+    # unread, and the newest of them.
     def token
-      render json: { token: inbox_token }
+      unread = Message.from_visitor.unread.where(conversation_id: tenant_conversations.select(:id))
+      latest = unread.order(id: :desc).includes(:conversation).first
+
+      render json: {
+        token: inbox_token,
+        unread: unread.count,
+        latest: latest && { conversation_id: latest.conversation_id, message_id: latest.id,
+                            name: latest.conversation.display_name, preview: latest.preview }
+      }
     end
 
     # GET inbox/conversations/:id — the thread, read by the agent opening it.
@@ -51,6 +61,7 @@ module Livechat
       render json: {
         conversation: conversation_json(@conversation),
         typing: @conversation.typing?('visitor'),
+        seen_through: @conversation.seen_by_visitor_through,
         cable: cable_payload("livechat:conversation:#{@conversation.id}"),
         messages: messages.map { |message| message.as_inbox_json(@conversation) }
       }
@@ -68,6 +79,7 @@ module Livechat
       render json: {
         status: @conversation.status,
         typing: @conversation.typing?('visitor'),
+        seen_through: @conversation.seen_by_visitor_through,
         messages: messages.map { |message| message.as_inbox_json(@conversation) }
       }
     end

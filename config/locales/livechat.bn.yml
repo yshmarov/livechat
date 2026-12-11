@@ -31,6 +31,7 @@ bn:
     collapse: "ছোট করুন"
     open_page: "পৃষ্ঠা হিসেবে খুলুন"
     typing: "%{name} is typing..."
+    seen: "দেখা হয়েছে"
     attachments:
       too_many: "অনেক বেশি ফাইল (সর্বোচ্চ %{count})।"
       too_large: "%{name} খুব বড়।"
@@ -70,6 +71,9 @@ bn:
       newer: "নতুনতর"
       older: "পুরনো"
       visitor_typing: "Visitor is typing..."
+      seen: "দেখা হয়েছে"
+      notify: "ডেস্কটপ বিজ্ঞপ্তি"
+      new_message_from: "%{name}-এর কাছ থেকে নতুন বার্তা"
     mail:
       visitor_subject: "%{name} আপনাকে %{app}-এ লিখেছেন"
       reply_subject: "%{name} আপনাকে %{app}-এ উত্তর দিয়েছেন"

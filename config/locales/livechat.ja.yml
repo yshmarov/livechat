@@ -31,6 +31,7 @@ ja:
     collapse: "縮小"
     open_page: "ページとして開く"
     typing: "%{name} is typing..."
+    seen: "既読"
     attachments:
       too_many: "ファイルが多すぎます(最大%{count}件)。"
       too_large: "%{name}が大きすぎます。"
@@ -70,6 +71,9 @@ ja:
       newer: "新しい"
       older: "古い"
       visitor_typing: "Visitor is typing..."
+      seen: "既読"
+      notify: "デスクトップ通知"
+      new_message_from: "%{name}さんから新しいメッセージ"
     mail:
       visitor_subject: "%{name}さんが%{app}であなたにメッセージを送りました"
       reply_subject: "%{name}さんが%{app}であなたに返信しました"

@@ -347,6 +347,9 @@
   & .thread .msg.visitor { align-self: flex-start; background: var(--lvc-bg); border: 1px solid var(--lvc-border); border-bottom-left-radius: 4px; }
   & .thread .msg.agent { align-self: flex-end; background: var(--lvc-accent); color: var(--lvc-accent-text); border-bottom-right-radius: 4px; }
   & .thread .system { align-self: center; color: var(--lvc-muted); font-size: 12px; margin: 8px 0; }
+  & .thread .msg a.msg-link { color: inherit; text-decoration: underline; }
+  & .thread .seen { align-self: flex-end; color: var(--lvc-muted); font-size: 11px; margin: -2px 4px 4px; }
+  & .notify-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--lvc-muted); cursor: pointer; }
   & .thread .typing { align-self: flex-start; color: var(--lvc-muted); font-size: 12px; font-style: italic; margin: 8px 4px 2px; }
   & .thread .msg .atts { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
   & .thread .msg .att-img img { max-width: 100%; max-height: 240px; border-radius: 8px; display: block; }

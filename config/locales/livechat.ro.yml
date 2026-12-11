@@ -31,6 +31,7 @@ ro:
     collapse: "Micșorează"
     open_page: "Deschide ca pagină"
     typing: "%{name} scrie…"
+    seen: "Văzut"
     attachments:
       too_many: "Prea multe fișiere (max. %{count})."
       too_large: "%{name} este prea mare."
@@ -70,6 +71,9 @@ ro:
       newer: "Mai noi"
       older: "Mai vechi"
       visitor_typing: "Visitor is typing..."
+      seen: "Văzut"
+      notify: "Notificări pe desktop"
+      new_message_from: "Mesaj nou de la %{name}"
     mail:
       visitor_subject: "%{name} v-a scris pe %{app}"
       reply_subject: "%{name} v-a răspuns pe %{app}"

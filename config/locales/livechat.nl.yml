@@ -31,6 +31,7 @@ nl:
     collapse: "Verkleinen"
     open_page: "Openen als pagina"
     typing: "%{name} typt…"
+    seen: "Gezien"
     attachments:
       too_many: "Te veel bestanden (max. %{count})."
       too_large: "%{name} is te groot."
@@ -70,6 +71,9 @@ nl:
       newer: "Nieuwer"
       older: "Ouder"
       visitor_typing: "Visitor is typing..."
+      seen: "Gezien"
+      notify: "Bureaubladmeldingen"
+      new_message_from: "Nieuw bericht van %{name}"
     mail:
       visitor_subject: "%{name} heeft je een bericht gestuurd op %{app}"
       reply_subject: "%{name} heeft je geantwoord op %{app}"
