@@ -26,7 +26,10 @@ module Livechat
       cancel_recording: 'Cancel recording',
       recording: 'Recording %{time}',
       microphone_denied: 'Microphone access was blocked. Allow microphone access in your browser and try again.',
-      microphone_error: 'Could not start audio recording.'
+      microphone_error: 'Could not start audio recording.',
+      seen: 'Seen',
+      notify: 'Desktop notifications',
+      new_message_from: 'New message from %{name}'
     }.freeze
 
     # Everything dashboard.js needs to render one inbox page: which page it is,

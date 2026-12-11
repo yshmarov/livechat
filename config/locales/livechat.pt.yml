@@ -31,6 +31,7 @@ pt:
     collapse: "Reduzir"
     open_page: "Abrir como página"
     typing: "%{name} está a escrever…"
+    seen: "Visto"
     attachments:
       too_many: "Muitos arquivos (máx. %{count})."
       too_large: "%{name} é muito grande."
@@ -70,6 +71,9 @@ pt:
       newer: "Mais recentes"
       older: "Mais antigas"
       visitor_typing: "Visitor is typing..."
+      seen: "Visto"
+      notify: "Notificações no ambiente de trabalho"
+      new_message_from: "Nova mensagem de %{name}"
     mail:
       visitor_subject: "%{name} escreveu para você no %{app}"
       reply_subject: "%{name} respondeu a você no %{app}"

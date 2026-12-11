@@ -31,6 +31,7 @@ bg:
     collapse: "Смали"
     open_page: "Отвори като страница"
     typing: "%{name} пише…"
+    seen: "Видяно"
     attachments:
       too_many: "Твърде много файлове (макс. %{count})."
       too_large: "%{name} е твърде голям."
@@ -70,6 +71,9 @@ bg:
       newer: "По-нови"
       older: "По-стари"
       visitor_typing: "Visitor is typing..."
+      seen: "Видяно"
+      notify: "Известия на работния плот"
+      new_message_from: "Ново съобщение от %{name}"
     mail:
       visitor_subject: "%{name} ви писа в %{app}"
       reply_subject: "%{name} ви отговори в %{app}"

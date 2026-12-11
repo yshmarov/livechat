@@ -31,6 +31,7 @@ ru:
     collapse: "Свернуть"
     open_page: "Открыть на отдельной странице"
     typing: "%{name} is typing..."
+    seen: "Просмотрено"
     attachments:
       too_many: "Слишком много файлов (макс. %{count})."
       too_large: "%{name} слишком большой."
@@ -70,6 +71,9 @@ ru:
       newer: "Новее"
       older: "Старше"
       visitor_typing: "Visitor is typing..."
+      seen: "Просмотрено"
+      notify: "Уведомления на рабочем столе"
+      new_message_from: "Новое сообщение от %{name}"
     mail:
       visitor_subject: "%{name} написал(а) вам в %{app}"
       reply_subject: "%{name} ответил(а) вам в %{app}"

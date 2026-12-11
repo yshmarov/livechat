@@ -31,6 +31,7 @@ uk:
     collapse: "Згорнути"
     open_page: "Відкрити на окремій сторінці"
     typing: "%{name} is typing..."
+    seen: "Переглянуто"
     attachments:
       too_many: "Забагато файлів (максимум %{count})."
       too_large: "%{name} завеликий."
@@ -70,6 +71,9 @@ uk:
       newer: "Новіші"
       older: "Старіші"
       visitor_typing: "Visitor is typing..."
+      seen: "Переглянуто"
+      notify: "Сповіщення на робочому столі"
+      new_message_from: "Нове повідомлення від %{name}"
     mail:
       visitor_subject: "%{name} написав(ла) вам у %{app}"
       reply_subject: "%{name} відповів(ла) вам у %{app}"

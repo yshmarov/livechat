@@ -203,6 +203,12 @@ module Livechat
     # the thread's own leaves them unable to read the replies to it.
     attr_accessor :guest_cookie_expires_in
 
+    # Show visitors a "Seen" mark under their last message once an agent has
+    # read it. Off by default: a team that reads first and answers later would
+    # otherwise look like it is ignoring the visitor. Agents always see when
+    # the visitor read their reply, whatever this says.
+    attr_accessor :show_seen_to_visitors
+
     def initialize
       @app_name = nil
       @enabled = ->(_request) { true }
@@ -232,6 +238,7 @@ module Livechat
       @mount_path = '/livechat'
       @chat_path = nil
       @guest_cookie_expires_in = nil
+      @show_seen_to_visitors = false
       @attach_files = true
       @storage_service = nil
       @max_attachments = 5

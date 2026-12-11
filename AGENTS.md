@@ -75,7 +75,7 @@ Then in the running app: load any page, confirm the bubble appears bottom-right,
 | Way | How |
 | --- | --- |
 | The launcher bubble | On by default. `config.show_launcher = false` to remove it |
-| Your own element | `<%= livechat_button %>`, or any element with `data-livechat-open` |
+| Your own element | `<%= livechat_button %>`, any element with `data-livechat-open`, or a plain `<a href="#livechat">` |
 | JavaScript | `window.Livechat.open()` |
 | A page of its own | `/livechat/chat` — link it with `Livechat.chat_path(locale: I18n.locale)` |
 
@@ -195,6 +195,7 @@ Everything is optional; a fresh install works with zero config. Full list with c
 | `guest_conversations_per_day` | `nil` | New guest conversations per address per day, in `Rails.cache`. Off when `nil`/`false` |
 | `chat_path` | `<mount_path>/chat` | The chat as a page; a path of the host's own page rendering `livechat_chat`, `false`, or a callable receiving the request |
 | `guest_cookie_expires_in` | `nil` (20 years) | Guest cookie lifetime from the latest message; match it to the retention you state |
+| `show_seen_to_visitors` | `false` | Visitors see "Seen" once an agent read their message. Agents always see the visitor's side |
 | `mount_path` | `"/livechat"` | Keep in sync with `mount_livechat at:` |
 | `on_visitor_message`, `on_agent_message` | no-ops | Run inline after save — Slack, Noticed, push |
 

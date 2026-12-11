@@ -32,6 +32,27 @@
   `event` and `agent`.
 - The recorder button only appears where the browser can record, instead of
   explaining that it cannot when clicked.
+- Web addresses (`https://…`, `www.…`) and emails in messages are links, in
+  the widget and the inbox. They open in a new tab. Trailing punctuation and
+  unmatched brackets stay outside the link. Messages are still never rendered
+  as HTML.
+- "Seen" marks: under the agent's latest reply once the visitor has read it,
+  in the inbox. Visitors can get the same mark under their own latest message
+  once an agent has read it, with `config.show_seen_to_visitors = true`; it is
+  off by default, so reading a chat now and answering later does not look like
+  ignoring it. The widget poll (null while that is off) and the inbox thread
+  JSON gain `seen_through`. With Action Cable on, a read
+  nudges the conversation's stream so the mark appears at once.
+- The inbox tab title counts unread visitor messages, "(3) LiveChat", on every
+  inbox page, and an opt-in **Desktop notifications** box raises a browser
+  notification for a new visitor message while the tab is in the background.
+  `GET inbox/token` gains `unread` and `latest`. The token poll now also runs
+  in a background tab, every 15 seconds.
+- A link to `#livechat` opens the widget's panel: in place on the same page,
+  or on arrival from another page. The hash is removed afterwards.
+- Fixed: a reply that reached the widget between its polls could be skipped
+  for good when the visitor sent a message before the next poll. The widget
+  now fetches everything after the last message it shows, as the inbox does.
 - Guest tokens are stored as a SHA-256 digest (`sha256:<hex>`), not as the
   raw `livechat_vid` cookie value, so a database copy or backup can no longer
   be replayed as a guest's cookie. Lookups (`for_visitor`, `claim!`, attachment

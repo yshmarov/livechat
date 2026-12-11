@@ -31,6 +31,7 @@ ar:
     collapse: "تصغير"
     open_page: "فتح كصفحة"
     typing: "%{name} is typing..."
+    seen: "تمت المشاهدة"
     attachments:
       too_many: "ملفات كثيرة جدًا (بحد أقصى %{count})."
       too_large: "%{name} كبير جدًا."
@@ -70,6 +71,9 @@ ar:
       newer: "الأحدث"
       older: "الأقدم"
       visitor_typing: "Visitor is typing..."
+      seen: "تمت المشاهدة"
+      notify: "إشعارات سطح المكتب"
+      new_message_from: "رسالة جديدة من %{name}"
     mail:
       visitor_subject: "كتب لك %{name} على %{app}"
       reply_subject: "رد عليك %{name} على %{app}"
