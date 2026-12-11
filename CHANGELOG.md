@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.13.1 - unreleased
+## 1.13.1 - 2026-12-11
 
 - Fixed: every `livechat:` rake task ran its body twice per call, because the
   engine loaded its task file a second time on top of the copy Rails already
