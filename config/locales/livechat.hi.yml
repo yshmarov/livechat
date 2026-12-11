@@ -80,3 +80,4 @@ hi:
       first_message_subject: "%{name} ने आपको %{app} पर एक संदेश भेजा"
       answer: "जवाब दें"
       continue: "बातचीत जारी रखें"
+      reply_hint: "आप इस ईमेल का जवाब देकर उत्तर दे सकते हैं।"

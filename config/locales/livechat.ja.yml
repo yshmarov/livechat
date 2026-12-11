@@ -80,3 +80,4 @@ ja:
       first_message_subject: "%{name}さんが%{app}であなたにメッセージを送りました"
       answer: "返信する"
       continue: "会話を続ける"
+      reply_hint: "このメールに返信して回答することもできます。"

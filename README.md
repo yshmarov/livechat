@@ -65,7 +65,7 @@ the things it should not do. It ships inside the gem, so
 | **Chat page** | The same chat as a page with a URL — for your nav and the reply email     |
 | **Inbox**     | Open / resolved tabs, search across everything, who-worked-what column    |
 | **Team**      | Any teammate answers any thread; every reply signed with its author       |
-| **Email**     | Both directions — one per unread stretch, not one per message             |
+| **Email**     | Both directions — one per unread stretch, not one per message. Visitors can [answer by replying](#replies-by-email) |
 | **Files**     | Images inline, documents as links. Served through the engine, never a blob URL |
 | **Realtime**  | Polling by default (no Redis, no Action Cable). Push is opt-in            |
 | **Threads**   | One per visitor — a conversation, not tickets. Writing again reopens it   |
@@ -215,6 +215,7 @@ Everything is optional — a fresh install works with zero config. In
 | `agent_emails` | `nil` | Who gets notified of new visitor messages. A one-argument callable receives the conversation |
 | `tenant` | `nil` | Per-request tenant key for a desk per tenant; see [A desk per tenant](#a-desk-per-tenant) |
 | `mailer_layout` | `nil` | Your mail layout, to send the visitor's reply email as HTML too |
+| `inbound_email_domain` | `nil` (off) | The domain Action Mailbox receives mail on, e.g. `"in.example.com"`. Turns on [replies by email](#replies-by-email) |
 | `on_visitor_message` | no-op | Runs after a visitor writes — Slack, etc. |
 | `on_agent_message` | no-op | Runs after an agent replies |
 | `attach_files` | `true` | File attachments (needs Active Storage) |
@@ -331,6 +332,90 @@ config.storage_service = :livechat_uploads
 ```
 
 </details>
+
+## Replies by email
+
+The visitor's "X replied to you" email can take an answer. They hit Reply,
+and what they wrote lands in their conversation as if they had typed it in
+the widget. Resolved threads reopen, and the team is notified as usual.
+Livechat only receives mail through Action Mailbox. It runs no mail server,
+so this works with any Action Mailbox ingress: Postmark, Mailgun, SendGrid,
+SES, or [your own Postfix](https://blog.superails.com/self-hosted-inbound-email-rails-postfix-action-mailbox-kamal).
+
+1. Install Action Mailbox and set up an ingress, if you haven't already:
+
+   ```bash
+   bin/rails action_mailbox:install && bin/rails db:migrate
+   ```
+
+2. Name the domain that receives the mail:
+
+   ```ruby
+   config.inbound_email_domain = "in.example.com"
+   ```
+
+3. Route replies to livechat, above any catch-all of your own:
+
+   ```ruby
+   # app/mailboxes/application_mailbox.rb
+   class ApplicationMailbox < ActionMailbox::Base
+     routing Livechat::InboundEmail.route => "livechat/reply"
+     # routing all: "inbox"   # yours, below it
+   end
+   ```
+
+No migration is needed. Each conversation gets a reply address of its own,
+`livechat+<id>-<signature>@in.example.com`, and the visitor's email gets it as
+its `Reply-To`, together with thread headers so mail clients group the emails.
+The signature is an HMAC under a key derived from `secret_key_base`, so nobody
+can write into a thread by guessing ids. Rotating `secret_key_base` retires
+every reply address already sent.
+
+What gets in, and what doesn't:
+
+- **Only the new text.** The quoted email, the "On … wrote:" line in any
+  language, Outlook's header block, signatures and "Sent from my iPhone" are
+  cut. HTML-only email is flattened to plain text.
+- **Attachments** come along within `max_attachments`, `max_attachment_size`
+  and `allowed_attachment_types`. A file over a limit is left out and the
+  rest of the reply still goes through. S/MIME and PGP signature parts are
+  skipped.
+- **The sender must be the conversation's `visitor_email`.** The reply
+  address travels in an email the visitor can forward, so the address alone
+  is not enough. A reply from any other address is dropped.
+- **A DMARC failure is dropped.** This uses any `Authentication-Results`
+  header that reports `dmarc=fail`. A pass is not required, because many
+  ingresses add no such header.
+- **Auto-replies, mailing lists, bounces and delivery reports are dropped.**
+  These are detected by `Auto-Submitted`, `Precedence`, `List-Id`, an empty
+  `Return-Path`, and `multipart/report`. This keeps an out-of-office reply
+  from looping.
+
+A dropped email is marked `bounced` in Action Mailbox and logged with the
+reason. Nothing is sent back, because answering a forged sender is
+backscatter. Once processed, the raw email is purged, so the copy that stays
+is the chat message in your own tables.
+
+With Postfix, have it accept the reply addresses during SMTP with a regexp
+recipient map, instead of syncing a list of them:
+
+```
+# main.cf: relay_recipient_maps = regexp:/etc/postfix/livechat_recipients
+/^livechat\+[0-9a-z-]+-[0-9a-f]{20}@in\.example\.com$/  OK
+```
+
+If your app already routes all mail to a mailbox of its own, hand livechat's
+replies over from there instead of adding the route:
+
+```ruby
+def process
+  if Livechat::InboundEmail.reply?(mail)
+    bounced! unless Livechat::InboundEmail.receive(mail)
+  else
+    # ...your own handling
+  end
+end
+```
 
 ## A desk per tenant
 
@@ -780,6 +865,12 @@ shared inbox, or with `config.tenant` set, their tenant's. Visitors can read
 only the conversation resolved from their signed-in id or guest cookie, within
 their tenant.
 
+With [replies by email](#replies-by-email) on, a visitor's reply passes
+through your Action Mailbox ingress and Action Mailbox's own
+`action_mailbox_inbound_emails` table. Livechat purges the raw email once it
+is processed. The row itself stays until Action Mailbox incinerates it
+(`config.action_mailbox.incinerate_after`, 30 days by default).
+
 Guests can write without an account, so the widget's forms carry a field no
 person sees or hears. A guest message or email that fills it gets the usual
 success response and is dropped: nothing is stored, no cookie is set, no hook
@@ -940,6 +1031,9 @@ stable under semantic versioning:
 - The `embed.js` endpoint under the mount path, including its `locale`
   parameter. The markup it writes is private — embed the endpoint, not a copy
   of its output.
+- Replies by email: `config.inbound_email_domain`, the reply address format,
+  `Livechat::InboundEmail.route`, `.reply?(mail)` and `.receive(mail)`, and
+  the `livechat/reply` mailbox (`Livechat::ReplyMailbox`).
 - `config.on_visitor_message` and `config.on_agent_message`, each called with
   the saved `Livechat::Message` documented by the initializer.
 - `Livechat::Conversation#reply_by!(agent, body:, files: nil)`,

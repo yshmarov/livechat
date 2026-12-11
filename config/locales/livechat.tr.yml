@@ -80,3 +80,4 @@ tr:
       first_message_subject: "%{name}, %{app} üzerinden size bir mesaj gönderdi"
       answer: "Yanıtla"
       continue: "Görüşmeye devam et"
+      reply_hint: "Bu e-postayı yanıtlayarak cevap verebilirsiniz."

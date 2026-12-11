@@ -1,5 +1,37 @@
 # Changelog
 
+## 1.14.0 - 2026-12-11
+
+- Replies by email. Set `config.inbound_email_domain` and route
+  `Livechat::InboundEmail.route => "livechat/reply"` in your
+  `ApplicationMailbox`. The visitor's "X replied to you" email then answers to
+  a reply address of the conversation's own,
+  `livechat+<id>-<signature>@<domain>`. What the visitor writes back lands in
+  the thread as their message. It reopens a resolved thread, marks the reply
+  they answered as seen, and notifies the team as usual. Works with any Action
+  Mailbox ingress: Postmark, Mailgun, SES, or your own Postfix.
+- Only the new text is kept. Quoted email, attribution lines in any language,
+  Outlook header blocks, signatures and mobile footers are cut, and HTML-only
+  email is flattened. Attachments come along within the configured limits.
+- A reply is dropped, marked `bounced` with nothing sent back, when the
+  sender isn't the conversation's `visitor_email`, when an
+  `Authentication-Results` header reports `dmarc=fail`, or when it is an
+  auto-reply, list mail, bounce or delivery report. The raw email is purged
+  once processed.
+- `Livechat::InboundEmail.receive(mail)` takes a reply from an app's own
+  catch-all mailbox, for apps that already route all mail to one.
+- Costs: nothing unless `inbound_email_domain` is set. Off, the visitor's
+  email is unchanged and no Action Mailbox code runs. On, it needs Action
+  Mailbox (with its table and an ingress), and each visitor email gains a
+  `Reply-To`, `In-Reply-To` and `References` header and a one-line hint. No
+  migration: the address is signed with a key derived from `secret_key_base`,
+  so rotating that key retires every reply address already sent. Replies
+  from a different address than the one on file are lost by design. Agents
+  can't reply by email yet.
+- `Conversation#post_visitor_message!` and `#post_agent_message!` now also
+  accept Active Storage attachable hashes
+  (`{ io:, filename:, content_type: }`) as `files`, not only uploads.
+
 ## 1.13.2 - 2026-12-11
 
 - Fixed: on Rails main, `ractorize!` failed at boot for an app with an

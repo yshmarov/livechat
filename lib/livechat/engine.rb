@@ -36,6 +36,13 @@ module Livechat
       require 'livechat/channels' if defined?(ActionCable)
     end
 
+    # The same for replies by email: Livechat::ReplyMailbox subclasses
+    # ActionMailbox::Base, so it is defined when that loads, and never in an
+    # app without Action Mailbox.
+    initializer 'livechat.action_mailbox' do
+      ActiveSupport.on_load(:action_mailbox) { require 'livechat/reply_mailbox' }
+    end
+
     initializer 'livechat.routing' do
       ActionDispatch::Routing::Mapper.include(Module.new do
         def mount_livechat(at: Livechat.config.mount_path, **options)

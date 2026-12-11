@@ -80,3 +80,4 @@ vi:
       first_message_subject: "%{name} đã gửi cho bạn một tin nhắn trên %{app}"
       answer: "Trả lời"
       continue: "Tiếp tục cuộc trò chuyện"
+      reply_hint: "Bạn có thể trả lời bằng cách phản hồi email này."

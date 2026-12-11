@@ -80,3 +80,4 @@
       first_message_subject: "%{name} 在 %{app} 上给您发送了一条消息"
       answer: "回复"
       continue: "继续对话"
+      reply_hint: "你也可以直接回复这封邮件来作答。"

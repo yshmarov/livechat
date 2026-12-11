@@ -80,3 +80,4 @@ el:
       first_message_subject: "Ο/Η %{name} σας έστειλε μήνυμα στο %{app}"
       answer: "Απάντηση"
       continue: "Συνεχίστε τη συνομιλία"
+      reply_hint: "Μπορείτε να απαντήσετε απαντώντας σε αυτό το email."

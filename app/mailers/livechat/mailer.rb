@@ -40,13 +40,27 @@ module Livechat
                                                         default: '%{name} replied to you on %{app}')
                 end
       layout = Livechat.config.mailer_layout
-      mail(from: Livechat.config.mailer_from, to: @conversation.visitor_email, subject: subject) do |format|
+      mail(from: Livechat.config.mailer_from, to: @conversation.visitor_email, subject: subject,
+           **reply_by_email_headers(@conversation)) do |format|
         format.text
         format.html { render layout: layout } if layout
       end
     end
 
     private
+
+    # With replies by email on, the visitor's email answers to the
+    # conversation's own address, and carries a reference every email about
+    # this conversation shares, so mail clients thread them together. Off,
+    # the email is exactly what it was before.
+    def reply_by_email_headers(conversation)
+      reply_to = InboundEmail.address_for(conversation)
+      @reply_by_email = reply_to.present?
+      return {} unless reply_to
+
+      reference = InboundEmail.thread_reference(conversation)
+      { reply_to: reply_to, 'In-Reply-To' => reference, 'References' => reference }
+    end
 
     # An absolute link to the inbox needs a host. Reuse the one hosts already
     # configure for Action Mailer (Devise needs it too); without one, the

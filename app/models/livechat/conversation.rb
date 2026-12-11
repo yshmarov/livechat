@@ -318,16 +318,20 @@ module Livechat
 
     # Attach only real uploads, and only where attachments are enabled — a
     # host without Active Storage (or with attachments off) drops the files
-    # silently and the text message still goes through.
+    # silently and the text message still goes through. An Active Storage
+    # attachable Hash ({ io:, filename:, content_type: }) counts as an upload:
+    # that is how a file from an email reply arrives.
     def attach(message, files)
       return unless Livechat.attachments_enabled?
 
-      uploads = Array(files).select { |file| file.respond_to?(:read) }
+      uploads = Array(files).select { |file| file.is_a?(Hash) || file.respond_to?(:read) }
       uploads = uploads.map { |file| attachment_upload(file) } if Livechat.config.storage_service
       message.files.attach(uploads) if uploads.any?
     end
 
     def attachment_upload(file)
+      return file.merge(service_name: Livechat.config.storage_service) if file.is_a?(Hash)
+
       {
         io: file,
         filename: upload_filename(file),

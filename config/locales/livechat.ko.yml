@@ -80,3 +80,4 @@ ko:
       first_message_subject: "%{name}님이 %{app}에서 메시지를 보냈습니다"
       answer: "답장하기"
       continue: "대화 이어가기"
+      reply_hint: "이 이메일에 회신하여 답변할 수 있습니다."

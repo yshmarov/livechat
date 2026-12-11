@@ -80,3 +80,4 @@ ar:
       first_message_subject: "أرسل لك %{name} رسالة على %{app}"
       answer: "الرد"
       continue: "متابعة المحادثة"
+      reply_hint: "يمكنك الرد بالرد على هذه الرسالة."

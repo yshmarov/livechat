@@ -97,6 +97,13 @@ Livechat.configure do |config|
   # Plain text only by default; the team's email stays plain text.
   # config.mailer_layout = "mailer"
 
+  # Let visitors answer by replying to their email. Name the domain your
+  # Action Mailbox ingress receives mail on, then route to livechat in
+  # app/mailboxes/application_mailbox.rb, above any catch-all:
+  #   routing Livechat::InboundEmail.route => "livechat/reply"
+  # Only the visitor's own address can reply into their thread. No migration.
+  # config.inbound_email_domain = "in.example.com"
+
   # Called with each saved Livechat::Message — notify Slack, push…
   # config.on_visitor_message = ->(message) {}
   # config.on_agent_message = ->(message) {}

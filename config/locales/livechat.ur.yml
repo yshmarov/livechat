@@ -80,3 +80,4 @@ ur:
       first_message_subject: "%{name} نے آپ کو %{app} پر ایک پیغام بھیجا"
       answer: "جواب دیں"
       continue: "گفتگو جاری رکھیں"
+      reply_hint: "آپ اس ای میل کا جواب دے کر جواب دے سکتے ہیں۔"

@@ -80,3 +80,4 @@ en:
       first_message_subject: "%{name} sent you a message on %{app}"
       answer: "Answer"
       continue: "Continue the conversation"
+      reply_hint: "You can answer by replying to this email."
