@@ -1055,7 +1055,7 @@ mostly muscle memory:
 | [testimonials](https://github.com/yshmarov/testimonials) | Testimonials, reviews and NPS — text and video, collected in your own app |
 | [ideasbugs](https://github.com/yshmarov/ideasbugs) | In-app bug reports and feature requests, with a triage queue |
 | **livechat** *(this gem)* | Live chat between your visitors and your agents, self-hosted |
-| [product_tours](https://github.com/yshmarov/product_tours) | Product tours and video tutorials, shown in-app at the right moment |
+| [product_tours](https://github.com/yshmarov/product_tours) | In-app video tutorials, opened in a modal from your own buttons |
 | [i18n_proofreading](https://github.com/yshmarov/i18n_proofreading) | In-context translation fixes suggested by your own users |
 
 They share the install shape (`generate <gem>:install`, mount, one initializer),
