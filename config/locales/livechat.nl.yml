@@ -80,3 +80,4 @@ nl:
       first_message_subject: "%{name} heeft je een bericht gestuurd op %{app}"
       answer: "Beantwoorden"
       continue: "Gesprek voortzetten"
+      reply_hint: "Je kunt antwoorden door op deze e-mail te reageren."

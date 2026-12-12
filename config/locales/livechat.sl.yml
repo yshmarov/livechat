@@ -80,3 +80,4 @@ sl:
       first_message_subject: "Novo sporočilo od %{name} v %{app}"
       answer: "Odgovori"
       continue: "Nadaljujte pogovor"
+      reply_hint: "Odgovorite lahko tako, da odgovorite na to e-poštno sporočilo."

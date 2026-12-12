@@ -80,3 +80,4 @@ th:
       first_message_subject: "%{name} ส่งข้อความถึงคุณบน %{app}"
       answer: "ตอบกลับ"
       continue: "สนทนาต่อ"
+      reply_hint: "คุณสามารถตอบกลับได้โดยตอบกลับอีเมลนี้"

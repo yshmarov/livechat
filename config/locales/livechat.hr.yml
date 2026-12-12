@@ -80,3 +80,4 @@ hr:
       first_message_subject: "%{name} vam je poslao/la poruku na %{app}"
       answer: "Odgovori"
       continue: "Nastavite razgovor"
+      reply_hint: "Možete odgovoriti tako da odgovorite na ovu e-poruku."

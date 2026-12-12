@@ -80,3 +80,4 @@ ro:
       first_message_subject: "%{name} v-a trimis un mesaj pe %{app}"
       answer: "Răspunde"
       continue: "Continuați conversația"
+      reply_hint: "Puteți răspunde direct la acest e-mail."

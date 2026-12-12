@@ -12,6 +12,10 @@
 ...and <%= @more_count %> more unread <%= @more_count == 1 ? noun : noun.pluralize %>.
 <% end %>
 
+<% if @reply_by_email %>
+<%= t('livechat.mail.reply_hint', default: 'You can answer by replying to this email.') %>
+
+<% end %>
 <% if @chat_url.present? %>
 <%= t('livechat.mail.continue', default: 'Continue the conversation') %>: <%= @chat_url %>
 <% end %>

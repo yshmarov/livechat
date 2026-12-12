@@ -33,6 +33,17 @@ ActiveRecord::Schema.define do
   end
   add_index :livechat_messages, %i[conversation_id id]
 
+  # Action Mailbox — likewise the host's (rails action_mailbox:install), for
+  # the replies-by-email tests.
+  create_table :action_mailbox_inbound_emails, force: true do |t|
+    t.integer :status, default: 0, null: false
+    t.string  :message_id, null: false
+    t.string  :message_checksum, null: false
+    t.timestamps
+  end
+  add_index :action_mailbox_inbound_emails, %i[message_id message_checksum],
+            name: :index_action_mailbox_inbound_emails_uniqueness, unique: true
+
   # Active Storage — the host provides these in a real app (rails
   # active_storage:install); defined here so attachment tests have somewhere
   # to write.

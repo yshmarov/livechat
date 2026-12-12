@@ -80,3 +80,4 @@ id:
       first_message_subject: "%{name} mengirimi Anda pesan di %{app}"
       answer: "Balas"
       continue: "Lanjutkan percakapan"
+      reply_hint: "Anda dapat menjawab dengan membalas email ini."

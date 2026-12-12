@@ -80,3 +80,4 @@ lb:
       first_message_subject: "%{name} huet Iech op %{app} e Message geschéckt"
       answer: "Äntweren"
       continue: "D'Gespréich weiderféieren"
+      reply_hint: "Dir kënnt äntweren, andeems Dir op dës E-Mail äntwert."

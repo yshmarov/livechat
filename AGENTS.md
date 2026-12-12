@@ -92,6 +92,19 @@ config.agent_emails = ["team@example.com"]   # array, or a callable returning on
 
 Setting `agent_emails` alone sends nothing: `mailer_from` is what switches email on (`Livechat.config.emails_enabled?` is `mailer_from.present?`). Notification is one email per unread stretch, not one per message.
 
+### Replies by email need Action Mailbox and a route
+
+Only if the user asks for visitors to answer by email. It takes three things, and missing any one of them drops replies without an error the user would see:
+
+```ruby
+config.inbound_email_domain = "in.example.com"   # the domain the app's ingress receives
+
+# app/mailboxes/application_mailbox.rb, ABOVE any `routing all:` of the app's
+routing Livechat::InboundEmail.route => "livechat/reply"
+```
+
+plus Action Mailbox itself (`bin/rails action_mailbox:install`) with a working ingress. Livechat runs no mail server, and setting one up is not your job here: say what is missing. No migration. A reply from anyone but the conversation's `visitor_email` is dropped on purpose; do not loosen that to make a test pass. If the app already routes all mail to its own mailbox, call `Livechat::InboundEmail.receive(mail)` from there for mail where `Livechat::InboundEmail.reply?(mail)` is true, rather than adding a second route.
+
 ### Realtime is opt-in
 
 Polling is the default transport, on purpose — a host with no Action Cable works untouched. Turning on push requires the host to actually mount a cable:
@@ -186,6 +199,7 @@ Everything is optional; a fresh install works with zero config. Full list with c
 | `agent_emails` | `nil` | Array or callable; a one-argument callable receives the conversation |
 | `tenant` | `nil` | Receives the request, returns an opaque tenant key. Scopes threads, inbox, poll, cable and attachments; a blank key gets 403. `authorize_agent` must still check the agent belongs to that tenant |
 | `mailer_layout` | `nil` | A host layout; the visitor's reply email gains an HTML part inside it. The team's stays plain text |
+| `inbound_email_domain` | `nil` | Turns on replies by email. Needs Action Mailbox and the route above |
 | `attach_files` | `true` | Needs Active Storage; inert without it |
 | `storage_service` | app default | A `storage.yml` key for a dedicated bucket |
 | `max_attachments`, `max_attachment_size` | `5`, `10.megabytes` | Enforced server-side |
@@ -212,6 +226,8 @@ Turbo Drive and strict nonce-based CSP work out of the box. 27 locales ship with
 | `/livechat` returns 403 "Set Livechat.config.authorize_agent to grant access" | Exactly what it says: still at the development-only default |
 | No bubble on the page | `livechat_tag` missing from the rendered layout, `config.enabled` false, or `show_launcher = false` with no opener of your own |
 | No notification emails | `mailer_from` not set — `agent_emails` alone does nothing |
+| Visitor email has no `Reply-To` | `inbound_email_domain` not set |
+| Email replies never reach the thread | The `livechat/reply` route is below a catch-all, or missing. Check the `action_mailbox_inbound_emails` row: `bounced` means livechat dropped it, and the log says why (`[livechat] email reply dropped`) |
 | Messages only appear on refresh | Expected: polling is the default. `config.action_cable = true` (with `/cable` mounted) for push |
 | No attachment button | Active Storage not installed, or `attach_files = false` |
 | `livechat_chat` renders an empty box | `livechat_tag` is not in the layout — the helper is only the element the widget fills |

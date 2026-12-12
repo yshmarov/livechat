@@ -130,6 +130,15 @@ module Livechat
     # The team's email stays plain text either way.
     attr_accessor :mailer_layout
 
+    # The domain that receives email for this app through Action Mailbox, e.g.
+    # "in.example.com". Set, it turns on replies by email: the visitor's reply
+    # email gets a Reply-To address of its own for each conversation
+    # (livechat+<id>-<signature>@<domain>), and what the visitor writes back
+    # lands in the thread as if they had typed it in the widget. Needs Action
+    # Mailbox installed and routing to Livechat::ReplyMailbox; see the README.
+    # nil (the default) sends no Reply-To, and nothing else changes.
+    attr_accessor :inbound_email_domain
+
     # Called with each saved Livechat::Message — wire up Slack, Noticed,
     # push… Runs inline after save; keep it fast or hand off to a job.
     attr_accessor :on_visitor_message, :on_agent_message
@@ -231,6 +240,7 @@ module Livechat
       @agent_emails = nil
       @mailer_from = nil
       @mailer_layout = nil
+      @inbound_email_domain = nil
       @on_visitor_message = ->(_message) {}
       @on_agent_message = ->(_message) {}
       @rate_limit = { to: 30, within: 60 }
