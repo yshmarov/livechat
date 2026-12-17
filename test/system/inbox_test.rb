@@ -300,4 +300,23 @@ class InboxSystemTest < ApplicationSystemTestCase
     sleep 6 # past one poll
     assert_equal 'Elsewhere', page.title
   end
+
+  # Turbo Drive restores a page from its cache already drawn, then runs the
+  # body's scripts again.
+  test 'running again on a page that is already drawn does not double it' do
+    visit '/livechat'
+    assert_selector '.record-row', count: 1
+
+    assert page.evaluate_async_script(<<~JS)
+      var done = arguments[0];
+      var script = document.createElement('script');
+      script.src = document.querySelector('script[src*="dashboard.js"]').src;
+      script.onload = function () { done(true); };
+      document.body.appendChild(script);
+    JS
+
+    assert_selector '.dashboard-shell', count: 1
+    assert_selector '.record-row', count: 1
+    assert_selector '.notify-toggle', maximum: 1
+  end
 end
