@@ -72,7 +72,7 @@ the things it should not do. It ships inside the gem, so
 | **Deps**      | None. Plain JS — no Tailwind, no Stimulus, no importmap, no build step    |
 | **Auth**      | Lambdas over the raw request — Devise, Rails 8 auth, anything             |
 | **i18n**      | 27 languages, RTL included                                               |
-| **Turbo/CSP** | Turbo Drive and strict nonce-based CSP out of the box                     |
+| **Turbo/CSP** | Turbo Drive, strict nonce-based CSP and Trusted Types out of the box       |
 
 ## Why a gem
 
@@ -571,6 +571,12 @@ and `widget.js`, `connect-src 'self'` for its requests, and
 `style-src 'unsafe-inline'`, because it injects its stylesheet as a `<style>`
 element. Attachments and the avatar load from the mount path, so `img-src 'self'`
 covers them.
+
+Pages your app renders can also enforce Trusted Types
+(`require-trusted-types-for 'script'`): the widget and the inbox build every
+element in code and never write markup. `embed.js` can't run under them, because
+it sets the text and the `src` of a script, which Trusted Types allow only
+through a policy; keep the directive off the static site.
 
 ### What your privacy notice should say
 

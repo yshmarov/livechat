@@ -199,7 +199,7 @@ Everything is optional; a fresh install works with zero config. Full list with c
 | `mount_path` | `"/livechat"` | Keep in sync with `mount_livechat at:` |
 | `on_visitor_message`, `on_agent_message` | no-ops | Run inline after save — Slack, Noticed, push |
 
-Turbo Drive and strict nonce-based CSP work out of the box. 27 locales ship with the gem, RTL included.
+Turbo Drive, strict nonce-based CSP and Trusted Types (`require-trusted-types-for 'script'`) work out of the box on pages the app renders; `embed.js` needs Trusted Types off on the static site. 27 locales ship with the gem, RTL included.
 
 ### Common failure modes
 
