@@ -28,7 +28,7 @@ module Livechat
       private
 
       def first_unread?(message, side)
-        side.unread.where(id: ...message.id).none?
+        side.unread.before(message).none?
       end
 
       def run_hook

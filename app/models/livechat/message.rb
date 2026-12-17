@@ -27,11 +27,21 @@ module Livechat
     validates :event, absence: true, unless: :system?
     validate :attachments_within_limits, if: :files_attached?
 
-    scope :chronological, -> { order(:id) }
     # Preloads attachments for a list of messages, so serializing it does not
     # query once per message. A no-op where attachments are off.
     scope :with_files, -> { Livechat.attachments_enabled? ? with_attached_files : all }
-    scope :after_id, ->(id) { where(id: (id.to_i + 1)..) }
+    # What a poll has not shown yet. With uuids this goes by creation time, which
+    # comes from the clock of whichever server took the message, and those
+    # disagree a little. So it looks back OVERLAP seconds before the message
+    # named, or one could be skipped for good: expect repeats, and drop the ids
+    # already shown. An id it does not know returns everything.
+    OVERLAP = 5
+    scope :after_id, lambda { |id|
+      next where(id: (id.to_i + 1)..) if klass.sequential_ids?
+
+      shown_at = except(:includes, :order).where(id: id).pick(:created_at)
+      shown_at ? where(created_at: (shown_at - OVERLAP)..).where.not(id: id) : all
+    }
     scope :from_visitor, -> { where(author_type: 'visitor') }
     scope :from_agent, -> { where(author_type: 'agent') }
     scope :unread, -> { where(read_at: nil) }

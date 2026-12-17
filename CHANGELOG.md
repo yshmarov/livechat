@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.13.4 - 2026-12-17
+
+- Fixed: the chat did not work in an app that keys its tables with uuids
+  (`primary_key_type: :uuid`), although the install generator supports it. The
+  engine read the order of messages from their ids, and uuids have none, so
+  threads came out shuffled, new messages and replies often never appeared
+  until a reload, the inbox list did not refresh, and a visitor's burst of
+  messages could send several emails instead of one. With uuids, messages are
+  now ordered by when they were written. The queries of apps with integer ids
+  are in the same order as before.
+- `latest` in `GET inbox/token` also carries `at`, when that message was
+  written.
+- Costs: none with integer ids. With uuids, a poll for newer messages looks back
+  five seconds, because servers' clocks disagree a little, so it can repeat a
+  message. The widget and the inbox skip repeats; a client of your own has to
+  drop the ids it already has. No migration.
+
 ## 1.13.3 - 2026-12-17
 
 - Fixed: every inbox page raised `undefined method 'livechat_inbox_config'`

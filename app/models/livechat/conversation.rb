@@ -97,9 +97,9 @@ module Livechat
     # adopted by a user belongs to that user now).
     def self.for_visitor(visitor_id: nil, visitor_token: nil)
       if visitor_id.present?
-        where(visitor_id: visitor_id.to_s).order(id: :desc).first
+        where(visitor_id: visitor_id.to_s).chronological.last
       elsif visitor_token.present?
-        for_guest_token(visitor_token).order(id: :desc).first
+        for_guest_token(visitor_token).chronological.last
       end
     end
 
@@ -182,9 +182,9 @@ module Livechat
       return unless guests.exists?
 
       transaction do
-        account = where(visitor_id: visitor_id.to_s).order(id: :desc).lock.first
+        account = where(visitor_id: visitor_id.to_s).chronological.lock.last
         if account
-          guests.order(:id).each { |guest| guest.merge_into!(account) }
+          guests.chronological.each { |guest| guest.merge_into!(account) }
         else
           guests.update_all(visitor_id: visitor_id.to_s, visitor_label: visitor_label)
         end
@@ -250,13 +250,13 @@ module Livechat
       update_columns(updates)
     end
 
-    # Moves every message (ids keep them in order) and deletes this row rather
+    # Moves every message (they keep their order) and deletes this row rather
     # than destroying it: destroy would cascade to the messages just moved.
     def merge_into!(target)
       messages.update_all(conversation_id: target.id)
       self.class.where(id: id).delete_all
 
-      latest = target.messages.where.not(author_type: 'system').order(:id).last
+      latest = target.messages.where.not(author_type: 'system').chronological.last
       updates = { last_activity_at: [target.last_activity_at, last_activity_at].compact.max }
       updates[:last_message_preview] = latest.preview if latest
       updates[:status] = 'open' if open?
@@ -278,8 +278,8 @@ module Livechat
 
     # The newest visitor message an agent has read, and the newest agent
     # message the visitor has read: where each side's "Seen" mark goes.
-    def seen_by_agent_through = messages.from_visitor.where.not(read_at: nil).maximum(:id)
-    def seen_by_visitor_through = messages.from_agent.where.not(read_at: nil).maximum(:id)
+    def seen_by_agent_through = newest_read_id(messages.from_visitor)
+    def seen_by_visitor_through = newest_read_id(messages.from_agent)
 
     def display_name
       visitor_label.presence || visitor_email.presence || "Visitor ##{id}"
@@ -298,6 +298,8 @@ module Livechat
     end
 
     private
+
+    def newest_read_id(side) = side.where.not(read_at: nil).chronological.reverse_order.pick(:id)
 
     # Returns how many messages it marked, as update_all did. A read that
     # changed something nudges the conversation's stream, so the other side's

@@ -61,6 +61,17 @@ class MessageTest < ActiveSupport::TestCase
     second = @conversation.post_visitor_message!('two')
 
     assert_equal [second], @conversation.messages.after_id(first.id).to_a
+    assert_equal [first, second], @conversation.messages.chronological.after_id(0).to_a
+  end
+
+  # With uuids the order is the servers' clocks, and one can run behind.
+  test 'after_id still returns a message from a server whose clock is behind' do
+    skip 'ids are the order here' if Livechat::Message.sequential_ids?
+    shown = @conversation.post_visitor_message!('one')
+    late = @conversation.messages.create!(author_type: 'agent', agent_id: '1', body: 'two',
+                                          created_at: shown.created_at - 2)
+
+    assert_equal [late], @conversation.messages.after_id(shown.id).to_a
   end
 
   test 'a message with a file needs no body, but a bare message still does' do
