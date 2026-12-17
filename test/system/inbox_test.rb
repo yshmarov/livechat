@@ -310,7 +310,9 @@ class InboxSystemTest < ApplicationSystemTestCase
     assert page.evaluate_async_script(<<~JS)
       var done = arguments[0];
       var script = document.createElement('script');
-      script.src = document.querySelector('script[src*="dashboard.js"]').src;
+      var src = document.querySelector('script[src*="dashboard.js"]').src;
+      // The test app enforces Trusted Types, which take a script URL only from a policy.
+      script.src = trustedTypes.createPolicy('test', { createScriptURL: function (url) { return url; } }).createScriptURL(src);
       script.onload = function () { done(true); };
       document.body.appendChild(script);
     JS

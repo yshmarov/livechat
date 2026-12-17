@@ -31,6 +31,15 @@ class WidgetSystemTest < ApplicationSystemTestCase
 
     visit '/sample'
     assert_selector '#lvc-panel', visible: true
+    # The panel is rebuilt on the new page before the widget script finishes.
+    # Its header icons were the text "undefined" then, through 1.13.4.
+    %w[#lvc-expand #lvc-open-page].each do |button|
+      assert_equal '', find(button, visible: :all).text(:all)
+    end
+    %w[#lvc-launcher #lvc-expand #lvc-open-page #lvc-send].each do |button|
+      assert evaluate_script("document.querySelector('#{button} svg') instanceof SVGSVGElement"),
+             "#{button} has no drawn icon"
+    end
     within '#lvc-panel' do
       assert_selector '.lvc-msg.lvc-agent', text: 'We found it and fixed the account.'
     end

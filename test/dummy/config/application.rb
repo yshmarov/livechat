@@ -39,8 +39,11 @@ module Dummy
     config.action_cable.disable_request_forgery_protection = true
 
     # A nonce-based CSP, so tests can assert the widget script is nonced.
+    # Trusted Types are enforced, so a system test fails if the widget or the
+    # inbox ever writes markup through a sink such as innerHTML.
     config.content_security_policy do |policy|
       policy.script_src :self
+      policy.require_trusted_types_for :script
     end
     config.content_security_policy_nonce_generator = ->(_request) { "testnonce" }
     config.content_security_policy_nonce_directives = %w[script-src]

@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.13.5 - 2026-12-18
+
+- Fixed: when a visitor moved to another page with the chat open, the panel
+  reopened with the word "undefined" where its expand and open-page buttons
+  show their icons. The panel is rebuilt there before the widget script has
+  finished loading, and the icons were values it had not reached yet.
+- The widget and the inbox draw their icons as elements instead of setting
+  `innerHTML`, so pages that enforce Trusted Types
+  (`require-trusted-types-for 'script'`) run them, and pages that only report
+  them no longer get reports from livechat. The icons look the same.
+  `embed.js` still needs Trusted Types left off the static site.
+- Costs: none.
+
 ## 1.13.4 - 2026-12-17
 
 - Fixed: the chat did not work in an app that keys its tables with uuids

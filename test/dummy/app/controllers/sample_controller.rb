@@ -1,6 +1,10 @@
 # frozen_string_literal: true
 
 class SampleController < ActionController::Base
+  # embed.js sets a script's text and src, which Trusted Types allow only
+  # through a policy, so its page leaves them unenforced.
+  content_security_policy(only: :embedded) { |policy| policy.require_trusted_types_for }
+
   # A host page carrying the widget, like any layout that renders livechat_tag.
   def show
     render inline: <<~ERB
