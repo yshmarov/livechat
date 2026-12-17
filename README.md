@@ -171,7 +171,7 @@ with `{ "errors": [...] }`, and an unknown or another tenant's thread is a 404.
 | Request | Returns |
 | --- | --- |
 | `GET inbox/conversations?status=&q=&site=&offset=` | One page of the list: `conversations`, `counts` per status, `sites`, `more`, `per_page`, `token`, `cable` |
-| `GET inbox/token` | `token`, which changes whenever the list would; `unread`, the count of unread visitor messages; and `latest`, the newest of them (`conversation_id`, `message_id`, `name`, `preview`) or null |
+| `GET inbox/token` | `token`, which changes whenever the list would; `unread`, the count of unread visitor messages; and `latest`, the newest of them (`conversation_id`, `message_id`, `at`, `name`, `preview`) or null |
 | `GET inbox/conversations/:id` | `conversation`, `messages`, `typing`, `seen_through`, `cable`. Marks the visitor's messages read |
 | `GET inbox/conversations/:id/messages?after=<id>` | Newer `messages`, `status`, `typing` and `seen_through`, for polling |
 | `POST inbox/conversations/:id/messages` | `body` and/or `files[]`. 201 with the `message`, emailed like an inbox reply |
@@ -186,7 +186,8 @@ A conversation is `id`, `status`, `name`, `email`, `site`, `locale`,
 `attachments`, `created_at` (ISO 8601) and `at` (a formatted time). A system
 message carries `event` and `agent` in place of a body, plus a translated `text`.
 `seen_through` is the id of the newest agent message the visitor has read, or
-null. `cable` is null unless `config.action_cable` is on.
+null. Where your app uses uuid keys, `after` can return messages from the last
+few seconds again, so drop the ids you already have. `cable` is null unless `config.action_cable` is on.
 
 ## Configure
 

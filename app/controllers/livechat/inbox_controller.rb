@@ -43,12 +43,13 @@ module Livechat
     # unread, and the newest of them.
     def token
       unread = Message.from_visitor.unread.where(conversation_id: tenant_conversations.select(:id))
-      latest = unread.order(id: :desc).includes(:conversation).first
+      latest = unread.includes(:conversation).chronological.last
 
       render json: {
         token: inbox_token,
         unread: unread.count,
         latest: latest && { conversation_id: latest.conversation_id, message_id: latest.id,
+                            at: latest.created_at.utc.iso8601(6),
                             name: latest.conversation.display_name, preview: latest.preview }
       }
     end

@@ -29,7 +29,7 @@ module Livechat
       @message = message
       @conversation = message.conversation
       @chat_url = chat_url(@conversation)
-      @first_contact = @conversation.messages.from_visitor.where(id: ...message.id).none?
+      @first_contact = @conversation.messages.from_visitor.before(message).none?
       assign_unread_digest(message, @conversation.messages.from_agent)
 
       subject = if @first_contact
@@ -130,7 +130,7 @@ module Livechat
     end
 
     def assign_unread_digest(message, side)
-      scope = side.unread.where(id: message.id..).chronological
+      scope = side.unread.from_record(message).chronological
       unread_count = scope.count
       @messages = scope.limit(MAX_MESSAGES).to_a
       @messages = [message] if @messages.empty?

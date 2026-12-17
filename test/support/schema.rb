@@ -1,8 +1,18 @@
 # frozen_string_literal: true
 
+# LIVECHAT_TEST_UUIDS=1 runs the suite as a host that keys its models with
+# uuids sees it: ids are random strings, so nothing may read an order out of them.
+uuids = ENV['LIVECHAT_TEST_UUIDS'].present?
+id_option = uuids ? { id: :string } : {}
+id_type = uuids ? { type: :string } : {}
+if uuids
+  ActiveRecord::Base.before_create { self.id ||= SecureRandom.uuid if self.class.columns_hash['id'].type == :string }
+  Livechat::ApplicationRecord.implicit_order_column = :created_at # for the tests' own .last
+end
+
 ActiveRecord::Schema.verbose = false
 ActiveRecord::Schema.define do
-  create_table :livechat_conversations, force: true do |t|
+  create_table :livechat_conversations, **id_option, force: true do |t|
     t.string :visitor_token
     t.string :visitor_id
     t.string :visitor_label
@@ -21,8 +31,9 @@ ActiveRecord::Schema.define do
   add_index :livechat_conversations, :last_activity_at
   add_index :livechat_conversations, %i[tenant status]
 
-  create_table :livechat_messages, force: true do |t|
-    t.references :conversation, null: false, index: false, foreign_key: { to_table: :livechat_conversations }
+  create_table :livechat_messages, **id_option, force: true do |t|
+    t.references :conversation, null: false, index: false, **id_type,
+                                foreign_key: { to_table: :livechat_conversations }
     t.string :author_type, null: false
     t.string :agent_id
     t.string :agent_label
@@ -50,7 +61,7 @@ ActiveRecord::Schema.define do
 
   create_table :active_storage_attachments, force: true do |t|
     t.string     :name,        null: false
-    t.references :record,      null: false, polymorphic: true, index: false
+    t.references :record,      null: false, polymorphic: true, index: false, **id_type
     t.references :blob,        null: false
     t.datetime   :created_at,  null: false
   end

@@ -20,7 +20,7 @@ class SeenAndAlertsTest < ActionDispatch::IntegrationTest
     get "/livechat/inbox/conversations/#{conversation.id}"
 
     get '/livechat/widget/conversation'
-    assert_equal conversation.messages.from_visitor.maximum(:id), response.parsed_body['seen_through']
+    assert_equal conversation.messages.from_visitor.chronological.last.id, response.parsed_body['seen_through']
   end
 
   test 'visitors do not see the mark by default' do
@@ -73,7 +73,8 @@ class SeenAndAlertsTest < ActionDispatch::IntegrationTest
     body = response.parsed_body
     assert_equal 2, body['unread']
     assert_equal({ 'conversation_id' => grace.id, 'message_id' => newest.id,
-                   'name' => 'Grace', 'preview' => 'second' }, body['latest'])
+                   'name' => 'Grace', 'preview' => 'second' }, body['latest'].except('at'))
+    assert_equal Livechat::Message.find(body['latest']['message_id']).created_at, Time.iso8601(body['latest']['at'])
 
     get "/livechat/inbox/conversations/#{grace.id}"
     get '/livechat/inbox/token'

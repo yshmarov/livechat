@@ -47,7 +47,7 @@ class InboxApiTest < ActionDispatch::IntegrationTest
     assert_equal false, body['more']
     assert_equal [], body['sites']
     assert_nil body['cable']
-    assert_match(/\A\d+-\d+-\d+\z/, body['token'])
+    assert_match(/\A[\d.]+-\d+-\d+\z/, body['token'])
 
     row = body['conversations'].sole
     assert_equal grace.id, row['id']
@@ -250,7 +250,7 @@ class InboxApiTest < ActionDispatch::IntegrationTest
     post "/livechat/inbox/conversations/#{conversation.id}/reopen"
     assert_response :ok
     assert_equal 'open', response.parsed_body['conversation']['status']
-    assert_equal %w[resolved reopened], conversation.messages.where(author_type: 'system').order(:id).pluck(:event)
+    assert_equal %w[resolved reopened], conversation.messages.where(author_type: 'system').chronological.pluck(:event)
   end
 
   test 'typing is a hint the visitor can see' do

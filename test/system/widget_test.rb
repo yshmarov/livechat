@@ -27,7 +27,7 @@ class WidgetSystemTest < ApplicationSystemTestCase
       assert_text 'We found it and fixed the account.'
     end
 
-    assert_equal 'agent', conversation.messages.reload.last.author_type
+    assert_equal 'agent', conversation.messages.chronological.reload.last.author_type
 
     visit '/sample'
     assert_selector '#lvc-panel', visible: true

@@ -47,9 +47,17 @@ module Livechat
     # tenant, so another tenant's activity never moves it.
     def inbox_token
       conversations = tenant_conversations
-      [Message.where(conversation_id: conversations.select(:id)).maximum(:id).to_i,
+      [newest_message_mark(conversations),
        conversations.count,
        conversations.where(status: 'open').count].join('-')
+    end
+
+    # Moves with every message. The newest id says so on its own; with uuids the
+    # time each message leaves on its conversation does.
+    def newest_message_mark(conversations)
+      return conversations.maximum(:last_activity_at).to_f unless Message.sequential_ids?
+
+      Message.where(conversation_id: conversations.select(:id)).maximum(:id).to_i
     end
 
     # The sites an agent can narrow the list to: this inbox's own host and

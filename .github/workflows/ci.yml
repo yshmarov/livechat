@@ -44,6 +44,23 @@ jobs:
       - name: Run system tests
         run: bundle exec rake test:system
 
+  uuids:
+    name: UUID primary keys
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      LIVECHAT_TEST_UUIDS: "1"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.0"
+          bundler-cache: true
+      - name: Run tests
+        run: bundle exec rake test
+      - name: Run system tests
+        run: bundle exec rake test:system
+
   edge:
     name: Rails edge (Ruby 4.0)
     runs-on: ubuntu-latest

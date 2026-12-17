@@ -29,14 +29,14 @@ class TenantTest < ActionDispatch::IntegrationTest
   test 'a guest gets a thread per tenant, stamped with it' do
     visitor_post 'a.example.com', 'hello A'
     visitor_post 'b.example.com', 'hello B'
-    assert_equal %w[a b], Livechat::Conversation.order(:id).pluck(:tenant)
+    assert_equal %w[a b], Livechat::Conversation.chronological.pluck(:tenant)
   end
 
   test 'a signed-in visitor gets one thread per tenant, not one across tenants' do
     sign_in!
     visitor_post 'a.example.com', 'hello A'
     visitor_post 'b.example.com', 'hello B'
-    assert_equal [%w[a 42], %w[b 42]], Livechat::Conversation.order(:id).pluck(:tenant, :visitor_id)
+    assert_equal [%w[a 42], %w[b 42]], Livechat::Conversation.chronological.pluck(:tenant, :visitor_id)
     host! 'a.example.com'
     get '/livechat/widget/conversation', as: :json
     assert_equal ['hello A'], response.parsed_body['messages'].pluck('body')
