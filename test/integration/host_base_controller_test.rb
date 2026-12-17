@@ -2,6 +2,7 @@
 
 require 'test_helper'
 require 'open3'
+require 'tmpdir'
 
 # base_controller_class is read once, when DashboardController loads, so a page
 # under a host's controller needs a process of its own to render in.
@@ -30,8 +31,13 @@ class HostBaseControllerTest < ActiveSupport::TestCase
 
   test 'the inbox renders when it inherits a host base controller' do
     root = File.expand_path('../..', __dir__)
-    output, status = Open3.capture2e(Gem.ruby, "-I#{root}/test", "-I#{root}/lib", '-e', SCRIPT, chdir: root)
+    # A database of its own: test_helper recreates the tables, which would pull
+    # them out from under the tests in this process.
+    Dir.mktmpdir do |dir|
+      output, status = Open3.capture2e({ 'DATABASE_URL' => "sqlite3:#{dir}/test.sqlite3" }, Gem.ruby,
+                                       "-I#{root}/test", "-I#{root}/lib", '-e', SCRIPT, chdir: root)
 
-    assert_predicate status, :success?, output
+      assert_predicate status, :success?, output
+    end
   end
 end
