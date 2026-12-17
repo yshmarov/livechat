@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.13.3 - 2026-12-17
+
+- Fixed: every inbox page raised `undefined method 'livechat_inbox_config'`
+  in an app that sets `config.base_controller_class` to its own controller.
+  Broken since 1.13.0. Rails only includes an engine's helpers by itself under
+  `ActionController::Base`, so the inbox now names its helper.
+- Fixed: the inbox was drawn twice when its script ran again on a page already
+  drawn, as happens when Turbo Drive restores one from its cache.
+- Costs: none.
+
 ## 1.13.2 - 2026-12-11
 
 - Fixed: on Rails main, `ractorize!` failed at boot for an app with an
