@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.13.6 - 2026-12-31
+
+- Fixed: the widget was light or dark as the visitor's system is, even on a
+  page with its own theme switch, so an app set to dark could show a white
+  chat. It now follows the page's CSS `color-scheme`, which daisyUI declares
+  with each theme. A page that declares nothing, or `light dark`, still follows
+  the system. A switch that changes an attribute or class on `<html>` applies
+  at once; one on `<body>` applies on the next page.
+- Scrollbars and the audio player in the chat match its theme.
+- Costs: a page that declares only `color-scheme: light` now gets a light
+  widget for visitors whose system is dark, where it was dark before. A theme
+  switch that only toggles a class has to declare `color-scheme` too. The
+  inbox still follows the system.
+
 ## 1.13.5 - 2026-12-18
 
 - Fixed: when a visitor moved to another page with the chat open, the panel
