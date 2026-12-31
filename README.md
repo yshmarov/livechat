@@ -254,6 +254,16 @@ brand or word the widget per tenant — or per surface:
 config.avatar_url = ->(request) { request.env["current_account"]&.support_avatar_url }
 ```
 
+The widget is light or dark as the page's CSS `color-scheme` says, and follows
+the visitor's system when the page names neither or both. An app with its own
+theme switch declares it with each theme (daisyUI already does), on `<html>` so that
+an open chat changes with it:
+
+```css
+:root { color-scheme: light; }
+.dark { color-scheme: dark; }
+```
+
 Prefer a same-origin image. If the URL uses another host, allow that host in
 your application's `img-src` Content Security Policy.
 

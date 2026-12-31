@@ -177,4 +177,51 @@ class WidgetSystemTest < ApplicationSystemTestCase
       assert_equal ['First', 'An answer in between', 'Second'], all('.lvc-msg').map(&:text).last(3)
     end
   end
+
+  test 'follows the color scheme of the page over that of the system' do
+    emulate_system_color_scheme('light')
+    visit '/sample'
+    find('#lvc-launcher').click
+    assert_widget_scheme 'light'
+
+    declare_page_color_scheme('dark')
+    assert_widget_scheme 'dark'
+
+    emulate_system_color_scheme('dark')
+    declare_page_color_scheme('light')
+    assert_widget_scheme 'light'
+  ensure
+    page.driver.browser.execute_cdp('Emulation.setEmulatedMedia', features: [])
+  end
+
+  test 'follows the system on a page that leaves the color scheme to it' do
+    emulate_system_color_scheme('dark')
+    visit '/sample'
+    find('#lvc-launcher').click
+    assert_widget_scheme 'dark'
+
+    declare_page_color_scheme('light dark')
+    assert_widget_scheme 'dark'
+
+    emulate_system_color_scheme('light')
+    assert_widget_scheme 'light'
+  ensure
+    page.driver.browser.execute_cdp('Emulation.setEmulatedMedia', features: [])
+  end
+
+  private
+
+  def emulate_system_color_scheme(scheme)
+    page.driver.browser.execute_cdp('Emulation.setEmulatedMedia',
+                                    features: [{ name: 'prefers-color-scheme', value: scheme }])
+  end
+
+  def declare_page_color_scheme(scheme)
+    execute_script('document.documentElement.style.colorScheme = arguments[0]', scheme)
+  end
+
+  def assert_widget_scheme(scheme)
+    surface = { 'light' => '255, 255, 255', 'dark' => '26, 31, 38' }.fetch(scheme)
+    assert_selector '#lvc-panel', style: { 'background-color' => /\(#{surface}\b/ }
+  end
 end

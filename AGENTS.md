@@ -211,6 +211,7 @@ Turbo Drive, strict nonce-based CSP and Trusted Types (`require-trusted-types-fo
 | `livechat:foreign_key` migration fails validating the key | Messages point at a deleted conversation. Find them with `Livechat::Message.where.not(conversation_id: Livechat::Conversation.select(:id))` |
 | `/livechat` returns 403 "Set Livechat.config.authorize_agent to grant access" | Exactly what it says: still at the development-only default |
 | No bubble on the page | `livechat_tag` missing from the rendered layout, `config.enabled` false, or `show_launcher = false` with no opener of your own |
+| The chat is white in the app's dark mode, or the reverse | The widget follows the page's CSS `color-scheme`, and the system if there is none. Declare it with the theme: `.dark { color-scheme: dark }`, and `light` for the light theme |
 | No notification emails | `mailer_from` not set — `agent_emails` alone does nothing |
 | Messages only appear on refresh | Expected: polling is the default. `config.action_cable = true` (with `/cable` mounted) for push |
 | No attachment button | Active Storage not installed, or `attach_files = false` |
