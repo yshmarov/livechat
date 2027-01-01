@@ -26,17 +26,10 @@ module Livechat
         return redirect_to(Livechat.chat_path(locale: params[:locale].presence, request:), allow_other_host: true)
       end
 
-      I18n.with_locale(page_locale) { render :show }
-    end
-
-    private
-
-    # This page doesn't run the host's locale switching, so a link carries the
-    # visitor's language as ?locale= (the panel's icon and the reply email
-    # both do). Anything the app doesn't have falls back.
-    def page_locale
-      requested = params[:locale].to_s
-      I18n.available_locales.map(&:to_s).include?(requested) ? requested : I18n.locale
+      # This page doesn't run the host's locale switching, so a link carries the
+      # visitor's language as ?locale= (the panel's icon and the reply email
+      # both do).
+      I18n.with_locale(visitor_locale) { render :show }
     end
   end
 end

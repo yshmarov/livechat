@@ -81,6 +81,8 @@ Then in the running app: load any page, confirm the bubble appears bottom-right,
 
 A visitor has **one conversation**, not a queue of tickets — writing again reopens the same thread. Signed-in visitors keep it across devices (keyed by user id); guests are tracked by cookie.
 
+**Analytics.** The widget dispatches a `livechat` event on `document`: `detail.action` is `"open"` or `"message"`, and `detail.first` is `true` on the message that starts a conversation. It never carries the text. Forward it to the host's own analytics; do not patch the widget or poll for it.
+
 **The chat as a page.** `/livechat/chat` shows the visitor's conversation filling the window; the panel's icon and the reply email link to it. It names no conversation — it resolves the visitor exactly like the widget — so do not add an id or token to that URL. If the user wants it inside their own layout, render `<%= livechat_chat style: "height: 70vh" %>` in one of their pages (it is only the element; the layout's `livechat_tag` fills it) and set `config.chat_path = "/that/page"`. `config.chat_path = false` removes the page and the icon. On an app that also embeds the widget on a marketing site, make it a callable: the host's page is not served there. The reply email calls it with a request rebuilt from the visitor's last page (URL, host, `Origin`), so key the callable on `Origin` as well as on any header the proxy sets.
 
 ### Email notifications need two settings, not one
@@ -224,6 +226,7 @@ Turbo Drive, strict nonce-based CSP and Trusted Types (`require-trusted-types-fo
 | Widget on a static site never finds its thread | It is pointed at another origin. The widget sends `credentials: "same-origin"` — proxy the mount path instead of linking across hosts |
 | A guest's thread is gone after their first message on a static site | The proxy drops `Set-Cookie`, or keeps a `Domain` naming the Rails host |
 | The static site shows the app's greeting, colour or no bubble | The surface check keys on `request.origin` alone. `embed.js` has none; have the proxy stamp a header and check it too |
+| The static site's chat is in another language than the page | `embed.js` without `?locale=` follows the visitor's browser. Add `?locale=` with the page's language |
 | The bubble appears unstyled on the static site | The site's CSP blocks the widget's injected `<style>`; add `style-src 'unsafe-inline'` |
 | No bubble on the static site in development | The site's dev server cannot proxy, so `embed.js` is a 404. Put a proxy in front of it |
 | Visitors on the static site are rate-limited together | Rails sees the proxy's address. See rate limiting behind the proxy above |

@@ -15,6 +15,20 @@ class NotificationsTest < ActionDispatch::IntegrationTest
     assert_equal 'hello', seen.first.body
   end
 
+  test "the hook and the team's email keep the app's locale when the visitor's differs" do
+    hook_locale = nil
+    Livechat.config.on_visitor_message = ->(_message) { hook_locale = I18n.locale }
+    Livechat.config.mailer_from = 'chat@example.com'
+    Livechat.config.agent_emails = ['team@example.com']
+
+    perform_enqueued_jobs do
+      post '/livechat/widget/messages', params: { body: 'bonjour', locale: 'fr' }, as: :json
+    end
+
+    assert_equal :en, hook_locale
+    assert_match(/wrote to you on/, ActionMailer::Base.deliveries.last.subject)
+  end
+
   test 'a failing hook never breaks the chat' do
     Livechat.config.on_visitor_message = ->(_message) { raise 'boom' }
 
@@ -85,7 +99,7 @@ class NotificationsTest < ActionDispatch::IntegrationTest
     perform_enqueued_jobs
     mail = ActionMailer::Base.deliveries.last
     assert_equal ['guest@example.com'], mail.to
-    assert_includes mail.body.to_s, '2 unread replies'
+    assert_includes mail.body.to_s, 'Unread messages from Ada:'
     assert_includes mail.body.to_s, 'hi!'
     assert_includes mail.body.to_s, 'still there?'
   end
@@ -127,11 +141,43 @@ class NotificationsTest < ActionDispatch::IntegrationTest
     assert_equal(['http://dummy.example.com/livechat/chat?locale=en'], html.css('a').map { |link| link['href'] })
   end
 
+  test "the reply email is in the visitor's language, whatever the agent's is" do
+    Livechat.config.mailer_layout = 'mailer'
+    mail = reply_mail('Bonjour', locale: 'fr')
+
+    assert_match(/Ada vous a répondu sur|Ada vous a envoyé un message/, mail.subject)
+    [mail.text_part, mail.html_part].each do |part|
+      assert_includes part.decoded, 'Messages non lus de Ada'
+      assert_includes part.decoded, 'Poursuivre la conversation'
+    end
+    assert_equal :en, I18n.locale
+  end
+
+  test "the reply email falls back to the agent's language when the visitor's is unknown" do
+    I18n.with_locale(:fr) do
+      [nil, 'klingon'].each do |locale|
+        assert_includes reply_mail('Bonjour', locale:).body.decoded, 'Messages non lus de Ada'
+      end
+    end
+  end
+
+  test 'the reply email counts what it leaves out and names files without text' do
+    Livechat.config.mailer_from = 'chat@example.com'
+    conversation = start_conversation(visitor_email: 'guest@example.com')
+    conversation.post_agent_message!(body: nil, agent_id: 1, agent_label: 'Ada',
+                                     files: [fixture_file_upload('pixel.png', 'image/png')])
+    6.times { |n| conversation.post_agent_message!(body: "part #{n}", agent_id: 1, agent_label: 'Ada') }
+
+    mail = Livechat::Mailer.new_agent_reply(conversation.messages.chronological.first).body.decoded
+    assert_includes mail, 'Files: pixel.png'
+    assert_includes mail, 'More unread messages: 2'
+  end
+
   private
 
-  def reply_mail(body)
+  def reply_mail(body, locale: 'en')
     Livechat.config.mailer_from = 'chat@example.com'
-    conversation = Livechat::Conversation.create!(visitor_token: SecureRandom.hex(8), locale: 'en',
+    conversation = Livechat::Conversation.create!(visitor_token: SecureRandom.hex(8), locale:,
                                                   visitor_email: 'guest@example.com',
                                                   page_url: 'http://dummy.example.com/pricing')
     Livechat::Mailer.new_agent_reply(conversation.post_agent_message!(body: body, agent_id: 1, agent_label: 'Ada'))

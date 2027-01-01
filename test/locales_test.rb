@@ -8,9 +8,24 @@ require 'test_helper'
 class LocalesTest < ActiveSupport::TestCase
   LOCALE_DIR = File.expand_path('../config/locales', __dir__)
 
+  # Words that are the same in another language, or a name. Anything else that
+  # matches English was added and never translated.
+  SAME_AS_ENGLISH = {
+    'email_placeholder' => :any, 'dashboard.title' => :any,
+    'team' => %w[de fr lb nl], 'statuses.open' => %w[nl],
+    'dashboard.agents' => %w[fr], 'dashboard.site' => %w[fr pt ro tr]
+  }.freeze
+
   def flatten(hash, prefix = [])
     hash.flat_map do |key, value|
       value.is_a?(Hash) ? flatten(value, prefix + [key]) : [(prefix + [key]).join('.')]
+    end
+  end
+
+  def texts_by_key(hash, prefix = [])
+    hash.each_with_object({}) do |(key, value), texts|
+      path = prefix + [key]
+      value.is_a?(Hash) ? texts.merge!(texts_by_key(value, path)) : texts[path.join('.')] = value
     end
   end
 
@@ -30,6 +45,22 @@ class LocalesTest < ActiveSupport::TestCase
       assert_equal en_keys, flatten(translations).sort,
                    "#{locale} keys diverge from English"
     end
+  end
+
+  test 'no text is left in English' do
+    texts = ->(path) { texts_by_key(load_locale(path).last) }
+    english = texts.call(File.join(LOCALE_DIR, 'livechat.en.yml'))
+
+    left = Dir[File.join(LOCALE_DIR, 'livechat.*.yml')].flat_map do |path|
+      locale = File.basename(path, '.yml').delete_prefix('livechat.')
+      next [] if locale == 'en'
+
+      texts.call(path).filter_map do |key, text|
+        allowed = SAME_AS_ENGLISH[key]
+        "#{locale} #{key}" if text == english[key] && allowed != :any && Array(allowed).exclude?(locale)
+      end
+    end
+    assert_empty left
   end
 
   test 'interpolation tokens survive translation' do

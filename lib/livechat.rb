@@ -76,6 +76,14 @@ module Livechat
       "#{config.mount_path.chomp('/')}/new?#{URI.encode_www_form(visitor_id: id)}"
     end
 
+    # The app's locale for a language tag from a page or a browser, or nil if it
+    # has none. A region the app lacks falls back to its language: de-AT to de.
+    def available_locale(tag)
+      tag = tag.to_s.tr('_', '-').downcase
+      known = I18n.available_locales.index_by { |locale| locale.to_s.tr('_', '-').downcase }
+      known[tag] || known[tag.split('-').first]
+    end
+
     # Resolve a setting that may be a plain value or a per-request callable.
     def resolve(value, request)
       value.respond_to?(:call) ? value.call(request) : value

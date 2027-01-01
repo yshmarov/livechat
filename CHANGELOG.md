@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.15.0 - 2027-01-01
+
+- The page can count what the chat brings in. The widget sends a `livechat`
+  event on `document` when a visitor opens the chat and when a message is
+  saved, and says whether that message started the conversation. It never
+  carries what they wrote. See "Counting what the chat brings in" in the README.
+- The chat speaks the visitor's language throughout. Errors such as "Too many
+  messages" came in the app's default locale. The reply email was in the
+  agent's, with an English body whatever the locale. Times in the chat followed
+  the browser. Your `on_visitor_message` hook and the team's email stay in the
+  app's locale.
+- `embed.js` without `?locale=` follows the visitor's browser, if your app has
+  that language. `?locale=fr-CA` now finds `fr`.
+- Translated: the recording and "is typing" texts, English until now in up to
+  25 of the 27 languages.
+- Costs: a site that embeds without `?locale=` may now show the chat in another
+  language than its page. Add `?locale=` with the page's language. If you cache
+  `embed.js` at the edge, do that first, or update the function from the README:
+  a shared copy would otherwise reach visitors in the wrong language. The reply
+  email no longer counts its messages in the first line, because a count needs
+  plural rules that many languages lack in a plain Rails app.
+
 ## 1.14.0 - 2027-01-01
 
 - `config.guest_attachments = false` keeps files and voice messages for

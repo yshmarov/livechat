@@ -33,6 +33,30 @@ class EmbedTest < ActionDispatch::IntegrationTest
     assert_includes response.body, '"locale":"en"'
   end
 
+  test 'embed.js follows the browser only on a page that names no locale' do
+    french_browser = { 'HTTP_ACCEPT_LANGUAGE' => 'de-DE,de;q=0.9,fr-CH;q=0.8,en;q=0.7' }
+
+    get '/livechat/embed.js', headers: french_browser
+    assert_includes response.body, '"locale":"fr"'
+
+    get '/livechat/embed.js', params: { locale: 'en' }, headers: french_browser
+    assert_includes response.body, '"locale":"en"'
+
+    # The page named a language, so the browser's would still be the wrong one.
+    get '/livechat/embed.js', params: { locale: 'klingon' }, headers: french_browser
+    assert_includes response.body, '"locale":"en"'
+
+    get '/livechat/embed.js', headers: { 'HTTP_ACCEPT_LANGUAGE' => '*;q=0.5,;,x' }
+    assert_includes response.body, '"locale":"en"'
+  end
+
+  test "embed.js serves a region's language when the app lacks the region" do
+    %w[fr-CA FR_ca].each do |tag|
+      get '/livechat/embed.js', params: { locale: tag }
+      assert_includes response.body, '"locale":"fr"'
+    end
+  end
+
   test 'embed.js is empty when the widget is disabled for the request' do
     Livechat.config.enabled = ->(_request) { false }
 
