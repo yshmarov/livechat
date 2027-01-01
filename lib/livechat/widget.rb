@@ -110,7 +110,7 @@ module Livechat
           appName: Livechat.app_name,
           avatarUrl: settings[:avatar_url],
           accentColor: settings[:accent_color],
-          attachments: Livechat.attachments_enabled?,
+          attachments: Livechat.visitor_attachments_enabled?(signed_in: authenticated),
           maxAttachments: config.max_attachments,
           chatUrl: settings.key?(:chat_url) ? settings[:chat_url] : Livechat.chat_path,
           labels: labels(settings)
@@ -157,7 +157,6 @@ module Livechat
           stopRecording: t(:stop_recording, 'Stop recording'),
           cancelRecording: t(:cancel_recording, 'Cancel recording'),
           recording: t(:recording, 'Recording %{time}'),
-          microphoneUnsupported: t(:microphone_unsupported, 'Audio recording is not supported in this browser.'),
           microphoneDenied: t(:microphone_denied,
                               'Microphone access was blocked. Allow microphone access in your browser and try again.'),
           microphoneError: t(:microphone_error, 'Could not start audio recording.'),

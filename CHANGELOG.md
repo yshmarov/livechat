@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.14.0 - 2027-01-01
+
+- `config.guest_attachments = false` keeps files and voice messages for
+  signed-in visitors. A guest gets no paperclip and no microphone, and an upload
+  they send anyway is refused with a 422. Agents can still send files to guests.
+- Fixed: the widget showed the microphone button where recording could only
+  fail: in a browser without recording support, and on a page whose
+  `Permissions-Policy` forbids the microphone. It is now hidden there. The
+  inbox respects the policy too.
+- Costs: none by default, since guests may still attach files unless you turn it
+  off. The `microphone_unsupported` translations are gone, as nothing shows
+  them any more.
+
 ## 1.13.6 - 2026-12-31
 
 - Fixed: the widget was light or dark as the visitor's system is, even on a

@@ -209,6 +209,27 @@ class WidgetSystemTest < ApplicationSystemTestCase
     page.driver.browser.execute_cdp('Emulation.setEmulatedMedia', features: [])
   end
 
+  test 'guests kept to text get no file or record button, signed-in visitors get both' do
+    Livechat.config.guest_attachments = false
+    visit '/embedded'
+    find('#lvc-launcher').click
+    assert_selector '#lvc-send'
+    assert_no_selector '#lvc-attach'
+    assert_no_selector '#lvc-record'
+
+    sign_in!
+    visit '/sample' # the panel is still open from the last page
+    assert_selector '#lvc-attach'
+    assert_selector '#lvc-record'
+  end
+
+  test 'a page that forbids the microphone gets no record button' do
+    visit '/sample?microphone=off'
+    find('#lvc-launcher').click
+    assert_selector '#lvc-attach'
+    assert_no_selector '#lvc-record'
+  end
+
   private
 
   def emulate_system_color_scheme(scheme)

@@ -14,6 +14,7 @@ module Livechat
                  with: -> { render_rate_limited })
     end
     before_action :discard_honeypot, only: %i[create email]
+    before_action :refuse_guest_files, only: :create
 
     # The name of a field the widget hides from people and screen readers. Only
     # a bot that fills every field it finds sends it with a value.
@@ -103,6 +104,17 @@ module Livechat
       render json: { message: { id: nil, author: 'visitor', label: nil, body: params[:body].to_s.strip,
                                 event: nil, attachments: [], at: Time.current.iso8601 } },
              status: :created
+    end
+
+    # The widget draws no file buttons for these guests, so this meets a page
+    # opened before the setting changed, or a client of someone's own. Refused
+    # rather than dropped, so nobody believes a file arrived.
+    def refuse_guest_files
+      return if params[:files].blank? || !Livechat.attachments_enabled?
+      return if Livechat.visitor_attachments_enabled?(signed_in: current_visitor.present?)
+
+      message = I18n.t('livechat.attachment_error', default: 'Some files could not be sent.')
+      render json: { errors: [message] }, status: :unprocessable_entity
     end
 
     # Counts a new guest conversation against today's cap for this address
