@@ -170,6 +170,12 @@ module Livechat
       config.attach_files && Message.attachments_supported?
     end
 
+    # Can this visitor attach files and record audio? Guests can be kept to
+    # text with config.guest_attachments; agents are never asked.
+    def visitor_attachments_enabled?(signed_in:)
+      !!(attachments_enabled? && (signed_in || config.guest_attachments))
+    end
+
     # Realtime push is opt-in and needs Action Cable loaded. Off by default:
     # the widget and inbox poll, and only speed up when a host turns this on.
     def action_cable_enabled?

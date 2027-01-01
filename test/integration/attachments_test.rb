@@ -79,6 +79,38 @@ class AttachmentsTest < ActionDispatch::IntegrationTest
     assert_equal 0, Livechat::Message.last.files.count
   end
 
+  test 'guests kept to text cannot send files, and nothing is stored' do
+    Livechat.config.guest_attachments = false
+
+    assert_no_difference ['Livechat::Conversation.count', 'ActiveStorage::Blob.count'] do
+      post '/livechat/widget/messages', params: { body: 'take this', files: [png] }
+    end
+    assert_response :unprocessable_entity
+    assert_equal [I18n.t('livechat.attachment_error')], response.parsed_body['errors']
+
+    post '/livechat/widget/messages', params: { body: 'just text' }
+    assert_response :created
+  end
+
+  test 'signed-in visitors attach files while guests are kept to text' do
+    Livechat.config.guest_attachments = false
+    sign_in!
+
+    post '/livechat/widget/messages', params: { body: 'from my account', files: [png] }
+    assert_response :created
+    assert_equal 1, Livechat::Message.last.files.count
+  end
+
+  test 'a guest kept to text still opens what an agent attached' do
+    Livechat.config.guest_attachments = false
+    post '/livechat/widget/messages', params: { body: 'can you send the form?' }
+    Livechat::Conversation.last.reply_by!(fake_user, body: 'here', files: [png])
+
+    get '/livechat/widget/conversation'
+    get response.parsed_body['messages'].last['attachments'].sole['url']
+    assert_response :ok
+  end
+
   test 'attachments can use a configured Active Storage service' do
     Livechat.config.storage_service = :livechat_test
 
@@ -269,5 +301,17 @@ class AttachmentsTest < ActionDispatch::IntegrationTest
     Livechat.config.attach_files = false
     get '/sample'
     assert_includes response.body, '"attachments":false'
+  end
+
+  test 'the widget config turns attachments off for guests only' do
+    Livechat.config.guest_attachments = false
+    %w[/sample /livechat/embed.js].each do |path|
+      get path
+      assert_includes response.body, '"attachments":false'
+    end
+
+    sign_in!
+    get '/sample'
+    assert_includes response.body, '"attachments":true'
   end
 end

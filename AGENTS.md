@@ -187,6 +187,7 @@ Everything is optional; a fresh install works with zero config. Full list with c
 | `tenant` | `nil` | Receives the request, returns an opaque tenant key. Scopes threads, inbox, poll, cable and attachments; a blank key gets 403. `authorize_agent` must still check the agent belongs to that tenant |
 | `mailer_layout` | `nil` | A host layout; the visitor's reply email gains an HTML part inside it. The team's stays plain text |
 | `attach_files` | `true` | Needs Active Storage; inert without it |
+| `guest_attachments` | `true` | `false`: only signed-in visitors attach files or record audio; a guest's upload is a 422 |
 | `storage_service` | app default | A `storage.yml` key for a dedicated bucket |
 | `max_attachments`, `max_attachment_size` | `5`, `10.megabytes` | Enforced server-side |
 | `allowed_attachment_types` | `nil` | Content-type allowlist |
@@ -214,7 +215,8 @@ Turbo Drive, strict nonce-based CSP and Trusted Types (`require-trusted-types-fo
 | The chat is white in the app's dark mode, or the reverse | The widget follows the page's CSS `color-scheme`, and the system if there is none. Declare it with the theme: `.dark { color-scheme: dark }`, and `light` for the light theme |
 | No notification emails | `mailer_from` not set — `agent_emails` alone does nothing |
 | Messages only appear on refresh | Expected: polling is the default. `config.action_cable = true` (with `/cable` mounted) for push |
-| No attachment button | Active Storage not installed, or `attach_files = false` |
+| No attachment button | Active Storage not installed, `attach_files = false`, or a guest with `guest_attachments = false` |
+| No microphone button | As above, or the page's `Permissions-Policy` forbids the microphone, or it is not served over HTTPS |
 | `livechat_chat` renders an empty box | `livechat_tag` is not in the layout — the helper is only the element the widget fills |
 | The chat in a page is stuck at 420px tall | Its element has no height, so the minimum applies. Give it one (`style: "height: 70vh"`) or a container that has one |
 | `undefined local variable current_user` in the initializer | A gate lambda treated its argument as a controller. It is a `request` |

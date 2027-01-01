@@ -5,6 +5,8 @@ class SampleController < ActionController::Base
   # through a policy, so its page leaves them unenforced.
   content_security_policy(only: :embedded) { |policy| policy.require_trusted_types_for }
 
+  before_action { response.headers['Permissions-Policy'] = 'microphone=()' if params[:microphone] == 'off' }
+
   # A host page carrying the widget, like any layout that renders livechat_tag.
   def show
     render inline: <<~ERB

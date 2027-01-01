@@ -154,6 +154,13 @@ module Livechat
     # to turn attachments off even where Active Storage exists.
     attr_accessor :attach_files
 
+    # Whether visitors who are not signed in may attach files and record
+    # audio. false hides both buttons from them and refuses their uploads;
+    # signed-in visitors and agents keep them, and a guest still sees what an
+    # agent sends. Worth turning off where anyone can write, such as a
+    # marketing site: a guest's upload lands in your storage.
+    attr_accessor :guest_attachments
+
     # Named Active Storage service for chat attachments. nil uses the host
     # app's default service; set this to route files to a dedicated bucket,
     # folder, or provider-specific service entry.
@@ -240,6 +247,7 @@ module Livechat
       @guest_cookie_expires_in = nil
       @show_seen_to_visitors = false
       @attach_files = true
+      @guest_attachments = true
       @storage_service = nil
       @max_attachments = 5
       @max_attachment_size = 10 * 1024 * 1024

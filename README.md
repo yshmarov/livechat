@@ -219,6 +219,7 @@ Everything is optional — a fresh install works with zero config. In
 | `on_visitor_message` | no-op | Runs after a visitor writes — Slack, etc. |
 | `on_agent_message` | no-op | Runs after an agent replies |
 | `attach_files` | `true` | File attachments (needs Active Storage) |
+| `guest_attachments` | `true` | `false` keeps visitors who are not signed in to text: no file or record button, and their uploads are refused |
 | `storage_service` | `nil` | Named Active Storage service for chat attachments |
 | `max_attachments` | `5` | Per message |
 | `max_attachment_size` | `10.megabytes` | Enforced server-side |
@@ -333,6 +334,20 @@ guessable or long-lived blob URL. Responses are private and `no-store`; audio
 supports byte ranges for playback and seeking.
 
 Where Active Storage isn't installed, the widget quietly stays text-only.
+
+Anyone can write on a public page, and a guest's upload lands in your storage.
+To keep files and voice messages for people you know:
+
+```ruby
+config.guest_attachments = false
+```
+
+Visitors who are not signed in then get no paperclip and no microphone, and the
+server refuses files they send anyway. Signed-in visitors and agents are
+unaffected, and a guest can still open what an agent attaches.
+
+The microphone button also stays hidden where the browser can't record, or where
+the page's `Permissions-Policy` forbids the microphone.
 
 Set `config.storage_service` to route chat uploads to a dedicated Active
 Storage service from your app's `config/storage.yml`:
