@@ -76,5 +76,8 @@ sl:
       visitor_subject: "Novo sporočilo od %{name} v %{app}"
       reply_subject: "Nov odgovor od %{name} v %{app}"
       first_message_subject: "Novo sporočilo od %{name} v %{app}"
+      unread_from: "Neprebrana sporočila od %{name}:"
+      files: "Datoteke: %{names}"
+      more_unread: "Še neprebranih sporočil: %{count}"
       answer: "Odgovori"
       continue: "Nadaljujte pogovor"

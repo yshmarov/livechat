@@ -28,7 +28,7 @@ module Livechat
     # resolves per request. The heavy widget.js it pulls in stays immutable.
     def embed
       body = if Livechat.enabled?(request)
-               I18n.with_locale(embed_locale) do
+               I18n.with_locale(visitor_locale) do
                  Widget.embed_javascript(locale: I18n.locale,
                                          authenticated: current_visitor.present?,
                                          settings: Livechat.settings_for(request),
@@ -51,14 +51,6 @@ module Livechat
     end
 
     private
-
-    # An embedding site carries its own language; it asks for the matching
-    # copy with ?locale=. Anything the host does not actually have falls back
-    # rather than raising.
-    def embed_locale
-      requested = params[:locale].to_s
-      I18n.available_locales.map(&:to_s).include?(requested) ? requested : I18n.locale
-    end
 
     def serve(source, fingerprint, content_type = 'text/javascript')
       expires_in 1.year, public: true if params[:v] == fingerprint

@@ -466,7 +466,11 @@ where people ask presales questions. The widget can go there too, with one tag:
 
 `embed.js` carries the config block the layout helper would have rendered and
 pulls in the widget, so the static page never reproduces engine markup that a
-future release might change. Add `?locale=de` for a translated site.
+future release might change.
+
+Add `?locale=de` with the language of the page, also on a site with only one
+language. Without it the chat uses the visitor's browser language if your app
+has it, so an English page can get a German chat.
 
 ### The proxy
 
@@ -737,6 +741,8 @@ export async function onRequest(context) {
   if (request.method !== "GET" || url.pathname !== "/livechat/embed.js" || SIGNED_IN.test(cookie)) {
     return forward(request, env)
   }
+  // Without ?locale= the answer depends on the browser's language.
+  if (!url.searchParams.has("locale")) return forward(request, env)
 
   // All embed.js varies by on a site nobody signs in to: its URL, locale
   // included, and whether this browser has written before.
@@ -771,6 +777,9 @@ It is correct only while all of these hold:
   site, through the proxy's header or the `Origin`, never on the visitor. If
   a cookie can sign someone in there (a session cookie shared across
   subdomains, say), name it in `SIGNED_IN` so those requests skip the cache.
+- **Every page names its language with `?locale=`.** Without it the chat
+  follows the visitor's browser, and a cached copy would give the next visitor
+  the wrong language. The function forwards those requests uncached.
 - **`embed.js` sets no cookie.** Skip the session on `Livechat.public_paths` as
   in [Cookies](#cookies). The function refuses to store a response that sets
   one anyway, so getting this wrong costs only the cache hits.
@@ -897,6 +906,27 @@ Contextual buttons are where a Rails app beats a generic support widget:
 </button>
 ```
 
+### Counting what the chat brings in
+
+The widget tells the page what a visitor did with a `livechat` event on
+`document`. Pass it to the analytics tool you already use:
+
+```js
+document.addEventListener("livechat", (event) => {
+  const { action, first } = event.detail
+  if (action === "open") plausible("Chat open")
+  if (action === "message") plausible(first ? "Chat started" : "Chat message")
+})
+```
+
+| `detail.action` | When |
+| --- | --- |
+| `open` | The panel was opened, by the visitor or by your `Livechat.open()`. Not when it is still open from the last page, and not for the chat as a page |
+| `message` | The server saved a message. `detail.first` is `true` if it started the conversation |
+
+The event never carries what the visitor wrote. More actions may be added in
+1.x, so check `action` instead of counting every event.
+
 ## The chat as a page
 
 The bubble is for asking from where you are. Some visitors want the chat
@@ -962,7 +992,8 @@ stable under semantic versioning:
 - `Livechat.configure`, `mount_livechat`, `livechat_tag`, `livechat_button`,
   `livechat_chat`, `Livechat.chat_path`, `Livechat.new_conversation_path`,
   `window.Livechat.open/close`,
-  `data-livechat-open`, and `data-livechat-message`.
+  `data-livechat-open`, `data-livechat-message`, and the `livechat` event with
+  its `action` and `first` details.
 - The chat page under the mount path (`chat`), including its `locale`
   parameter, and the agent's `new` page with its `visitor_id` parameter.
 - The inbox's page URLs: the list at the mount path (with `conversation_id`

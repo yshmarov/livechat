@@ -7,6 +7,7 @@ module Livechat
   class VisitorController < ApplicationController
     before_action :require_enabled
     before_action :claim_guest_conversations
+    around_action :answer_in_visitor_locale, only: %i[create email]
 
     if respond_to?(:rate_limit) && Livechat.config.rate_limit
       Livechat::RactorSupport.rate_limit(self, **Livechat.config.rate_limit,
@@ -56,9 +57,9 @@ module Livechat
       end
       refresh_context(message.conversation)
       ensure_visitor_token unless current_visitor_id
-      Notifications.visitor_message(message)
+      I18n.with_locale(@app_locale) { Notifications.visitor_message(message) }
 
-      render json: { message: message.as_widget_json }, status: :created
+      render json: { message: message.as_widget_json, first: existing.nil? }, status: :created
     rescue ActiveRecord::RecordInvalid => e
       render json: { errors: e.record.errors.full_messages }, status: :unprocessable_entity
     end
@@ -90,6 +91,13 @@ module Livechat
     end
 
     private
+
+    # An error is read by the visitor. The hook and the team's email are not:
+    # create hands those back to the app's own locale.
+    def answer_in_visitor_locale(&)
+      @app_locale = I18n.locale
+      I18n.with_locale(visitor_locale, &)
+    end
 
     # A guest request with the hidden field filled is answered as if it were
     # accepted, so the bot has no reason to retry, and nothing is stored, no

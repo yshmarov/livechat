@@ -120,7 +120,7 @@ class AgentFirstMessageTest < ActionDispatch::IntegrationTest
     mail = ActionMailer::Base.deliveries.sole
     assert_equal ['grace@example.com'], mail.to
     assert_includes mail.subject, 'Ada Lovelace sent you a message on'
-    assert_includes mail.body.to_s, 'sent 1 unread message:'
+    assert_includes mail.body.to_s, 'Unread messages from Ada Lovelace:'
     assert_includes mail.body.to_s, 'http://dummy.example.com/livechat/chat'
   end
 

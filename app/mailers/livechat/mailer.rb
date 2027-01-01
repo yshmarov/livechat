@@ -25,14 +25,21 @@ module Livechat
     end
 
     # To the visitor: an agent replied while they were away, or wrote first.
+    # In the language they write in; the job carries the agent's.
     def new_agent_reply(message)
       @message = message
       @conversation = message.conversation
+      I18n.with_locale(Livechat.available_locale(@conversation.locale) || I18n.locale) { mail_agent_reply(message) }
+    end
+
+    private
+
+    def mail_agent_reply(message)
       @chat_url = chat_url(@conversation)
-      @first_contact = @conversation.messages.from_visitor.before(message).none?
+      first_contact = @conversation.messages.from_visitor.before(message).none?
       assign_unread_digest(message, @conversation.messages.from_agent)
 
-      subject = if @first_contact
+      subject = if first_contact
                   I18n.t('livechat.mail.first_message_subject', name: message.public_label, app: Livechat.app_name,
                                                                 default: '%{name} sent you a message on %{app}')
                 else
@@ -45,8 +52,6 @@ module Livechat
         format.html { render layout: layout } if layout
       end
     end
-
-    private
 
     # An absolute link to the inbox needs a host. Reuse the one hosts already
     # configure for Action Mailer (Devise needs it too); without one, the

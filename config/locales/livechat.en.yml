@@ -76,5 +76,8 @@ en:
       visitor_subject: "%{name} wrote to you on %{app}"
       reply_subject: "%{name} replied to you on %{app}"
       first_message_subject: "%{name} sent you a message on %{app}"
+      unread_from: "Unread messages from %{name}:"
+      files: "Files: %{names}"
+      more_unread: "More unread messages: %{count}"
       answer: "Answer"
       continue: "Continue the conversation"

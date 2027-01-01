@@ -1,17 +1,16 @@
-<% noun = @first_contact ? 'message' : 'reply' -%>
-<p><%= @message.public_label %> sent <%= @message_count %> unread <%= @message_count == 1 ? noun : noun.pluralize %>:</p>
+<p><%= t('livechat.mail.unread_from', name: @message.public_label, default: 'Unread messages from %{name}:') %></p>
 
 <% @messages.each do |message| %>
   <blockquote style="margin: 0 0 16px; padding-left: 12px; border-left: 3px solid #e4e4e7;">
-    <%= simple_format(h(message.body.presence || '(no text)'), {}, sanitize: false) %>
+    <%= simple_format(h(message.body), {}, sanitize: false) if message.body.present? %>
     <% if @attachment_names[message].any? %>
-      <p>Attachments: <%= @attachment_names[message].join(', ') %></p>
+      <p><%= t('livechat.mail.files', names: @attachment_names[message].join(', '), default: 'Files: %{names}') %></p>
     <% end %>
   </blockquote>
 <% end %>
 
 <% if @more_count.positive? %>
-<p>...and <%= @more_count %> more unread <%= @more_count == 1 ? noun : noun.pluralize %>.</p>
+<p><%= t('livechat.mail.more_unread', count: @more_count, default: 'More unread messages: %{count}') %></p>
 <% end %>
 
 <% if @chat_url.present? %>

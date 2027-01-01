@@ -64,6 +64,46 @@ class WidgetSystemTest < ApplicationSystemTestCase
     assert_equal 'Another question: can I change my email?', conversation.messages.last.body
   end
 
+  test 'the page hears what the visitor did, and never what they wrote' do
+    Livechat.config.attach_files = false
+    # Installed before the widget on every page, and kept across them.
+    script = page.driver.browser.execute_cdp('Page.addScriptToEvaluateOnNewDocument', source: <<~JS)
+      document.addEventListener("livechat", function (event) {
+        var heard = JSON.parse(sessionStorage.getItem("heard") || "[]");
+        sessionStorage.setItem("heard", JSON.stringify(heard.concat(event.detail)));
+      });
+    JS
+
+    visit '/sample'
+    find('#lvc-launcher').click
+    send_from_panel 'First question'
+    send_from_panel 'Second question'
+    visit '/sample' # the panel opens itself again, which nobody did
+    assert_selector '.lvc-msg.lvc-visitor', text: 'Second question'
+    find('#lvc-close').click
+    find('#custom-opener').click
+
+    assert_equal [{ 'action' => 'open' }, { 'action' => 'message', 'first' => true },
+                  { 'action' => 'message', 'first' => false }, { 'action' => 'open' }], heard
+  ensure
+    page.driver.browser.execute_cdp('Page.removeScriptToEvaluateOnNewDocument', **script) if script
+  end
+
+  test 'times are in the language of the chat, not of the browser' do
+    Livechat.config.attach_files = false
+    visit '/livechat/chat?locale=fr'
+    within '#lvc-panel' do
+      find('#lvc-input').set('Bonjour')
+      click_button 'Envoyer'
+      assert_selector '.lvc-msg.lvc-visitor', text: 'Bonjour'
+    end
+
+    written = Livechat::Message.last.created_at.iso8601
+    french = evaluate_script("new Date('#{written}').toLocaleString('fr', " \
+                             "{ day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })")
+    assert_selector '.lvc-who-visitor', text: french
+  end
+
   test 'an opener that names its badge classes gets them in place of the built-in style' do
     Livechat.config.attach_files = false
 
@@ -95,12 +135,18 @@ class WidgetSystemTest < ApplicationSystemTestCase
       assert_equal '-1', trap['tabindex']
       assert_equal 'true', trap.find(:xpath, '..', visible: :all)['aria-hidden']
       trap.execute_script("this.value = 'http://spam.example'")
+      execute_script(<<~JS)
+        document.addEventListener("livechat", function (event) {
+          if (event.detail.action === "message") window.heardMessage = true;
+        });
+      JS
 
       fill_in 'Write a message…', with: 'Buy cheap pills'
       click_button 'Send'
       assert_field 'Write a message…', with: ''
     end
 
+    assert_nil evaluate_script('window.heardMessage')
     assert_equal 0, Livechat::Conversation.count
   end
 
@@ -231,6 +277,16 @@ class WidgetSystemTest < ApplicationSystemTestCase
   end
 
   private
+
+  def send_from_panel(text)
+    within '#lvc-panel' do
+      fill_in 'Write a message…', with: text
+      click_button 'Send'
+      assert_selector '.lvc-msg.lvc-visitor', text: text
+    end
+  end
+
+  def heard = JSON.parse(evaluate_script('sessionStorage.getItem("heard")') || '[]')
 
   def emulate_system_color_scheme(scheme)
     page.driver.browser.execute_cdp('Emulation.setEmulatedMedia',

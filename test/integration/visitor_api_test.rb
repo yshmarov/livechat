@@ -43,6 +43,27 @@ class VisitorApiTest < ActionDispatch::IntegrationTest
     assert_equal 'http://example.com/billing', conversation.reload.page_url
   end
 
+  test 'only the message that starts a thread says it is the first' do
+    post '/livechat/widget/messages', params: { body: 'hello' }, as: :json
+    assert_equal true, response.parsed_body['first']
+
+    Livechat::Conversation.last.resolve_by!('Ada')
+    post '/livechat/widget/messages', params: { body: 'again' }, as: :json
+    assert_equal false, response.parsed_body['first']
+  end
+
+  test 'errors come in the language of the widget, or else of the browser' do
+    Livechat.config.guest_conversations_per_day = 0
+    french = I18n.t('livechat.error_rate_limited', locale: :fr)
+
+    post '/livechat/widget/messages', params: { body: 'bonjour', locale: 'fr' }, as: :json
+    assert_equal [french], response.parsed_body['errors']
+
+    post '/livechat/widget/messages', params: { body: 'bonjour' }, as: :json, headers: { 'Accept-Language' => 'fr' }
+    assert_equal [french], response.parsed_body['errors']
+    assert_equal :en, I18n.locale
+  end
+
   test 'page context keeps only a safe query-free HTTP location' do
     post '/livechat/widget/messages',
          params: { body: 'hello', page_url: 'https://example.com/billing?token=secret#card' }, as: :json

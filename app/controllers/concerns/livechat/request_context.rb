@@ -39,6 +39,20 @@ module Livechat
       Livechat.tenancy? ? Conversation.for_tenant(livechat_tenant) : Conversation.all
     end
 
+    # The visitor's language. The page's own wins: it names it with ?locale=,
+    # and the widget sends it along. Only a page that names none gets the
+    # browser's, so the chat never contradicts the page around it.
+    def visitor_locale
+      requested = params[:locale].presence
+      (requested ? Livechat.available_locale(requested) : browser_locale) || I18n.locale
+    end
+
+    def browser_locale
+      # Browsers list their languages most wanted first.
+      request.accept_language.to_s.split(',').first(10)
+             .filter_map { |entry| Livechat.available_locale(entry[/[\w-]+/]) }.first
+    end
+
     def require_enabled
       head :forbidden unless Livechat.enabled?(request)
     end
