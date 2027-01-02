@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.17.1 - 2027-01-02
+
+- The chat's send button is dimmed until there is a message or a file to send,
+  and the email row's save button until there is an address. Pressing send while
+  it is dimmed moves the cursor to the message box.
+
 ## 1.17.0 - 2027-01-02
 
 - `config.launcher_greeting = "Hi! Do you have a question?"` shows that line

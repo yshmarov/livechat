@@ -353,6 +353,34 @@ class WidgetSystemTest < ApplicationSystemTestCase
     assert_no_selector '#lvc-record'
   end
 
+  test 'send and save are dimmed until there is something to send or save' do
+    visit '/sample'
+    find('#lvc-launcher').click
+    assert_selector '#lvc-send[aria-disabled=true]'
+
+    find('#lvc-send').click
+    assert_equal 'lvc-input', evaluate_script('document.activeElement.id')
+
+    fill_in 'Write a message…', with: '   '
+    assert_selector '#lvc-send[aria-disabled=true]'
+    fill_in 'Write a message…', with: 'Hello'
+    assert_selector '#lvc-send[aria-disabled=false]'
+
+    click_button 'Send'
+    assert_selector '.lvc-msg.lvc-visitor', text: 'Hello'
+    assert_selector '#lvc-send[aria-disabled=true]'
+
+    file = File.expand_path('../fixtures/files/notes.txt', __dir__)
+    find('#lvc-form input[type=file]', visible: :all).attach_file(file)
+    assert_selector '#lvc-send[aria-disabled=false]'
+    find('.lvc-chip-x').click
+    assert_selector '#lvc-send[aria-disabled=true]'
+
+    assert_selector '#lvc-email button[aria-disabled=true]'
+    find('#lvc-email input[type=email]').set('ann@example.com')
+    assert_selector '#lvc-email button[aria-disabled=false]'
+  end
+
   test 'a guest leaves an email with the first message, and only then' do
     Livechat.config.guest_email_required = true
     Livechat.config.attach_files = false
