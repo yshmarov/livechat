@@ -99,6 +99,69 @@ class WidgetSystemTest < ApplicationSystemTestCase
     assert_selector '#lvc-list > .lvc-who:first-child', exact_text: 'Ada'
   end
 
+  test 'the launcher shows an X while the chat is open, and closes it' do
+    visit '/sample'
+    launcher = find('#lvc-launcher')
+    assert_equal ['Chat with us', true, false], launcher_says(launcher)
+
+    launcher.click
+    assert_selector '#lvc-panel'
+    assert_equal ['Close', false, true], launcher_says(launcher)
+
+    launcher.click
+    assert_no_selector '#lvc-panel'
+    assert_equal ['Chat with us', true, false], launcher_says(launcher)
+  end
+
+  test 'the launcher greeting opens the chat, says so to the page, and is then over' do
+    Livechat.config.app_name = 'Acme'
+    Livechat.config.greeter = 'Ada'
+    Livechat.config.launcher_greeting = 'Hi! Do you have a question?'
+    visit '/sample'
+    execute_script('document.addEventListener("livechat", function (event) { window.heard = event.detail })')
+
+    assert_selector '#lvc-launcher-greeting', text: "Ada from Acme\nHi! Do you have a question?"
+    find('.lvc-greeting-open').click
+    assert_selector '#lvc-panel'
+    assert_no_selector '#lvc-launcher-greeting'
+    assert_equal({ 'action' => 'open', 'from' => 'greeting' }, evaluate_script('window.heard'))
+
+    find('#lvc-close').click
+    assert_equal 'lvc-launcher', evaluate_script('document.activeElement.id')
+    visit '/sample'
+    assert_selector '#lvc-launcher'
+    settle
+    assert_no_selector '#lvc-launcher-greeting'
+  end
+
+  test 'a launcher greeting that was closed stays closed on the next page' do
+    Livechat.config.launcher_greeting = 'Hi! Do you have a question?'
+    visit '/sample'
+    find('.lvc-greeting-close').click
+    assert_no_selector '#lvc-launcher-greeting'
+    assert_no_selector '#lvc-panel'
+
+    visit '/sample'
+    settle
+    assert_no_selector '#lvc-launcher-greeting'
+  end
+
+  test 'neither a narrow screen nor someone with a conversation gets the launcher greeting' do
+    Livechat.config.launcher_greeting = 'Hi! Do you have a question?'
+    Livechat.config.attach_files = false
+    visit '/sample'
+    assert_selector '#lvc-launcher-greeting'
+    on_a_narrow_screen { assert_no_selector '#lvc-launcher-greeting' }
+
+    find('#lvc-launcher').click
+    send_from_panel 'Hello?'
+    find('#lvc-close').click
+    execute_script('sessionStorage.clear()') # as in a new browser session
+    visit '/sample'
+    settle
+    assert_no_selector '#lvc-launcher-greeting'
+  end
+
   test 'times are in the language of the chat, not of the browser' do
     Livechat.config.attach_files = false
     visit '/livechat/chat?locale=fr'
@@ -365,6 +428,23 @@ class WidgetSystemTest < ApplicationSystemTestCase
       click_button 'Send'
       assert_selector '.lvc-msg.lvc-visitor', text: text
     end
+  end
+
+  # What the launcher is called, and which of its two icons can be seen.
+  def launcher_says(launcher)
+    [launcher['aria-label'], *%w[chat close].map { |icon| launcher.has_css?(".lvc-icon-#{icon}", wait: 0) }]
+  end
+
+  def settle
+    page.evaluate_async_script('setTimeout(arguments[0], 500)')
+  end
+
+  def on_a_narrow_screen
+    page.driver.browser.execute_cdp('Emulation.setDeviceMetricsOverride',
+                                    width: 390, height: 844, deviceScaleFactor: 1, mobile: false)
+    yield
+  ensure
+    page.driver.browser.execute_cdp('Emulation.clearDeviceMetricsOverride')
   end
 
   def heard = JSON.parse(evaluate_script('sessionStorage.getItem("heard")') || '[]')

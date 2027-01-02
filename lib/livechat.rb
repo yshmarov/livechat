@@ -96,6 +96,7 @@ module Livechat
         greeting: resolve(config.greeting, request),
         reply_time_text: resolve(config.reply_time_text, request),
         launcher_label: resolve(config.launcher_label, request),
+        launcher_greeting: resolve(config.launcher_greeting, request),
         show_launcher: resolve(config.show_launcher, request),
         accent_color: resolve(config.accent_color, request),
         avatar_url: resolve(config.avatar_url, request).to_s.presence,

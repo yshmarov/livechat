@@ -145,6 +145,7 @@ module Livechat
         {
           launcher: settings[:launcher_label].presence || t(:launcher, 'Chat with us'),
           greeting: settings[:greeting].presence || t(:greeting, 'Hi! How can we help?'),
+          launcherGreeting: settings[:launcher_greeting].presence,
           replyTime: settings[:reply_time_text].presence ||
             t(:reply_time, 'We usually reply within a few hours.'),
           placeholder: t(:placeholder, 'Write a message…'),

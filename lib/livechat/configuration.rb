@@ -109,6 +109,13 @@ module Livechat
     # and its own opener on another.
     attr_accessor :show_launcher
 
+    # A short line beside the launcher, e.g. "Hi! Do you have a question?", with
+    # the avatar and the name from the header. Pressing it opens the chat.
+    # Computers only, and only for someone with no conversation yet. Closing it,
+    # or opening the chat, ends it for that browser session. nil, the default,
+    # shows nothing. A String, or a callable receiving the request.
+    attr_accessor :launcher_greeting
+
     # Origins allowed to embed the widget on pages this app does not render —
     # a static marketing site that proxies `mount_path` through to this app,
     # say. An Array of origins ("https://example.com"), or a callable
@@ -250,6 +257,7 @@ module Livechat
       @greeter = nil
       @accent_color = nil
       @show_launcher = true
+      @launcher_greeting = nil
       @allowed_embed_origins = []
       @agent_emails = nil
       @mailer_from = nil
