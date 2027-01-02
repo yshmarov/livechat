@@ -89,6 +89,19 @@ class WidgetTagTest < ActionDispatch::IntegrationTest
     assert_includes response.body, '"avatarUrl":"/avatars/sample.png"'
   end
 
+  test 'a greeter replaces the app name in the header and the team above the greeting' do
+    Livechat.config.app_name = 'Acme'
+    get '/sample'
+    assert_equal %w[Acme Support], title_and_greeter
+
+    Livechat.config.greeter = ->(request) { 'Ada' if request.path == '/sample' }
+    get '/sample'
+    assert_equal ['Ada from Acme', 'Ada'], title_and_greeter
+
+    get '/livechat/embed.js'
+    assert_includes response.body, '"title":"Acme"', 'the callable names nobody here'
+  end
+
   test 'widget renders a resilient customer-facing avatar in the header' do
     get '/livechat/widget.js'
 
@@ -119,5 +132,12 @@ class WidgetTagTest < ActionDispatch::IntegrationTest
     get '/sample'
     assert_includes response.body, 'data-livechat-open'
     assert_includes response.body, 'data-livechat-message='
+  end
+
+  private
+
+  def title_and_greeter
+    config = JSON.parse(css_select('script[data-livechat-config]').sole.text)
+    [config['title'], config['labels']['greeter']]
   end
 end

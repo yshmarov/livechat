@@ -47,6 +47,9 @@ module Livechat
     def create
       message = nil
       existing = find_conversation
+      # Before the cap, which counts, and the thread, which sets the cookie: a
+      # mistyped address must leave neither behind.
+      return render_email_required if existing.nil? && guest_email_missing?
       return render_rate_limited if existing.nil? && guest_conversation_cap_reached?
 
       # One transaction, so an invalid first message never leaves an empty
@@ -125,6 +128,21 @@ module Livechat
       render json: { errors: [message] }, status: :unprocessable_entity
     end
 
+    def guest_email_missing?
+      Livechat.config.guest_email_required && current_visitor_id.nil? &&
+        !Conversation.reachable_email?(guest_email)
+    end
+
+    # The flag tells a widget that shows no email field, on a page opened before
+    # the setting changed, to show one now.
+    def render_email_required
+      message = I18n.t('livechat.email_required',
+                       default: 'Not sent yet. Enter a valid email address so that we can answer you.')
+      render json: { errors: [message], email_required: true }, status: :unprocessable_entity
+    end
+
+    def guest_email = params[:email].to_s.strip
+
     # Counts a new guest conversation against today's cap for this address
     # and says whether it is over. The count is taken before the thread is
     # made, so concurrent requests cannot slip past it. The address is the one
@@ -149,7 +167,7 @@ module Livechat
         visitor_id: current_visitor_id,
         visitor_token: current_visitor_id ? visitor_token : ensure_visitor_token,
         visitor_label: visitor_label,
-        visitor_email: (current_visitor.try(:email).presence if current_visitor),
+        visitor_email: (current_visitor ? current_visitor.try(:email) : guest_email).presence,
         page_url: clean_page_url(params[:page_url]),
         locale: params[:locale].to_s.first(10).presence
       )

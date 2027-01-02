@@ -181,6 +181,7 @@ Everything is optional; a fresh install works with zero config. Full list with c
 | `visitor_label`, `agent_label` | name/email/to_s | Receive the user |
 | `agent_display_name` | the label unchanged | Receives the label; return "Support team" to keep agents anonymous |
 | `app_name`, `greeting`, `reply_time_text`, `launcher_label` | localized defaults | Widget copy. All but `app_name` also take a callable receiving the request |
+| `greeter` | `nil` | Name of the person who answers, in the header ("Ada from Your App") and above the greeting. String or callable. Ask the user for it, never invent one |
 | `avatar_url`, `accent_color` | `nil` | Header avatar (URL or callable) and brand hex (also callable) |
 | `show_launcher` | `true` | `false` = open only from your own elements. Also takes a callable |
 | `allowed_embed_origins` | `[]` | Origins that may embed the widget on a page this app does not render |
@@ -189,6 +190,7 @@ Everything is optional; a fresh install works with zero config. Full list with c
 | `tenant` | `nil` | Receives the request, returns an opaque tenant key. Scopes threads, inbox, poll, cable and attachments; a blank key gets 403. `authorize_agent` must still check the agent belongs to that tenant |
 | `mailer_layout` | `nil` | A host layout; the visitor's reply email gains an HTML part inside it. The team's stays plain text |
 | `attach_files` | `true` | Needs Active Storage; inert without it |
+| `guest_email_required` | `false` | `true`: a guest's first message needs an `email`, or it is a 422 with `email_required: true`; later messages never do |
 | `guest_attachments` | `true` | `false`: only signed-in visitors attach files or record audio; a guest's upload is a 422 |
 | `storage_service` | app default | A `storage.yml` key for a dedicated bucket |
 | `max_attachments`, `max_attachment_size` | `5`, `10.megabytes` | Enforced server-side |

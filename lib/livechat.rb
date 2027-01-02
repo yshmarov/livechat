@@ -99,6 +99,7 @@ module Livechat
         show_launcher: resolve(config.show_launcher, request),
         accent_color: resolve(config.accent_color, request),
         avatar_url: resolve(config.avatar_url, request).to_s.presence,
+        greeter: resolve(config.greeter, request).presence,
         chat_url: chat_path(request:)
       }
     end

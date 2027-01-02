@@ -89,6 +89,14 @@ module Livechat
     # nil keeps the text-only header.
     attr_accessor :avatar_url
 
+    # The name of the person who answers, e.g. "Ada". The header then reads
+    # "Ada from Your App", and the greeting comes from Ada instead of "Support".
+    # Goes well with a photo in avatar_url. Name someone who really answers: if
+    # a bot does, say so instead. A String, or a callable receiving the request.
+    # nil shows the app's name. Replies keep their own author's name
+    # (agent_display_name).
+    attr_accessor :greeter
+
     # Brand color for the widget (launcher, header, visitor bubbles, send
     # button) as a hex value, e.g. "#7c3aed". The widget picks black or white
     # text automatically for contrast. nil keeps the built-in blue. A callable
@@ -161,6 +169,13 @@ module Livechat
     # marketing site: a guest's upload lands in your storage.
     attr_accessor :guest_attachments
 
+    # Whether a visitor who is not signed in must leave an email address with
+    # their first message. true puts the field in the message box and refuses a
+    # first message without one, so every conversation can be answered after the
+    # visitor has gone. Later messages never ask, and signed-in visitors are
+    # never asked. Off by default: it costs you whoever will not leave one.
+    attr_accessor :guest_email_required
+
     # Named Active Storage service for chat attachments. nil uses the host
     # app's default service; set this to route files to a dedicated bucket,
     # folder, or provider-specific service entry.
@@ -232,6 +247,7 @@ module Livechat
       @reply_time_text = nil
       @launcher_label = nil
       @avatar_url = nil
+      @greeter = nil
       @accent_color = nil
       @show_launcher = true
       @allowed_embed_origins = []
@@ -248,6 +264,7 @@ module Livechat
       @show_seen_to_visitors = false
       @attach_files = true
       @guest_attachments = true
+      @guest_email_required = false
       @storage_service = nil
       @max_attachments = 5
       @max_attachment_size = 10 * 1024 * 1024

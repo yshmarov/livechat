@@ -89,6 +89,16 @@ class WidgetSystemTest < ApplicationSystemTestCase
     page.driver.browser.execute_cdp('Page.removeScriptToEvaluateOnNewDocument', **script) if script
   end
 
+  test 'a greeter is named in the header and above the greeting' do
+    Livechat.config.app_name = 'Acme'
+    Livechat.config.greeter = 'Ada'
+    visit '/sample'
+    find('#lvc-launcher').click
+
+    assert_selector '#lvc-header strong', exact_text: 'Ada from Acme'
+    assert_selector '#lvc-list > .lvc-who:first-child', exact_text: 'Ada'
+  end
+
   test 'times are in the language of the chat, not of the browser' do
     Livechat.config.attach_files = false
     visit '/livechat/chat?locale=fr'
@@ -125,7 +135,7 @@ class WidgetSystemTest < ApplicationSystemTestCase
     assert_equal 'rgb(220, 38, 38)', plain.evaluate_script('getComputedStyle(this).backgroundColor')
   end
 
-  test 'a bot that fills the hidden field sees its message sent, and nothing is stored' do
+  test 'a message that fills the hidden field is not stored, and a person can send it again' do
     Livechat.config.attach_files = false
 
     visit '/sample'
@@ -143,11 +153,15 @@ class WidgetSystemTest < ApplicationSystemTestCase
 
       fill_in 'Write a message…', with: 'Buy cheap pills'
       click_button 'Send'
-      assert_field 'Write a message…', with: ''
+      assert_selector '#lvc-error', text: I18n.t('livechat.error_send')
+      assert_field 'Write a message…', with: 'Buy cheap pills'
     end
 
     assert_nil evaluate_script('window.heardMessage')
     assert_equal 0, Livechat::Conversation.count
+
+    send_from_panel 'Buy cheap pills'
+    assert_equal ['Buy cheap pills'], Livechat::Message.pluck(:body)
   end
 
   test 'a link to #livechat opens the panel, here or on arrival, and leaves no hash behind' do
@@ -274,6 +288,73 @@ class WidgetSystemTest < ApplicationSystemTestCase
     find('#lvc-launcher').click
     assert_selector '#lvc-attach'
     assert_no_selector '#lvc-record'
+  end
+
+  test 'a guest leaves an email with the first message, and only then' do
+    Livechat.config.guest_email_required = true
+    Livechat.config.attach_files = false
+    visit '/sample'
+    find('#lvc-launcher').click
+
+    within '#lvc-panel' do
+      # Enter with no address: nothing is sent, the text stays, the cursor moves on.
+      find('#lvc-input').send_keys('What does it cost?', :enter)
+      assert_selector '#lvc-error', text: I18n.t('livechat.email_required')
+      assert_equal 'lvc-guest-email-input', evaluate_script('document.activeElement.id')
+      assert_equal 'What does it cost?', find('#lvc-input').value
+
+      fill_in I18n.t('livechat.email_label'), with: 'ann@gmail'
+      assert_no_selector '#lvc-error'
+      click_button 'Send'
+      assert_selector '#lvc-error'
+      assert_equal 0, Livechat::Conversation.count
+
+      fill_in I18n.t('livechat.email_label'), with: 'ann@gmail.com'
+      find_field(I18n.t('livechat.email_label')).send_keys(:enter)
+      assert_selector '.lvc-msg.lvc-visitor', text: 'What does it cost?'
+      assert_selector '.lvc-msg + .lvc-system', text: 'ann@gmail.com'
+      assert_no_selector '#lvc-guest-email'
+      assert_no_selector '#lvc-email'
+    end
+    assert_equal 'ann@gmail.com', Livechat::Conversation.last.visitor_email
+
+    visit '/sample' # the panel is still open from the last page
+    send_from_panel 'And for 300 people?'
+    assert_no_selector '#lvc-guest-email'
+  end
+
+  test 'a page opened before the email was required shows the field when the server refuses' do
+    Livechat.config.attach_files = false
+    visit '/sample'
+    find('#lvc-launcher').click
+    assert_no_selector '#lvc-guest-email'
+    Livechat.config.guest_email_required = true
+
+    within '#lvc-panel' do
+      fill_in 'Write a message…', with: 'Hello?'
+      click_button 'Send'
+      fill_in I18n.t('livechat.email_label'), with: 'ann@example.com'
+      click_button 'Send'
+      assert_selector '.lvc-msg.lvc-visitor', text: 'Hello?'
+    end
+  end
+
+  test 'a prefilled message keeps its full height when the email field appears' do
+    Livechat.config.guest_email_required = true
+    visit '/sample'
+    execute_script("window.Livechat.open('one two three '.repeat(12))")
+    assert_selector '#lvc-guest-email'
+    assert evaluate_script('(function (e) { return e.clientHeight >= Math.min(e.scrollHeight, 110) })' \
+                           "(document.querySelector('#lvc-input'))")
+  end
+
+  test 'signed-in visitors are not asked for an email' do
+    Livechat.config.guest_email_required = true
+    sign_in!
+    visit '/sample'
+    find('#lvc-launcher').click
+    send_from_panel 'Hello'
+    assert_no_selector '#lvc-guest-email'
   end
 
   private

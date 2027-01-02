@@ -205,6 +205,7 @@ Everything is optional — a fresh install works with zero config. In
 | `greeting` | localized default | First message visitors see |
 | `reply_time_text` | localized default | "We usually reply within a few hours" |
 | `launcher_label` | localized default | Text on the bubble |
+| `greeter` | `nil` | The person who answers, e.g. `"Ada"`: the header reads "Ada from Your App" and the greeting comes from Ada, not "Support". String or per-request callable |
 | `avatar_url` | `nil` | Customer-facing avatar in the widget header; URL or per-request callable |
 | `accent_color` | `nil` | One hex restyles launcher, header, bubbles, send button |
 | `show_launcher` | `true` | `false` hides the bubble — bring your own entry point |
@@ -219,6 +220,7 @@ Everything is optional — a fresh install works with zero config. In
 | `on_visitor_message` | no-op | Runs after a visitor writes — Slack, etc. |
 | `on_agent_message` | no-op | Runs after an agent replies |
 | `attach_files` | `true` | File attachments (needs Active Storage) |
+| `guest_email_required` | `false` | `true` makes visitors who are not signed in leave an email address with their first message. The chat then promises a reply by email, so set `mailer_from` too |
 | `guest_attachments` | `true` | `false` keeps visitors who are not signed in to text: no file or record button, and their uploads are refused |
 | `storage_service` | `nil` | Named Active Storage service for chat attachments |
 | `max_attachments` | `5` | Per message |
@@ -247,8 +249,8 @@ Livechat.configure do |config|
 end
 ```
 
-`avatar_url`, `greeting`, `reply_time_text`, `launcher_label`, `show_launcher`
-and `accent_color` each take a callable receiving the request, so one app can
+`avatar_url`, `greeter`, `greeting`, `reply_time_text`, `launcher_label`,
+`show_launcher` and `accent_color` each take a callable receiving the request, so one app can
 brand or word the widget per tenant — or per surface:
 
 ```ruby
@@ -824,7 +826,9 @@ their tenant.
 Guests can write without an account, so the widget's forms carry a field no
 person sees or hears. A guest message or email that fills it gets the usual
 success response and is dropped: nothing is stored, no cookie is set, no hook
-runs and no email is sent. It stops bots that fill every field they find, not
+runs and no email is sent. The widget then empties the field and says it could
+not send, so a person whose browser filled it can press Send again. It stops
+bots that fill every field they find, not
 one that posts to the endpoint directly; that is what `rate_limit` is for.
 Signed-in visitors are not checked.
 
