@@ -8,6 +8,7 @@ id:
     close: "Tutup"
     you: "Anda"
     team: "Dukungan"
+    greeter_title: "%{name} dari %{app}"
     email_prompt: "Dapatkan salinan balasan kami melalui email:"
     email_placeholder: "anda@contoh.com"
     email_save: "Simpan"

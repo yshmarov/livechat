@@ -8,6 +8,7 @@
     close: "关闭"
     you: "您"
     team: "客服"
+    greeter_title: "%{app} 的 %{name}"
     email_prompt: "通过邮箱接收我们回复的副本："
     email_placeholder: "you@example.com"
     email_save: "保存"

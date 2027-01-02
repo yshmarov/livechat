@@ -181,6 +181,7 @@ Everything is optional; a fresh install works with zero config. Full list with c
 | `visitor_label`, `agent_label` | name/email/to_s | Receive the user |
 | `agent_display_name` | the label unchanged | Receives the label; return "Support team" to keep agents anonymous |
 | `app_name`, `greeting`, `reply_time_text`, `launcher_label` | localized defaults | Widget copy. All but `app_name` also take a callable receiving the request |
+| `greeter` | `nil` | Name of the person who answers, in the header ("Ada from Your App") and above the greeting. String or callable. Ask the user for it, never invent one |
 | `avatar_url`, `accent_color` | `nil` | Header avatar (URL or callable) and brand hex (also callable) |
 | `show_launcher` | `true` | `false` = open only from your own elements. Also takes a callable |
 | `allowed_embed_origins` | `[]` | Origins that may embed the widget on a page this app does not render |

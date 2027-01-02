@@ -89,6 +89,16 @@ class WidgetSystemTest < ApplicationSystemTestCase
     page.driver.browser.execute_cdp('Page.removeScriptToEvaluateOnNewDocument', **script) if script
   end
 
+  test 'a greeter is named in the header and above the greeting' do
+    Livechat.config.app_name = 'Acme'
+    Livechat.config.greeter = 'Ada'
+    visit '/sample'
+    find('#lvc-launcher').click
+
+    assert_selector '#lvc-header strong', exact_text: 'Ada from Acme'
+    assert_selector '#lvc-list > .lvc-who:first-child', exact_text: 'Ada'
+  end
+
   test 'times are in the language of the chat, not of the browser' do
     Livechat.config.attach_files = false
     visit '/livechat/chat?locale=fr'

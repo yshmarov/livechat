@@ -8,6 +8,7 @@ nl:
     close: "Sluiten"
     you: "Jij"
     team: "Support"
+    greeter_title: "%{name} van %{app}"
     email_prompt: "Ontvang een kopie van ons antwoord per e-mail:"
     email_placeholder: "jij@voorbeeld.nl"
     email_save: "Opslaan"

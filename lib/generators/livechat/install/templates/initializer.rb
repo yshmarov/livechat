@@ -77,6 +77,10 @@ Livechat.configure do |config|
   # config.avatar_url = "/support-avatar.png"
   # config.avatar_url = ->(request) { request.env["current_account"]&.support_avatar_url }
 
+  # The person who answers: "Ada from Your App" in the header, and the greeting
+  # comes from Ada. nil shows the app's name. Also takes a callable.
+  # config.greeter = "Ada"
+
   # Brand color (hex) for the launcher, header, bubbles and send button.
   # Text flips black/white automatically for contrast. nil = built-in blue.
   # config.accent_color = "#7c3aed"

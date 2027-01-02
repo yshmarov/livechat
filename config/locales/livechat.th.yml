@@ -8,6 +8,7 @@ th:
     close: "ปิด"
     you: "คุณ"
     team: "ฝ่ายสนับสนุน"
+    greeter_title: "%{name} จาก %{app}"
     email_prompt: "รับสำเนาคำตอบของเราทางอีเมล:"
     email_placeholder: "you@example.com"
     email_save: "บันทึก"

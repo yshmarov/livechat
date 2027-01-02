@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased (1.16.0)
+
+- `config.greeter = "Ada"` puts a person in the chat: the header reads "Ada from
+  Your App" and the greeting comes from Ada instead of "Support". With a photo in
+  `avatar_url`, visitors see who they are writing to. It takes a callable, so one
+  surface can show a person and another the app.
+- Costs: none by default. Name someone who really answers. Replies still carry
+  their own author's name, so set `agent_display_name` if the two should match.
+  In five languages the header is "Ada, Your App", because the word for "from"
+  changes with the app's name.
+
 ## 1.15.0 - 2027-01-01
 
 - The page can count what the chat brings in. The widget sends a `livechat`

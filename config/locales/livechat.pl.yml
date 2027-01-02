@@ -8,6 +8,7 @@ pl:
     close: "Zamknij"
     you: "Ty"
     team: "Wsparcie"
+    greeter_title: "%{name} z %{app}"
     email_prompt: "Otrzymaj kopię naszej odpowiedzi e-mailem:"
     email_placeholder: "ty@przyklad.pl"
     email_save: "Zapisz"

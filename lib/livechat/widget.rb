@@ -108,6 +108,7 @@ module Livechat
           guestThread: guest_thread,
           launcher: settings[:show_launcher] ? true : false,
           appName: Livechat.app_name,
+          title: title(settings),
           avatarUrl: settings[:avatar_url],
           accentColor: settings[:accent_color],
           attachments: Livechat.visitor_attachments_enabled?(signed_in: authenticated),
@@ -124,6 +125,12 @@ module Livechat
       end
 
       private
+
+      def title(settings)
+        return Livechat.app_name unless settings[:greeter]
+
+        t(:greeter_title, '%{name} from %{app}', name: settings[:greeter], app: Livechat.app_name)
+      end
 
       def script_src
         "#{Livechat.config.mount_path.chomp('/')}/widget.js?v=#{fingerprint}"
@@ -144,6 +151,7 @@ module Livechat
           close: t(:close, 'Close'),
           you: t(:you, 'You'),
           team: t(:team, 'Support'),
+          greeter: settings[:greeter] || t(:team, 'Support'),
           emailPrompt: t(:email_prompt, 'Get a copy of our reply by email:'),
           emailPlaceholder: t(:email_placeholder, 'you@example.com'),
           emailSave: t(:email_save, 'Save'),

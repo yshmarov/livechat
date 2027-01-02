@@ -8,6 +8,7 @@ pt:
     close: "Fechar"
     you: "Você"
     team: "Suporte"
+    greeter_title: "%{name}, %{app}"
     email_prompt: "Receba uma cópia da nossa resposta por e-mail:"
     email_placeholder: "voce@exemplo.com"
     email_save: "Salvar"

@@ -89,6 +89,14 @@ module Livechat
     # nil keeps the text-only header.
     attr_accessor :avatar_url
 
+    # The name of the person who answers, e.g. "Ada". The header then reads
+    # "Ada from Your App", and the greeting comes from Ada instead of "Support".
+    # Goes well with a photo in avatar_url. Name someone who really answers: if
+    # a bot does, say so instead. A String, or a callable receiving the request.
+    # nil shows the app's name. Replies keep their own author's name
+    # (agent_display_name).
+    attr_accessor :greeter
+
     # Brand color for the widget (launcher, header, visitor bubbles, send
     # button) as a hex value, e.g. "#7c3aed". The widget picks black or white
     # text automatically for contrast. nil keeps the built-in blue. A callable
@@ -232,6 +240,7 @@ module Livechat
       @reply_time_text = nil
       @launcher_label = nil
       @avatar_url = nil
+      @greeter = nil
       @accent_color = nil
       @show_launcher = true
       @allowed_embed_origins = []

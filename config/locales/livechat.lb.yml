@@ -8,6 +8,7 @@ lb:
     close: "Zoumaachen"
     you: "Dir"
     team: "Support"
+    greeter_title: "%{name} vun %{app}"
     email_prompt: "Kritt eng Kopie vun eiser Äntwert per E-Mail:"
     email_placeholder: "you@example.com"
     email_save: "Späicheren"

@@ -8,6 +8,7 @@ tr:
     close: "Kapat"
     you: "Siz"
     team: "Destek"
+    greeter_title: "%{name}, %{app}"
     email_prompt: "Yanıtımızın bir kopyasını e-postayla alın:"
     email_placeholder: "siz@ornek.com"
     email_save: "Kaydet"

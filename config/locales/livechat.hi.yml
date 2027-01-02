@@ -8,6 +8,7 @@ hi:
     close: "बंद करें"
     you: "आप"
     team: "सहायता"
+    greeter_title: "%{app} से %{name}"
     email_prompt: "हमारे जवाब की एक प्रति ईमेल से पाएं:"
     email_placeholder: "you@example.com"
     email_save: "सहेजें"

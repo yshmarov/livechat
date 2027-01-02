@@ -8,6 +8,7 @@ ko:
     close: "닫기"
     you: "나"
     team: "고객 지원"
+    greeter_title: "%{app}의 %{name}"
     email_prompt: "답변 사본을 이메일로 받아보세요:"
     email_placeholder: "you@example.com"
     email_save: "저장"

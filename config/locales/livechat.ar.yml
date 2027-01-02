@@ -8,6 +8,7 @@ ar:
     close: "إغلاق"
     you: "أنت"
     team: "الدعم"
+    greeter_title: "%{name} من %{app}"
     email_prompt: "احصل على نسخة من ردنا عبر البريد الإلكتروني:"
     email_placeholder: "you@example.com"
     email_save: "حفظ"

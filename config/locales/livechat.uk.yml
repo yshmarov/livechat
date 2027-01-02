@@ -8,6 +8,7 @@ uk:
     close: "Закрити"
     you: "Ви"
     team: "Підтримка"
+    greeter_title: "%{name} з %{app}"
     email_prompt: "Отримайте копію нашої відповіді електронною поштою:"
     email_placeholder: "you@example.com"
     email_save: "Зберегти"

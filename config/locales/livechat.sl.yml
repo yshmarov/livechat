@@ -8,6 +8,7 @@ sl:
     close: "Zapri"
     you: "Vi"
     team: "Podpora"
+    greeter_title: "%{name} iz %{app}"
     email_prompt: "Prejmite kopijo odgovora po e-pošti:"
     email_placeholder: "vi@example.com"
     email_save: "Shrani"

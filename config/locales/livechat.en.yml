@@ -8,6 +8,7 @@ en:
     close: "Close"
     you: "You"
     team: "Support"
+    greeter_title: "%{name} from %{app}"
     email_prompt: "Get a copy of our reply by email:"
     email_placeholder: "you@example.com"
     email_save: "Save"

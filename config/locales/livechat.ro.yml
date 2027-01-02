@@ -8,6 +8,7 @@ ro:
     close: "Închide"
     you: "Dvs."
     team: "Asistență"
+    greeter_title: "%{name} de la %{app}"
     email_prompt: "Primiți o copie a răspunsului nostru pe e-mail:"
     email_placeholder: "you@example.com"
     email_save: "Salvează"

@@ -8,6 +8,7 @@ ru:
     close: "Закрыть"
     you: "Вы"
     team: "Поддержка"
+    greeter_title: "%{name} из %{app}"
     email_prompt: "Получите копию нашего ответа по электронной почте:"
     email_placeholder: "you@example.com"
     email_save: "Сохранить"

@@ -205,6 +205,7 @@ Everything is optional — a fresh install works with zero config. In
 | `greeting` | localized default | First message visitors see |
 | `reply_time_text` | localized default | "We usually reply within a few hours" |
 | `launcher_label` | localized default | Text on the bubble |
+| `greeter` | `nil` | The person who answers, e.g. `"Ada"`: the header reads "Ada from Your App" and the greeting comes from Ada, not "Support". String or per-request callable |
 | `avatar_url` | `nil` | Customer-facing avatar in the widget header; URL or per-request callable |
 | `accent_color` | `nil` | One hex restyles launcher, header, bubbles, send button |
 | `show_launcher` | `true` | `false` hides the bubble — bring your own entry point |
@@ -247,8 +248,8 @@ Livechat.configure do |config|
 end
 ```
 
-`avatar_url`, `greeting`, `reply_time_text`, `launcher_label`, `show_launcher`
-and `accent_color` each take a callable receiving the request, so one app can
+`avatar_url`, `greeter`, `greeting`, `reply_time_text`, `launcher_label`,
+`show_launcher` and `accent_color` each take a callable receiving the request, so one app can
 brand or word the widget per tenant — or per surface:
 
 ```ruby

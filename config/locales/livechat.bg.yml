@@ -8,6 +8,7 @@ bg:
     close: "Затвори"
     you: "Вие"
     team: "Поддръжка"
+    greeter_title: "%{name} от %{app}"
     email_prompt: "Получете копие от нашия отговор по имейл:"
     email_placeholder: "you@example.com"
     email_save: "Запази"

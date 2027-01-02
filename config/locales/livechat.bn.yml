@@ -8,6 +8,7 @@ bn:
     close: "বন্ধ করুন"
     you: "আপনি"
     team: "সাপোর্ট"
+    greeter_title: "%{app} থেকে %{name}"
     email_prompt: "আমাদের উত্তরের একটি কপি ইমেইলে পান:"
     email_placeholder: "you@example.com"
     email_save: "সংরক্ষণ করুন"
