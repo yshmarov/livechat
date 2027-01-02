@@ -89,6 +89,12 @@ module Livechat
       destroyed
     end
 
+    # Stricter than the column's own validation, which accepts "ann@gmail": an
+    # address asked for so that a reply can reach it needs a domain with a dot.
+    def self.reachable_email?(email)
+      email.length <= 254 && email.match?(URI::MailTo::EMAIL_REGEXP) && email.split('@').last.include?('.')
+    end
+
     def open? = status == 'open'
     def resolved? = status == 'resolved'
 

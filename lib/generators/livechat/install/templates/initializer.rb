@@ -119,6 +119,7 @@ Livechat.configure do |config|
   # Active Storage (run `rails active_storage:install` once). Files are served
   # through the engine — gated the same as the chat — never a public blob URL.
   # config.attach_files = true
+  # config.guest_email_required = false # true: a guest's first message needs an email address
   # config.guest_attachments = true # false: only signed-in visitors attach files and record audio
   # config.storage_service = nil # e.g. :livechat_uploads from config/storage.yml
   # config.max_attachments = 5

@@ -1,15 +1,29 @@
 # Changelog
 
-## Unreleased (1.16.0)
+## 1.16.0 - 2027-01-02
 
 - `config.greeter = "Ada"` puts a person in the chat: the header reads "Ada from
   Your App" and the greeting comes from Ada instead of "Support". With a photo in
   `avatar_url`, visitors see who they are writing to. It takes a callable, so one
   surface can show a person and another the app.
-- Costs: none by default. Name someone who really answers. Replies still carry
+- `config.guest_email_required = true` asks visitors who are not signed in for an
+  email address with their first message. The field sits in the message box,
+  under the text. Pressing Enter without an address moves the cursor there, says
+  that nothing was sent yet, and keeps the text. The chat then shows the address
+  back, so that a typo can be seen. The server refuses a first message without
+  an address. Later messages and signed-in visitors are never asked.
+- Fixed: an error covered the end of the last message, and its red was hard to
+  read on the dark theme.
+- Fixed: a person whose browser filled the hidden spam trap field saw their
+  message disappear. The chat now keeps the text and says it could not send, and
+  the next press goes through. Password managers are told to leave the field alone.
+- Costs: none by default. Name a greeter who really answers. Replies still carry
   their own author's name, so set `agent_display_name` if the two should match.
   In five languages the header is "Ada, Your App", because the word for "from"
-  changes with the app's name.
+  changes with the app's name. With `guest_email_required` on, you lose the
+  visitors who will not leave an address, and the address is not verified. The
+  chat promises a reply by email, so set `mailer_from` too. A conversation that
+  began without an address goes on as before.
 
 ## 1.15.0 - 2027-01-01
 

@@ -169,6 +169,13 @@ module Livechat
     # marketing site: a guest's upload lands in your storage.
     attr_accessor :guest_attachments
 
+    # Whether a visitor who is not signed in must leave an email address with
+    # their first message. true puts the field in the message box and refuses a
+    # first message without one, so every conversation can be answered after the
+    # visitor has gone. Later messages never ask, and signed-in visitors are
+    # never asked. Off by default: it costs you whoever will not leave one.
+    attr_accessor :guest_email_required
+
     # Named Active Storage service for chat attachments. nil uses the host
     # app's default service; set this to route files to a dedicated bucket,
     # folder, or provider-specific service entry.
@@ -257,6 +264,7 @@ module Livechat
       @show_seen_to_visitors = false
       @attach_files = true
       @guest_attachments = true
+      @guest_email_required = false
       @storage_service = nil
       @max_attachments = 5
       @max_attachment_size = 10 * 1024 * 1024
