@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.17.0 - 2027-01-02
+
+- `config.launcher_greeting = "Hi! Do you have a question?"` shows that line
+  beside the launcher, with the name and avatar from the chat's header. Pressing
+  it opens the chat. It takes a callable, like the other texts.
+- It shows on computers only, and only to someone with no conversation yet.
+  Closing it, or opening the chat, ends it for that browser session. It sends no
+  request, and nothing is stored before the visitor presses something.
+- The `livechat` event says `from: "greeting"` when the chat was opened that way,
+  so you can see whether the greeting earns its place.
+- While the chat is open, the launcher shows an X instead of the chat icon, and
+  its name for screen readers is "Close". Pressing it always closed the chat, but
+  nothing said so.
+- Costs: the greeting is off by default. When it is on, it covers a corner of
+  every page until the visitor closes it.
+
 ## 1.16.0 - 2027-01-02
 
 - `config.greeter = "Ada"` puts a person in the chat: the header reads "Ada from

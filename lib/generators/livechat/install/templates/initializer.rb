@@ -89,6 +89,11 @@ Livechat.configure do |config|
   # elements carrying data-livechat-open, or window.Livechat.open().
   # config.show_launcher = true
 
+  # A short line beside the bubble, with the name and avatar from the header.
+  # Computers only, until the visitor closes it or opens the chat. nil = none.
+  # Also takes a callable.
+  # config.launcher_greeting = "Hi! Do you have a question?"
+
   # Email the team when a visitor writes and nobody has read it — one email
   # per unread stretch, not one per message. Both settings are required.
   # config.mailer_from = "chat@example.com"

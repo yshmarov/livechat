@@ -209,6 +209,7 @@ Everything is optional — a fresh install works with zero config. In
 | `avatar_url` | `nil` | Customer-facing avatar in the widget header; URL or per-request callable |
 | `accent_color` | `nil` | One hex restyles launcher, header, bubbles, send button |
 | `show_launcher` | `true` | `false` hides the bubble — bring your own entry point |
+| `launcher_greeting` | `nil` | A short line beside the bubble, with the name and avatar from the header. Computers only, and only for someone with no conversation yet. Closing it, or opening the chat, ends it for that browser session. String or per-request callable |
 | `allowed_embed_origins` | `[]` | Origins allowed to embed the widget on a page this app doesn't render |
 | `visitor_label` | name, else email | How a visitor is labelled in the inbox |
 | `agent_label` | name, else email | How an agent is labelled internally |
@@ -250,7 +251,7 @@ end
 ```
 
 `avatar_url`, `greeter`, `greeting`, `reply_time_text`, `launcher_label`,
-`show_launcher` and `accent_color` each take a callable receiving the request, so one app can
+`launcher_greeting`, `show_launcher` and `accent_color` each take a callable receiving the request, so one app can
 brand or word the widget per tenant — or per surface:
 
 ```ruby
@@ -925,7 +926,7 @@ document.addEventListener("livechat", (event) => {
 
 | `detail.action` | When |
 | --- | --- |
-| `open` | The panel was opened, by the visitor or by your `Livechat.open()`. Not when it is still open from the last page, and not for the chat as a page |
+| `open` | The panel was opened, by the visitor or by your `Livechat.open()`. Not when it is still open from the last page, and not for the chat as a page. `detail.from` is `"greeting"` if the visitor pressed the `launcher_greeting` |
 | `message` | The server saved a message. `detail.first` is `true` if it started the conversation |
 
 The event never carries what the visitor wrote. More actions may be added in

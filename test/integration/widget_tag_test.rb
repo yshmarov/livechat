@@ -102,6 +102,18 @@ class WidgetTagTest < ActionDispatch::IntegrationTest
     assert_includes response.body, '"title":"Acme"', 'the callable names nobody here'
   end
 
+  test 'the launcher greeting is off until a text is set, for every page or for some' do
+    get '/sample'
+    assert_includes response.body, '"launcherGreeting":null'
+
+    Livechat.config.launcher_greeting = ->(request) { 'Questions?' if request.path == '/sample' }
+    get '/sample'
+    assert_includes response.body, '"launcherGreeting":"Questions?"'
+
+    get '/livechat/embed.js'
+    assert_includes response.body, '"launcherGreeting":null'
+  end
+
   test 'widget renders a resilient customer-facing avatar in the header' do
     get '/livechat/widget.js'
 

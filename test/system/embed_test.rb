@@ -13,8 +13,9 @@ class EmbedSystemTest < ApplicationSystemTestCase
   teardown { ActiveSupport::Notifications.unsubscribe(@subscriber) }
 
   test 'a visitor who never wrote costs no request beyond the embed script' do
+    Livechat.config.launcher_greeting = 'Hi! Do you have a question?'
     visit '/embedded'
-    assert_selector '#lvc-launcher'
+    assert_selector '#lvc-launcher-greeting', text: 'Hi! Do you have a question?'
     settle
 
     assert_equal 0, @polls
